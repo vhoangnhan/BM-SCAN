@@ -6,7 +6,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#0F4C81">
-    <title>BM Scan PDF v8.1 - Ban QLDA khu vực Bình Minh</title>
+    <title>BM Scan PDF v9.0 - Ban QLDA khu vực Bình Minh</title>
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -126,7 +126,7 @@
                 </div>
                 <div class="truncate">
                     <h1 class="text-base font-extrabold tracking-tight leading-tight">
-                        BM Scan PDF <span class="text-[10px] font-bold bg-white/20 px-1.5 py-0.5 rounded-md align-middle ml-0.5">v8.1</span>
+                        BM Scan PDF <span class="text-[10px] font-bold bg-white/20 px-1.5 py-0.5 rounded-md align-middle ml-0.5">v9.0</span>
                     </h1>
                     <p class="text-[11px] text-blue-100 font-medium truncate">Ban QLDA khu vực Bình Minh</p>
                 </div>
@@ -164,7 +164,7 @@
             <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/80 space-y-3.5">
                 <div>
                     <h2 class="text-lg font-extrabold text-slate-800">Bắt đầu Scan tài liệu</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Bản ổn định v8.1 • Khung chụp khớp 100% ảnh gốc • Chống méo chữ & giữ rõ dấu đỏ</p>
+                    <p class="text-xs text-slate-500 mt-0.5">Bản v9.0 • Chuẩn hóa tách tờ trên cùng khi đặt chồng giấy • Tự thẳng chữ & giữ rõ dấu đỏ</p>
                 </div>
 
                 <!-- Big Primary Camera Button -->
@@ -353,22 +353,22 @@
 
                 <div>
                     <label class="text-xs font-bold text-slate-700 block mb-1.5">Khổ giấy & Chiều trang</label>
-                    <div class="grid grid-cols-4 gap-1.5" id="paper-size-btns">
-                        <button type="button" onclick="setEditorPaper('a4_portrait')" data-paper="a4_portrait" class="paper-btn py-2 rounded-xl text-[11px] font-semibold border bg-white text-slate-600 border-slate-200">A4 Dọc</button>
-                        <button type="button" onclick="setEditorPaper('a4_landscape')" data-paper="a4_landscape" class="paper-btn py-2 rounded-xl text-[11px] font-semibold border bg-white text-slate-600 border-slate-200">A4 Ngang</button>
-                        <button type="button" onclick="setEditorPaper('a4')" data-paper="a4" class="paper-btn py-2 rounded-xl text-[11px] font-bold border bg-brand-800 text-white border-brand-800">A4 Tự động</button>
-                        <button type="button" onclick="setEditorPaper('auto')" data-paper="auto" class="paper-btn py-2 rounded-xl text-[11px] font-semibold border bg-white text-slate-600 border-slate-200">Theo khung</button>
+                <div class="pt-1 border-t border-slate-100 space-y-2 text-xs">
+                    <div class="flex items-center justify-between gap-2">
+                        <label class="flex items-center gap-2 cursor-pointer flex-1">
+                            <input type="checkbox" id="toggle-stack-mode" class="w-4 h-4 accent-emerald-600 rounded" checked onchange="onEditorStackModeChange()">
+                            <span class="font-bold text-emerald-800">Ưu tiên tách tờ trên cùng (chống dính giấy dưới)</span>
+                        </label>
                     </div>
-                </div>
-
-                <div class="pt-1 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
-                    <label class="flex items-center gap-2 cursor-pointer flex-1">
-                        <input type="checkbox" id="toggle-clean-border" class="w-4 h-4 accent-brand-700 rounded" checked onchange="onCleanBorderChange()">
-                        <span class="font-semibold text-slate-700">Tự xóa viền tối & chữ thừa sát mép</span>
-                    </label>
-                    <button type="button" onclick="switchEditorTab('rectify')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold active:scale-95 transition shrink-0">
-                        Kéo thẳng chữ →
-                    </button>
+                    <div class="flex items-center justify-between gap-2">
+                        <label class="flex items-center gap-2 cursor-pointer flex-1">
+                            <input type="checkbox" id="toggle-clean-border" class="w-4 h-4 accent-brand-700 rounded" checked onchange="onCleanBorderChange()">
+                            <span class="font-semibold text-slate-700">Tự xóa viền tối & chữ thừa sát mép</span>
+                        </label>
+                        <button type="button" onclick="switchEditorTab('rectify')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold active:scale-95 transition shrink-0">
+                            Kéo thẳng chữ →
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -678,11 +678,14 @@
         </div>
 
         <div class="flex items-center gap-1.5">
-            <button type="button" onclick="cycleCameraOrientation()" id="btn-cam-orient" class="px-2.5 py-1.5 rounded-full bg-white/15 text-white text-[11px] font-bold active:scale-95 transition">
-                Khổ: Tự động
+            <button type="button" onclick="toggleStackMode()" id="btn-cam-stack" class="px-2.5 py-1.5 rounded-full bg-emerald-600/90 text-white text-[10px] font-bold active:scale-95 transition" title="Chế độ tách tờ trên cùng khi có nhiều giấy phía dưới">
+                Tách tờ trên
             </button>
-            <button type="button" onclick="toggleCameraGrid()" id="btn-cam-grid" class="p-2 rounded-full bg-brand-600/80 text-white active:scale-95" title="Bật/tắt lưới">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16M9 4v16M15 4v16"/></svg>
+            <button type="button" onclick="cycleCameraOrientation()" id="btn-cam-orient" class="px-2.5 py-1.5 rounded-full bg-white/15 text-white text-[10px] font-bold active:scale-95 transition">
+                Tự động
+            </button>
+            <button type="button" onclick="toggleCameraGrid()" id="btn-cam-grid" class="p-1.5 rounded-full bg-brand-600/80 text-white active:scale-95" title="Bật/tắt lưới">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16M9 4v16M15 4v16"/></svg>
             </button>
         </div>
     </div>
@@ -883,6 +886,7 @@
         ocrTarget: null,
         cameraMode: 'batch',
         cameraOrientation: 'auto', // 'auto' | 'portrait' | 'landscape'
+        stackMode: true, // Top-sheet isolation when multiple sheets are stacked underneath
         cameraGrid: true,
         cameraStream: null,
         cameraOpen: false,
@@ -891,6 +895,7 @@
         liveLastCorners: null,
         liveStableFrames: 0,
         liveLocked: false,
+        liveStackIsolated: false,
         exportDpi: 200,
         exportRotation: 0,
         exportOrientMode: 'auto',
@@ -1071,8 +1076,10 @@
             state.liveLastCorners = null;
             state.liveStableFrames = 0;
             state.liveLocked = false;
+            state.liveStackIsolated = false;
             updateBatchTrayUI();
             updateCameraOrientationUI();
+            updateStackModeUI();
 
             // Explicitly show overlay without relying on Tailwind class specificity
             overlay.classList.remove('hidden', 'app-hidden');
@@ -1190,8 +1197,8 @@
     function updateCameraOrientationUI() {
         const btn = document.getElementById('btn-cam-orient');
         const frame = document.getElementById('camera-guide-frame');
-        const labels = { auto: 'Khổ: Tự động', portrait: 'Khổ: A4 Dọc', landscape: 'Khổ: A4 Ngang' };
-        if (btn) btn.textContent = labels[state.cameraOrientation] || 'Khổ: Tự động';
+        const labels = { auto: 'Tự động', portrait: 'A4 Dọc', landscape: 'A4 Ngang' };
+        if (btn) btn.textContent = labels[state.cameraOrientation] || 'Tự động';
         if (frame) {
             if (state.cameraOrientation === 'landscape') {
                 frame.className = 'pointer-events-none absolute inset-x-3 inset-y-24 border-2 border-emerald-400/70 rounded-2xl transition-all duration-200';
@@ -1201,6 +1208,33 @@
                 frame.className = 'pointer-events-none absolute inset-6 border border-white/25 rounded-2xl transition-all duration-200';
             }
         }
+    }
+
+    function toggleStackMode() {
+        state.stackMode = !state.stackMode;
+        updateStackModeUI();
+        showToast(state.stackMode
+            ? 'Đã bật chế độ tách tờ trên cùng (chống dính giấy phía dưới)'
+            : 'Đã chuyển sang chế độ nhận diện nền bàn tiêu chuẩn');
+    }
+
+    function updateStackModeUI() {
+        const btn = document.getElementById('btn-cam-stack');
+        if (btn) {
+            btn.textContent = state.stackMode ? 'Tách tờ trên' : 'Nền đơn';
+            btn.className = state.stackMode
+                ? 'px-2.5 py-1.5 rounded-full bg-emerald-600/90 text-white text-[10px] font-bold active:scale-95 transition'
+                : 'px-2.5 py-1.5 rounded-full bg-white/15 text-white/80 text-[10px] font-bold active:scale-95 transition';
+        }
+        const cb = document.getElementById('toggle-stack-mode');
+        if (cb) cb.checked = state.stackMode;
+    }
+
+    function onEditorStackModeChange() {
+        const cb = document.getElementById('toggle-stack-mode');
+        state.stackMode = cb ? cb.checked : true;
+        updateStackModeUI();
+        autoDetectCurrentCorners();
     }
 
     function toggleCameraGrid() {
@@ -1236,7 +1270,7 @@
             probe.height = Math.max(80, Math.round(vh * scale));
             probe.getContext('2d').drawImage(video, 0, 0, probe.width, probe.height);
 
-            const res = detectDocumentCornersFromCanvas(probe, state.cameraOrientation);
+            const res = detectDocumentCornersFromCanvas(probe, state.cameraOrientation, state.stackMode);
 
             // Require temporal stability across 2 consecutive frames before locking green
             let isStable = false;
@@ -1263,6 +1297,7 @@
                 state.liveLastCorners = null;
             }
             state.liveLocked = res.isLocked && isStable;
+            state.liveStackIsolated = Boolean(res.stackIsolated);
 
             // Map normalized video coordinates onto object-contain overlay canvas (WYSIWYG)
             const rect = overlayCanvas.getBoundingClientRect();
@@ -1311,10 +1346,12 @@
             }
 
             if (state.liveLocked && badge) {
-                badge.textContent = '✓ Đã khóa 4 góc tài liệu — Sẵn sàng chụp';
+                badge.textContent = state.liveStackIsolated
+                    ? '✓ Đã tách & khóa đúng tờ trên cùng — Sẵn sàng chụp'
+                    : '✓ Đã khóa 4 góc tài liệu — Sẵn sàng chụp';
                 badge.className = 'pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full bg-emerald-600/90 backdrop-blur text-white text-[11px] font-bold border border-emerald-300/40 whitespace-nowrap';
             } else if (badge) {
-                badge.textContent = res.hasCandidate ? 'Giữ chắc tay để khóa 4 mép giấy...' : 'Đưa trọn 4 mép tờ giấy vào khung...';
+                badge.textContent = res.hasCandidate ? 'Giữ chắc tay để khóa đúng mép tờ trên cùng...' : 'Đưa tâm tờ cần scan vào giữa khung...';
                 badge.className = 'pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full bg-black/70 backdrop-blur text-amber-300 text-[11px] font-bold border border-white/15 whitespace-nowrap';
             }
         }, 320);
@@ -1412,7 +1449,7 @@
         const cleanUrl = prepared.dataUrl;
         const img = prepared.img;
 
-        const det = detectDocumentCornersWithMeta(img, state.cameraOrientation);
+        const det = detectDocumentCornersWithMeta(img, state.cameraOrientation, state.stackMode);
         let corners = det.corners;
         let autoLocked = det.isLocked;
         if (!autoLocked && fallbackLiveCorners && isQuadConvex(fallbackLiveCorners)) {
@@ -1612,23 +1649,26 @@
     }
 
     // =========================================================================
-    // 5. V8.0 PRECISION 4-CORNER DETECTOR (DESK CONTRAST + SOBEL EDGE SNAP)
+    // 5. V9.0 TOP-SHEET ISOLATION DETECTOR (STACKED PAPER + DESK CONTRAST)
     // =========================================================================
-    function detectDocumentCorners(img, orientationPref = 'auto') {
-        return detectDocumentCornersWithMeta(img, orientationPref).corners;
+    function detectDocumentCorners(img, orientationPref = 'auto', stackMode = state.stackMode) {
+        return detectDocumentCornersWithMeta(img, orientationPref, stackMode).corners;
     }
 
-    function detectDocumentCornersWithMeta(img, orientationPref = 'auto') {
+    function detectDocumentCornersWithMeta(img, orientationPref = 'auto', stackMode = state.stackMode) {
         const c = document.createElement('canvas');
-        const maxSide = 360;
+        const maxSide = 320;
         const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
         c.width = Math.max(90, Math.round(img.width * scale));
         c.height = Math.max(90, Math.round(img.height * scale));
         c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        return detectDocumentCornersFromCanvas(c, orientationPref);
+        const res = detectDocumentCornersFromCanvas(c, orientationPref, stackMode);
+        c.width = 0;
+        c.height = 0;
+        return res;
     }
 
-    function detectDocumentCornersFromCanvas(canvas, orientationPref = 'auto') {
+    function detectDocumentCornersFromCanvas(canvas, orientationPref = 'auto', stackMode = true) {
         const sw = canvas.width;
         const sh = canvas.height;
         const fallback = [
@@ -1653,399 +1693,610 @@
             sat[i] = mx > 0 ? Math.round(((mx - mn) * 255) / mx) : 0;
         }
 
-        // Estimate paper brightness from central 40% area
+        // 1. Sample brightness strictly from the central 36% core (guaranteed to lie on the TOP sheet)
         const centerSamples = [];
-        const x0 = Math.floor(sw * 0.30), x1 = Math.floor(sw * 0.70);
-        const y0 = Math.floor(sh * 0.30), y1 = Math.floor(sh * 0.70);
-        for (let y = y0; y < y1; y += 2) {
-            for (let x = x0; x < x1; x += 2) {
+        const cx0 = Math.floor(sw * 0.32), cx1 = Math.floor(sw * 0.68);
+        const cy0 = Math.floor(sh * 0.32), cy1 = Math.floor(sh * 0.68);
+        for (let y = cy0; y < cy1; y += 2) {
+            for (let x = cx0; x < cx1; x += 2) {
                 const idx = y * sw + x;
-                if (sat[idx] < 65) centerSamples.push(gray[idx]);
+                if (sat[idx] < 62) centerSamples.push(gray[idx]);
             }
         }
-        if (centerSamples.length < 30) {
-            return { corners: fallback, isLocked: false, hasCandidate: false };
+        if (centerSamples.length < 25) {
+            return { corners: fallback, isLocked: false, hasCandidate: false, stackIsolated: false };
         }
         centerSamples.sort((a, b) => a - b);
-        const paperLum = centerSamples[Math.floor(centerSamples.length * 0.75)];
-        const paperFloor = Math.max(82, paperLum - Math.max(42, Math.round(paperLum * 0.26)));
+        const paperLum = centerSamples[Math.floor(centerSamples.length * 0.78)];
+        const paperFloor = Math.max(84, paperLum - Math.max(38, Math.round(paperLum * 0.24)));
 
-        // Compute Sobel gradient to detect sheet-on-sheet creases and snap desk edges
-        const grad = new Uint8Array(total);
-        for (let y = 1; y < sh - 1; y++) {
+        // 2. Build Text-Suppressed Multi-Scale Directional Edge & Shadow-Crease Maps (edgeH, edgeV)
+        // A real sheet boundary (desk edge OR paper-on-paper shadow crease) has strong perpendicular step/valley
+        // AND smooth low-noise tangent, whereas printed text lines have very high tangent variance!
+        const edgeH = new Uint8Array(total);
+        const edgeV = new Uint8Array(total);
+        const gradMag = new Uint8Array(total);
+
+        for (let y = 3; y < sh - 3; y++) {
             const row = y * sw;
-            for (let x = 1; x < sw - 1; x++) {
-                const gx = -gray[row - sw + x - 1] + gray[row - sw + x + 1]
-                           - 2 * gray[row + x - 1] + 2 * gray[row + x + 1]
-                           - gray[row + sw + x - 1] + gray[row + sw + x + 1];
-                const gy = -gray[row - sw + x - 1] - 2 * gray[row - sw + x] - gray[row - sw + x + 1]
-                           + gray[row + sw + x - 1] + 2 * gray[row + sw + x] + gray[row + sw + x + 1];
-                grad[row + x] = Math.min(255, Math.round(Math.hypot(gx, gy) * 0.35));
-            }
-        }
-
-        // Raw paper mask: bright & low saturation (paper background)
-        const rawPaper = new Uint8Array(total);
-        for (let i = 0; i < total; i++) {
-            if (gray[i] >= paperFloor && sat[i] < 74) {
-                rawPaper[i] = 1;
-            }
-        }
-
-        // Non-dilating internal text/stamp bridge:
-        // Only fill a non-paper pixel if paper exists on BOTH opposite sides within radius r.
-        const bridged = new Uint8Array(rawPaper);
-        const rBridge = Math.max(5, Math.min(12, Math.round(Math.min(sw, sh) * 0.036)));
-        for (let y = rBridge; y < sh - rBridge; y++) {
-            const row = y * sw;
-            for (let x = rBridge; x < sw - rBridge; x++) {
+            for (let x = 3; x < sw - 3; x++) {
                 const idx = row + x;
-                if (rawPaper[idx]) continue;
+                const sVal = sat[idx];
 
-                let hasL = false, hasR = false;
-                for (let d = 1; d <= rBridge; d++) {
-                    if (rawPaper[idx - d]) { hasL = true; break; }
+                // Horizontal edge response (for Top & Bottom sheet boundaries)
+                const above = (gray[idx - 3 * sw] + gray[idx - 2 * sw]) * 0.5;
+                const below = (gray[idx + 2 * sw] + gray[idx + 3 * sw]) * 0.5;
+                const midY = (gray[idx - sw] + 2 * gray[idx] + gray[idx + sw]) * 0.25;
+                const stepY = Math.abs(above - below);
+                const valleyY = Math.max(0, Math.min(above, below) - midY);
+                const perpY = Math.max(stepY, valleyY * 2.25);
+                const tanX = (
+                    Math.abs(gray[idx + 1] - gray[idx - 1]) +
+                    Math.abs(gray[idx + 2] - gray[idx - 2])
+                ) * 0.5;
+
+                // Ignore colored red stamps / blue signatures sitting on white paper
+                const isInkOnPaperY = sVal > 68 && Math.min(above, below) >= paperFloor;
+                const rawH = isInkOnPaperY ? 0 : (perpY - tanX * 0.82);
+                if (rawH > 2) edgeH[idx] = rawH > 255 ? 255 : Math.round(rawH);
+
+                // Vertical edge response (for Left & Right sheet boundaries)
+                const left = (gray[idx - 3] + gray[idx - 2]) * 0.5;
+                const right = (gray[idx + 2] + gray[idx + 3]) * 0.5;
+                const midX = (gray[idx - 1] + 2 * gray[idx] + gray[idx + 1]) * 0.25;
+                const stepX = Math.abs(left - right);
+                const valleyX = Math.max(0, Math.min(left, right) - midX);
+                const perpX = Math.max(stepX, valleyX * 2.25);
+                const tanY = (
+                    Math.abs(gray[idx + sw] - gray[idx - sw]) +
+                    Math.abs(gray[idx + 2 * sw] - gray[idx - 2 * sw])
+                ) * 0.5;
+
+                const isInkOnPaperX = sVal > 68 && Math.min(left, right) >= paperFloor;
+                const rawV = isInkOnPaperX ? 0 : (perpX - tanY * 0.82);
+                if (rawV > 2) edgeV[idx] = rawV > 255 ? 255 : Math.round(rawV);
+
+                gradMag[idx] = Math.min(255, Math.round(Math.hypot(stepX, stepY)));
+            }
+        }
+
+        // 3. Helper: Evaluate a single candidate boundary line on edgeH / edgeV
+        // Horizontal line: y(x) = pos + slope * (x - sw * 0.5)
+        // Vertical line:   x(y) = pos + slope * (y - sh * 0.5)
+        const halfW = sw * 0.5;
+        const halfH = sh * 0.5;
+
+        function evalBoundaryLine(side, pos, slope) {
+            const isHoriz = (side === 'T' || side === 'B');
+            const inDir = (side === 'T' || side === 'L') ? 1 : -1;
+            const eMap = isHoriz ? edgeH : edgeV;
+            const spanLen = isHoriz ? sw : sh;
+            const samples = 28;
+            let hitA = 0, hitB = 0;
+            let strongA = 0, strongB = 0;
+            let clampedSum = 0;
+            let innerPaper = 0;
+            let outerDark = 0;
+            let stepDown = 0;
+            let innerText = 0;
+            let validCount = 0;
+
+            for (let k = 0; k < samples; k++) {
+                const t = 0.14 + (0.72 * k) / (samples - 1);
+                const u = t * spanLen;
+                const v = pos + slope * (u - (isHoriz ? halfW : halfH));
+                const px = Math.round(isHoriz ? u : v);
+                const py = Math.round(isHoriz ? v : u);
+                if (px < 3 || px >= sw - 3 || py < 3 || py >= sh - 3) continue;
+                validCount++;
+
+                // Peak directional edge within +/-1px along normal
+                let peakE = 0;
+                for (let d = -1; d <= 1; d++) {
+                    const ex = isHoriz ? px : clamp(px + d, 3, sw - 4);
+                    const ey = isHoriz ? clamp(py + d, 3, sh - 4) : py;
+                    const ev = eMap[ey * sw + ex];
+                    if (ev > peakE) peakE = ev;
                 }
-                if (hasL) {
-                    for (let d = 1; d <= rBridge; d++) {
-                        if (rawPaper[idx + d]) { hasR = true; break; }
+
+                if (peakE >= 6) {
+                    if (k < samples / 2) hitA++; else hitB++;
+                }
+                if (peakE >= 11) {
+                    if (k < samples / 2) strongA++; else strongB++;
+                }
+                clampedSum += peakE > 26 ? 26 : peakE;
+
+                // Inner margin sample (5px inside toward sheet center)
+                const ix = clamp(isHoriz ? px : px + inDir * 5, 0, sw - 1);
+                const iy = clamp(isHoriz ? py + inDir * 5 : py, 0, sh - 1);
+                const iIdx = iy * sw + ix;
+                const iLum = gray[iIdx];
+                if (iLum >= paperFloor - 12 && sat[iIdx] < 74) innerPaper++;
+
+                // Check 2px inside for dark ink (avoid locking onto a printed text line)
+                const tx = clamp(isHoriz ? px : px + inDir * 2, 0, sw - 1);
+                const ty = clamp(isHoriz ? py + inDir * 2 : py, 0, sh - 1);
+                if (gray[ty * sw + tx] < paperFloor - 38) innerText++;
+
+                // Outer sample (6px outside away from sheet center)
+                const ox = clamp(isHoriz ? px : px - inDir * 6, 0, sw - 1);
+                const oy = clamp(isHoriz ? py - inDir * 6 : py, 0, sh - 1);
+                const oIdx = oy * sw + ox;
+                const oLum = gray[oIdx];
+                if (oLum < paperFloor - 18 || sat[oIdx] >= 74) outerDark++;
+                if (iLum > oLum + 3) stepDown++;
+            }
+
+            if (validCount < 18) return null;
+            const halfN = samples / 2;
+            const supA = hitA / halfN;
+            const supB = hitB / halfN;
+            const support = (hitA + hitB) / validCount;
+            const strongSupport = (strongA + strongB) / validCount;
+            const innerPaperRatio = innerPaper / validCount;
+            const outerDarkRatio = outerDark / validCount;
+            const stepDownRatio = stepDown / validCount;
+            const innerTextRatio = innerText / validCount;
+            const meanClamped = clampedSum / (validCount * 26);
+
+            // Hard filter: real page edge must have bright paper inside AND span both halves
+            if (innerPaperRatio < 0.58 || Math.min(supA, supB) < 0.32 || support < 0.46) {
+                return null;
+            }
+
+            const score =
+                meanClamped * 0.44 +
+                support * 0.34 +
+                strongSupport * 0.14 +
+                innerPaperRatio * 0.22 +
+                outerDarkRatio * 0.18 +
+                stepDownRatio * 0.14 -
+                innerTextRatio * 0.42;
+
+            return {
+                side,
+                pos,
+                slope,
+                isHoriz,
+                score,
+                support,
+                minHalfSup: Math.min(supA, supB),
+                meanClamped,
+                innerPaperRatio,
+                outerDarkRatio,
+                stepDownRatio
+            };
+        }
+
+        // 4. Multi-Peak Radon Search on each of the 4 sides (finds BOTH desk edges AND stacked-paper creases!)
+        function findSideCandidates(side) {
+            const isHoriz = (side === 'T' || side === 'B');
+            const dim = isHoriz ? sh : sw;
+            const minPos = (side === 'T' || side === 'L') ? Math.round(dim * 0.015) : Math.round(dim * 0.63);
+            const maxPos = (side === 'T' || side === 'L') ? Math.round(dim * 0.37) : Math.round(dim * 0.985);
+            const posStep = Math.max(2, Math.round(dim * 0.012));
+
+            // Coarse scan across position & slope (-13.5 deg to +13.5 deg)
+            const rawCands = [];
+            for (let pos = minPos; pos <= maxPos; pos += posStep) {
+                let bestAtPos = null;
+                for (let slope = -0.24; slope <= 0.241; slope += 0.04) {
+                    const res = evalBoundaryLine(side, pos, slope);
+                    if (res && (!bestAtPos || res.score > bestAtPos.score)) {
+                        bestAtPos = res;
                     }
                 }
-                if (hasL && hasR) {
-                    bridged[idx] = 1;
-                    continue;
-                }
+                if (bestAtPos) rawCands.push(bestAtPos);
+            }
 
-                let hasT = false, hasB = false;
-                for (let d = 1; d <= rBridge; d++) {
-                    if (rawPaper[idx - d * sw]) { hasT = true; break; }
-                }
-                if (hasT) {
-                    for (let d = 1; d <= rBridge; d++) {
-                        if (rawPaper[idx + d * sw]) { hasB = true; break; }
+            // Sort by score & apply Non-Maximum Suppression to keep up to 4 distinct boundary layers
+            rawCands.sort((a, b) => b.score - a.score);
+            const sepMin = Math.max(7, dim * 0.038);
+            const peaks = [];
+            for (let i = 0; i < rawCands.length && peaks.length < 4; i++) {
+                const c = rawCands[i];
+                let tooClose = false;
+                for (let j = 0; j < peaks.length; j++) {
+                    if (Math.abs(c.pos - peaks[j].pos) < sepMin) {
+                        tooClose = true;
+                        break;
                     }
                 }
-                if (hasT && hasB) {
-                    bridged[idx] = 1;
-                }
+                if (!tooClose) peaks.push(c);
             }
-        }
 
-        // Light 3x3 erosion to break thin 1-2px accidental bridges to nearby white objects/clips
-        const cleanMask = new Uint8Array(total);
-        for (let y = 1; y < sh - 1; y++) {
-            const row = y * sw;
-            for (let x = 1; x < sw - 1; x++) {
-                const idx = row + x;
-                if (!bridged[idx]) continue;
-                const nb = bridged[idx - 1] + bridged[idx + 1] + bridged[idx - sw] + bridged[idx + sw];
-                if (nb >= 3) cleanMask[idx] = 1;
-            }
-        }
-
-        // Flood-fill largest central connected paper component (excludes separate desk objects)
-        let seedIdx = -1;
-        let bestSeedScore = -1;
-        const cx = sw * 0.5, cy = sh * 0.5;
-        for (let y = y0; y < y1; y += 2) {
-            for (let x = x0; x < x1; x += 2) {
-                const idx = y * sw + x;
-                if (cleanMask[idx] && rawPaper[idx]) {
-                    const dist = Math.hypot((x - cx) / sw, (y - cy) / sh);
-                    const sc = gray[idx] - dist * 120;
-                    if (sc > bestSeedScore) {
-                        bestSeedScore = sc;
-                        seedIdx = idx;
+            // Local fine refinement (+/-2px in pos, +/-0.03 in slope)
+            return peaks.map(pk => {
+                let best = pk;
+                for (let dp = -2; dp <= 2; dp++) {
+                    for (let ds = -0.03; ds <= 0.031; ds += 0.01) {
+                        const r = evalBoundaryLine(side, pk.pos + dp, pk.slope + ds);
+                        if (r && r.score > best.score) best = r;
                     }
                 }
-            }
-        }
-        if (seedIdx < 0) {
-            return { corners: fallback, isLocked: false, hasCandidate: false };
+                return best;
+            });
         }
 
-        const comp = new Uint8Array(total);
-        const queue = new Int32Array(total);
-        let qHead = 0, qTail = 0;
-        comp[seedIdx] = 1;
-        queue[qTail++] = seedIdx;
-
-        let minX = sw, maxX = 0, minY = sh, maxY = 0;
-        let compCount = 0;
-
-        while (qHead < qTail) {
-            const curr = queue[qHead++];
-            compCount++;
-            const x = curr % sw;
-            const y = (curr - x) / sw;
-            if (x < minX) minX = x;
-            if (x > maxX) maxX = x;
-            if (y < minY) minY = y;
-            if (y > maxY) maxY = y;
-
-            const neighbors = [curr - 1, curr + 1, curr - sw, curr + sw];
-            for (let k = 0; k < 4; k++) {
-                const nxt = neighbors[k];
-                if (nxt < 0 || nxt >= total || comp[nxt] || !cleanMask[nxt]) continue;
-                const nx = nxt % sw;
-                if (Math.abs(nx - x) > 1) continue;
-                comp[nxt] = 1;
-                queue[qTail++] = nxt;
+        // 5. Also add Desk-Contour RANSAC anchor lines (great when paper sits on dark desk with strong tilt)
+        function findDeskAnchorLines() {
+            const rawPaper = new Uint8Array(total);
+            for (let i = 0; i < total; i++) {
+                if (gray[i] >= paperFloor && sat[i] < 74) rawPaper[i] = 1;
             }
-        }
-
-        const areaRatio = compCount / total;
-        if (areaRatio < 0.14 || areaRatio > 0.985) {
-            return { corners: fallback, isLocked: false, hasCandidate: false };
-        }
-
-        // Collect outer boundary points along each of the 4 sides of the component
-        const topPts = [], botPts = [], leftPts = [], rightPts = [];
-        const padX = Math.max(2, Math.round((maxX - minX) * 0.08));
-        const padY = Math.max(2, Math.round((maxY - minY) * 0.08));
-
-        for (let x = minX + padX; x <= maxX - padX; x++) {
-            for (let y = minY; y <= maxY; y++) {
-                if (comp[y * sw + x]) { topPts.push({ x, y }); break; }
-            }
-            for (let y = maxY; y >= minY; y--) {
-                if (comp[y * sw + x]) { botPts.push({ x, y }); break; }
-            }
-        }
-        for (let y = minY + padY; y <= maxY - padY; y++) {
-            for (let x = minX; x <= maxX; x++) {
-                if (comp[y * sw + x]) { leftPts.push({ x, y }); break; }
-            }
-            for (let x = maxX; x >= minX; x--) {
-                if (comp[y * sw + x]) { rightPts.push({ x, y }); break; }
-            }
-        }
-
-        // Robust RANSAC line fitter: y = a*x + b (horizontal) or x = a*y + b (vertical)
-        function fitLineRansac(pts, isHoriz) {
-            if (pts.length < 10) return null;
-            const tol = Math.max(2.0, Math.min(sw, sh) * 0.015);
-            let bestInliers = [];
-            const n = pts.length;
-            const startIdx = Math.floor(n * 0.1);
-            const endIdx = Math.max(startIdx + 4, Math.floor(n * 0.9));
-            const span = Math.max(4, endIdx - startIdx);
-            const steps = Math.min(90, Math.max(30, span));
-            const offsets = [0.25, 0.42, 0.6];
-
-            for (let s = 0; s < steps; s++) {
-                const i1 = startIdx + Math.floor((s * 0.6180339887 * span) % span);
-                const offFrac = offsets[s % offsets.length];
-                const i2 = startIdx + ((i1 - startIdx + Math.max(3, Math.floor(span * offFrac))) % span);
-                const p1 = pts[i1], p2 = pts[i2];
-                const u1 = isHoriz ? p1.x : p1.y;
-                const v1 = isHoriz ? p1.y : p1.x;
-                const u2 = isHoriz ? p2.x : p2.y;
-                const v2 = isHoriz ? p2.y : p2.x;
-                if (Math.abs(u2 - u1) < 4) continue;
-                const slope = (v2 - v1) / (u2 - u1);
-                if (Math.abs(slope) > 0.45) continue;
-                const intercept = v1 - slope * u1;
-
-                const inliers = [];
-                for (let i = 0; i < n; i++) {
-                    const u = isHoriz ? pts[i].x : pts[i].y;
-                    const v = isHoriz ? pts[i].y : pts[i].x;
-                    if (Math.abs(v - (slope * u + intercept)) <= tol) {
-                        inliers.push(pts[i]);
-                    }
-                }
-                if (inliers.length > bestInliers.length) {
-                    bestInliers = inliers;
+            const bridged = new Uint8Array(rawPaper);
+            const rB = Math.max(4, Math.min(10, Math.round(Math.min(sw, sh) * 0.032)));
+            for (let y = rB; y < sh - rB; y++) {
+                const row = y * sw;
+                for (let x = rB; x < sw - rB; x++) {
+                    const idx = row + x;
+                    if (rawPaper[idx]) continue;
+                    let hL = false, hR = false;
+                    for (let d = 1; d <= rB; d++) { if (rawPaper[idx - d]) { hL = true; break; } }
+                    if (hL) { for (let d = 1; d <= rB; d++) { if (rawPaper[idx + d]) { hR = true; break; } } }
+                    if (hL && hR) { bridged[idx] = 1; continue; }
+                    let hT = false, hB = false;
+                    for (let d = 1; d <= rB; d++) { if (rawPaper[idx - d * sw]) { hT = true; break; } }
+                    if (hT) { for (let d = 1; d <= rB; d++) { if (rawPaper[idx + d * sw]) { hB = true; break; } } }
+                    if (hT && hB) bridged[idx] = 1;
                 }
             }
 
-            if (bestInliers.length < Math.max(8, n * 0.32)) return null;
-
-            // Least-squares refinement on inliers
-            let su = 0, sv = 0, suu = 0, suv = 0;
-            const m = bestInliers.length;
-            for (let i = 0; i < m; i++) {
-                const u = isHoriz ? bestInliers[i].x : bestInliers[i].y;
-                const v = isHoriz ? bestInliers[i].y : bestInliers[i].x;
-                su += u; sv += v; suu += u * u; suv += u * v;
-            }
-            const denom = m * suu - su * su;
-            const a = Math.abs(denom) > 1e-6 ? (m * suv - su * sv) / denom : 0;
-            let b = (sv - a * su) / m;
-
-            // Snap line intercept by +/-3px to exact peak Sobel edge gradient (recovers erosion shift)
-            let bestB = b;
-            let bestGradSum = -1;
-            const uMin = isHoriz ? bestInliers[0].x : bestInliers[0].y;
-            const uMax = isHoriz ? bestInliers[m - 1].x : bestInliers[m - 1].y;
-            for (let shift = -3; shift <= 3; shift++) {
-                let gSum = 0;
-                const bCand = b + shift;
-                for (let k = 0; k < 18; k++) {
-                    const u = uMin + ((uMax - uMin) * k) / 17;
-                    const v = a * u + bCand;
-                    const px = Math.round(isHoriz ? u : v);
-                    const py = Math.round(isHoriz ? v : u);
-                    if (px >= 1 && px < sw - 1 && py >= 1 && py < sh - 1) {
-                        gSum += grad[py * sw + px];
-                    }
-                }
-                if (gSum > bestGradSum) {
-                    bestGradSum = gSum;
-                    bestB = bCand;
-                }
-            }
-            b = bestB;
-            return { a, b, isHoriz, support: m / n };
-        }
-
-        const lineT = fitLineRansac(topPts, true);
-        const lineB = fitLineRansac(botPts, true);
-        const lineL = fitLineRansac(leftPts, false);
-        const lineR = fitLineRansac(rightPts, false);
-
-        if (!lineT || !lineB || !lineL || !lineR) {
-            return { corners: fallback, isLocked: false, hasCandidate: false };
-        }
-
-        function intersectHV(hLine, vLine) {
-            // y = aH * x + bH ; x = aV * y + bV
-            const det = 1 - hLine.a * vLine.a;
-            if (Math.abs(det) < 1e-5) return null;
-            const x = (vLine.a * hLine.b + vLine.b) / det;
-            const y = hLine.a * x + hLine.b;
-            return { x: clamp(x / sw, 0.005, 0.995), y: clamp(y / sh, 0.005, 0.995) };
-        }
-
-        const tl = intersectHV(lineT, lineL);
-        const tr = intersectHV(lineT, lineR);
-        const br = intersectHV(lineB, lineR);
-        const bl = intersectHV(lineB, lineL);
-        if (!tl || !tr || !br || !bl) {
-            return { corners: fallback, isLocked: false, hasCandidate: false };
-        }
-
-        const corners = [tl, tr, br, bl];
-
-        // Directional crease-seam refinement when a white sheet sits on top of another white sheet
-        function sampleOutsideLum(p0, p1, nx, ny, distPx) {
-            let sum = 0, cnt = 0;
-            for (let k = 0; k < 15; k++) {
-                const t = 0.16 + (0.68 * k) / 14;
-                const x = (p0.x + (p1.x - p0.x) * t) * sw + nx * distPx;
-                const y = (p0.y + (p1.y - p0.y) * t) * sh + ny * distPx;
-                if (x < 0 || x >= sw || y < 0 || y >= sh) return 255; // Touching photo border
-                sum += gray[Math.round(y) * sw + Math.round(x)];
-                cnt++;
-            }
-            return cnt ? sum / cnt : 0;
-        }
-
-        function findSeamOffset(p0, p1, inX, inY, isHoriz) {
-            const outLum = sampleOutsideLum(p0, p1, -inX, -inY, 4);
-            // Already has clean dark desk contrast right outside this edge -> keep it as-is
-            if (outLum < paperFloor - 16) return 0;
-
-            // Conservative 7.5% max search with >=64% full-edge continuity so headers/underlines are never cut
-            const maxSearch = Math.round((isHoriz ? sh : sw) * 0.075);
-            let bestOff = 0;
-            let bestScore = 0;
-            const totalSamples = 25;
-            for (let d = 2; d <= maxSearch; d++) {
-                let hit = 0, sumMag = 0;
-                for (let k = 0; k < totalSamples; k++) {
-                    const t = 0.08 + (0.84 * k) / (totalSamples - 1);
-                    const x = clamp(Math.round((p0.x + (p1.x - p0.x) * t) * sw + inX * d), 1, sw - 2);
-                    const y = clamp(Math.round((p0.y + (p1.y - p0.y) * t) * sh + inY * d), 1, sh - 2);
+            let seedIdx = -1, bestSeed = -1;
+            for (let y = cy0; y < cy1; y += 2) {
+                for (let x = cx0; x < cx1; x += 2) {
                     const idx = y * sw + x;
-                    const gx = Math.abs(gray[idx + 1] - gray[idx - 1]);
-                    const gy = Math.abs(gray[idx + sw] - gray[idx - sw]);
-                    const dirGrad = isHoriz ? gy : gx;
-                    const orthoGrad = isHoriz ? gx : gy;
-                    if (dirGrad >= 11 && dirGrad > orthoGrad * 1.4 && sat[idx] < 60) {
-                        hit++;
-                        sumMag += dirGrad;
-                    }
-                }
-                const support = hit / totalSamples;
-                const meanMag = sumMag / totalSamples;
-                if (support >= 0.64 && meanMag >= 11) {
-                    const score = support * meanMag;
-                    if (score > bestScore) {
-                        bestScore = score;
-                        bestOff = d;
+                    if (bridged[idx] && rawPaper[idx]) {
+                        const sc = gray[idx] - Math.hypot((x - halfW) / sw, (y - halfH) / sh) * 100;
+                        if (sc > bestSeed) { bestSeed = sc; seedIdx = idx; }
                     }
                 }
             }
-            return bestOff;
+            if (seedIdx < 0) return {};
+
+            const comp = new Uint8Array(total);
+            const q = new Int32Array(total);
+            let qH = 0, qT = 0;
+            comp[seedIdx] = 1;
+            q[qT++] = seedIdx;
+            let minX = sw, maxX = 0, minY = sh, maxY = 0;
+            while (qH < qT) {
+                const cur = q[qH++];
+                const x = cur % sw, y = (cur - x) / sw;
+                if (x < minX) minX = x; if (x > maxX) maxX = x;
+                if (y < minY) minY = y; if (y > maxY) maxY = y;
+                const nbs = [cur - 1, cur + 1, cur - sw, cur + sw];
+                for (let k = 0; k < 4; k++) {
+                    const nxt = nbs[k];
+                    if (nxt < 0 || nxt >= total || comp[nxt] || !bridged[nxt]) continue;
+                    if (Math.abs((nxt % sw) - x) > 1) continue;
+                    comp[nxt] = 1;
+                    q[qT++] = nxt;
+                }
+            }
+            const areaR = qT / total;
+            if (areaR < 0.15 || areaR > 0.985) return {};
+
+            const padX = Math.max(2, Math.round((maxX - minX) * 0.1));
+            const padY = Math.max(2, Math.round((maxY - minY) * 0.1));
+            const topPts = [], botPts = [], leftPts = [], rightPts = [];
+            for (let x = minX + padX; x <= maxX - padX; x += 2) {
+                for (let y = minY; y <= maxY; y++) { if (comp[y * sw + x]) { topPts.push({ x, y }); break; } }
+                for (let y = maxY; y >= minY; y--) { if (comp[y * sw + x]) { botPts.push({ x, y }); break; } }
+            }
+            for (let y = minY + padY; y <= maxY - padY; y += 2) {
+                for (let x = minX; x <= maxX; x++) { if (comp[y * sw + x]) { leftPts.push({ x, y }); break; } }
+                for (let x = maxX; x >= minX; x--) { if (comp[y * sw + x]) { rightPts.push({ x, y }); break; } }
+            }
+
+            function fitAnchor(pts, side) {
+                if (pts.length < 8) return null;
+                const isHoriz = (side === 'T' || side === 'B');
+                const tol = Math.max(2, Math.min(sw, sh) * 0.016);
+                let bestIn = [];
+                const n = pts.length;
+                for (let s = 0; s < Math.min(40, n); s++) {
+                    const i1 = Math.floor((s * 0.618 * n) % n);
+                    const i2 = (i1 + Math.max(2, Math.floor(n * 0.45))) % n;
+                    const u1 = isHoriz ? pts[i1].x : pts[i1].y;
+                    const v1 = isHoriz ? pts[i1].y : pts[i1].x;
+                    const u2 = isHoriz ? pts[i2].x : pts[i2].y;
+                    const v2 = isHoriz ? pts[i2].y : pts[i2].x;
+                    if (Math.abs(u2 - u1) < 4) continue;
+                    const sl = (v2 - v1) / (u2 - u1);
+                    if (Math.abs(sl) > 0.38) continue;
+                    const b0 = v1 - sl * u1;
+                    const inl = [];
+                    for (let i = 0; i < n; i++) {
+                        const u = isHoriz ? pts[i].x : pts[i].y;
+                        const v = isHoriz ? pts[i].y : pts[i].x;
+                        if (Math.abs(v - (sl * u + b0)) <= tol) inl.push(pts[i]);
+                    }
+                    if (inl.length > bestIn.length) bestIn = inl;
+                }
+                if (bestIn.length < Math.max(6, n * 0.35)) return null;
+                let su = 0, sv = 0, suu = 0, suv = 0;
+                for (let i = 0; i < bestIn.length; i++) {
+                    const u = isHoriz ? bestIn[i].x : bestIn[i].y;
+                    const v = isHoriz ? bestIn[i].y : bestIn[i].x;
+                    su += u; sv += v; suu += u * u; suv += u * v;
+                }
+                const m = bestIn.length;
+                const den = m * suu - su * su;
+                const sl = Math.abs(den) > 1e-5 ? (m * suv - su * sv) / den : 0;
+                const b = (sv - sl * su) / m;
+                const posAtMid = sl * (isHoriz ? halfW : halfH) + b;
+                const dim = isHoriz ? sh : sw;
+                if (posAtMid <= 2 || posAtMid >= dim - 3) return null;
+                return evalBoundaryLine(side, posAtMid, sl) || {
+                    side, pos: posAtMid, slope: sl, isHoriz,
+                    score: 0.45, support: bestIn.length / n, minHalfSup: 0.4,
+                    meanClamped: 0.5, innerPaperRatio: 0.75, outerDarkRatio: 0.7, stepDownRatio: 0.6
+                };
+            }
+
+            return {
+                T: fitAnchor(topPts, 'T'),
+                B: fitAnchor(botPts, 'B'),
+                L: fitAnchor(leftPts, 'L'),
+                R: fitAnchor(rightPts, 'R')
+            };
         }
 
-        const offTop = findSeamOffset(corners[0], corners[1], 0, 1, true);
-        const offBot = findSeamOffset(corners[3], corners[2], 0, -1, true);
-        const offLeft = findSeamOffset(corners[0], corners[3], 1, 0, false);
-        const offRight = findSeamOffset(corners[1], corners[2], -1, 0, false);
-
-        if (offTop > 0) {
-            corners[0].y = clamp(corners[0].y + offTop / sh, 0.005, 0.995);
-            corners[1].y = clamp(corners[1].y + offTop / sh, 0.005, 0.995);
-        }
-        if (offBot > 0) {
-            corners[2].y = clamp(corners[2].y - offBot / sh, 0.005, 0.995);
-            corners[3].y = clamp(corners[3].y - offBot / sh, 0.005, 0.995);
-        }
-        if (offLeft > 0) {
-            corners[0].x = clamp(corners[0].x + offLeft / sw, 0.005, 0.995);
-            corners[3].x = clamp(corners[3].x + offLeft / sw, 0.005, 0.995);
-        }
-        if (offRight > 0) {
-            corners[1].x = clamp(corners[1].x - offRight / sw, 0.005, 0.995);
-            corners[2].x = clamp(corners[2].x - offRight / sw, 0.005, 0.995);
+        const anchors = findDeskAnchorLines();
+        function mergeCandidates(side) {
+            const list = findSideCandidates(side);
+            const anc = anchors[side];
+            if (anc) {
+                const isHoriz = (side === 'T' || side === 'B');
+                const dim = isHoriz ? sh : sw;
+                const dup = list.some(c => Math.abs(c.pos - anc.pos) < dim * 0.032 && Math.abs(c.slope - anc.slope) < 0.06);
+                if (!dup) list.push(anc);
+            }
+            return list;
         }
 
-        // Convexity & geometry sanity checks
-        const cross = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
-        const c0 = cross(corners[0], corners[1], corners[2]);
-        const c1 = cross(corners[1], corners[2], corners[3]);
-        const c2 = cross(corners[2], corners[3], corners[0]);
-        const c3 = cross(corners[3], corners[0], corners[1]);
-        if (!(c0 > 0 && c1 > 0 && c2 > 0 && c3 > 0)) {
-            return { corners: fallback, isLocked: false, hasCandidate: false };
+        const candT = mergeCandidates('T');
+        const candB = mergeCandidates('B');
+        const candL = mergeCandidates('L');
+        const candR = mergeCandidates('R');
+
+        if (!candT.length || !candB.length || !candL.length || !candR.length) {
+            return { corners: fallback, isLocked: false, hasCandidate: false, stackIsolated: false };
         }
 
-        const quadArea = 0.5 * Math.abs(
-            corners[0].x * corners[1].y + corners[1].x * corners[2].y + corners[2].x * corners[3].y + corners[3].x * corners[0].y -
-            (corners[0].y * corners[1].x + corners[1].y * corners[2].x + corners[2].y * corners[3].x + corners[3].y * corners[0].x)
-        );
-        if (quadArea < 0.18 || quadArea > 0.96) {
-            return { corners: fallback, isLocked: false, hasCandidate: false };
+        // 6. Intersect horizontal & vertical candidate lines
+        function intersectLines(hL, vL) {
+            // y = hL.pos + hL.slope * (x - halfW)
+            // x = vL.pos + vL.slope * (y - halfH)
+            const bh = hL.pos - hL.slope * halfW;
+            const bv = vL.pos - vL.slope * halfH;
+            const det = 1 - hL.slope * vL.slope;
+            if (Math.abs(det) < 1e-5) return null;
+            const x = (vL.slope * bh + bv) / det;
+            const y = hL.slope * x + bh;
+            if (x < -sw * 0.04 || x > sw * 1.04 || y < -sh * 0.04 || y > sh * 1.04) return null;
+            return { x: clamp(x / sw, 0.004, 0.996), y: clamp(y / sh, 0.004, 0.996) };
         }
 
-        // Orientation sanity check (slightly penalize lock confidence if opposite to user preference)
-        const estW = Math.hypot((corners[1].x - corners[0].x) * sw, (corners[1].y - corners[0].y) * sh);
-        const estH = Math.hypot((corners[3].x - corners[0].x) * sw, (corners[3].y - corners[0].y) * sh);
-        const orientMismatch =
-            (orientationPref === 'portrait' && estW > estH * 1.15) ||
-            (orientationPref === 'landscape' && estH > estW * 1.15);
+        // Verify edge continuity STRICTLY BETWEEN two quad corners
+        function verifySegment(p0, p1, side) {
+            const isHoriz = (side === 'T' || side === 'B');
+            const inDir = (side === 'T' || side === 'L') ? 1 : -1;
+            const eMap = isHoriz ? edgeH : edgeV;
+            const n = 22;
+            let hitA = 0, hitB = 0, clamped = 0, innerP = 0, outerD = 0, stepD = 0;
 
-        // Stricter inner-margin edge contrast & cleanliness check (never falsely lock stacked white sheets)
-        const minSupport = Math.min(lineT.support, lineB.support, lineL.support, lineR.support);
-        const touchingBorderCount = [
-            minY <= 2, maxY >= sh - 3, minX <= 2, maxX >= sw - 3
-        ].filter(Boolean).length;
+            for (let k = 0; k < n; k++) {
+                const t = 0.08 + (0.84 * k) / (n - 1);
+                const px = clamp(Math.round((p0.x + (p1.x - p0.x) * t) * sw), 3, sw - 4);
+                const py = clamp(Math.round((p0.y + (p1.y - p0.y) * t) * sh), 3, sh - 4);
 
-        const hasOuterContrast = (
-            sampleOutsideLum(corners[0], corners[1], 0, -1, 5) < paperFloor - 16 ? 1 : 0
-        ) + (
-            sampleOutsideLum(corners[3], corners[2], 0, 1, 5) < paperFloor - 16 ? 1 : 0
-        ) + (
-            sampleOutsideLum(corners[0], corners[3], -1, 0, 5) < paperFloor - 16 ? 1 : 0
-        ) + (
-            sampleOutsideLum(corners[1], corners[2], 1, 0, 5) < paperFloor - 16 ? 1 : 0
-        );
+                let peakE = 0;
+                for (let d = -1; d <= 1; d++) {
+                    const ex = isHoriz ? px : clamp(px + d, 3, sw - 4);
+                    const ey = isHoriz ? clamp(py + d, 3, sh - 4) : py;
+                    const ev = eMap[ey * sw + ex];
+                    if (ev > peakE) peakE = ev;
+                }
+                if (peakE >= 6) {
+                    if (k < n / 2) hitA++; else hitB++;
+                }
+                clamped += peakE > 26 ? 26 : peakE;
 
-        const isLocked = !orientMismatch && minSupport >= 0.62 && touchingBorderCount <= 1 && hasOuterContrast >= 3 && quadArea >= 0.22;
-        return { corners, isLocked, hasCandidate: true };
+                const ix = clamp(isHoriz ? px : px + inDir * 5, 0, sw - 1);
+                const iy = clamp(isHoriz ? py + inDir * 5 : py, 0, sh - 1);
+                const iIdx = iy * sw + ix;
+                const iLum = gray[iIdx];
+                if (iLum >= paperFloor - 12 && sat[iIdx] < 74) innerP++;
+
+                const ox = clamp(isHoriz ? px : px - inDir * 6, 0, sw - 1);
+                const oy = clamp(isHoriz ? py - inDir * 6 : py, 0, sh - 1);
+                const oIdx = oy * sw + ox;
+                const oLum = gray[oIdx];
+                if (oLum < paperFloor - 18 || sat[oIdx] >= 74) outerD++;
+                if (iLum > oLum + 3) stepD++;
+            }
+
+            const supA = hitA / (n / 2);
+            const supB = hitB / (n / 2);
+            return {
+                support: (hitA + hitB) / n,
+                minHalf: Math.min(supA, supB),
+                strength: clamped / (n * 26),
+                innerPaper: innerP / n,
+                outerDark: outerD / n,
+                stepDown: stepD / n
+            };
+        }
+
+        function cornerAngleDeg(prev, curr, next) {
+            const v1x = (prev.x - curr.x) * sw, v1y = (prev.y - curr.y) * sh;
+            const v2x = (next.x - curr.x) * sw, v2y = (next.y - curr.y) * sh;
+            const m1 = Math.hypot(v1x, v1y), m2 = Math.hypot(v2x, v2y);
+            if (m1 < 1 || m2 < 1) return 0;
+            const cosT = clamp((v1x * v2x + v1y * v2y) / (m1 * m2), -1, 1);
+            return (Math.acos(cosT) * 180) / Math.PI;
+        }
+
+        // 7. Combinatorial Top-Sheet Quad Solver with Swallowed-Stack Penalty & A4 Geometry Prior
+        let bestResult = null;
+
+        for (let it = 0; it < candT.length; it++) {
+            const lT = candT[it];
+            for (let ib = 0; ib < candB.length; ib++) {
+                const lB = candB[ib];
+                if (lB.pos - lT.pos < sh * 0.30) continue;
+
+                for (let il = 0; il < candL.length; il++) {
+                    const lL = candL[il];
+                    for (let ir = 0; ir < candR.length; ir++) {
+                        const lR = candR[ir];
+                        if (lR.pos - lL.pos < sw * 0.30) continue;
+
+                        const tl = intersectLines(lT, lL);
+                        const tr = intersectLines(lT, lR);
+                        const br = intersectLines(lB, lR);
+                        const bl = intersectLines(lB, lL);
+                        if (!tl || !tr || !br || !bl) continue;
+
+                        const pts = [tl, tr, br, bl];
+                        if (!isQuadConvex(pts)) continue;
+
+                        // Interior angle & perspective symmetry sanity checks
+                        const angs = [
+                            cornerAngleDeg(bl, tl, tr),
+                            cornerAngleDeg(tl, tr, br),
+                            cornerAngleDeg(tr, br, bl),
+                            cornerAngleDeg(br, bl, tl)
+                        ];
+                        if (angs.some(a => a < 68 || a > 112)) continue;
+
+                        const wTop = Math.hypot((tr.x - tl.x) * sw, (tr.y - tl.y) * sh);
+                        const wBot = Math.hypot((br.x - bl.x) * sw, (br.y - bl.y) * sh);
+                        const hLeft = Math.hypot((bl.x - tl.x) * sw, (bl.y - tl.y) * sh);
+                        const hRight = Math.hypot((br.x - tr.x) * sw, (br.y - tr.y) * sh);
+                        if (Math.min(wTop, wBot) / Math.max(wTop, wBot) < 0.72) continue;
+                        if (Math.min(hLeft, hRight) / Math.max(hLeft, hRight) < 0.72) continue;
+
+                        const quadArea = 0.5 * Math.abs(
+                            tl.x * tr.y + tr.x * br.y + br.x * bl.y + bl.x * tl.y -
+                            (tl.y * tr.x + tr.y * br.x + br.y * bl.x + bl.y * tl.x)
+                        );
+                        if (quadArea < 0.16 || quadArea > 0.96) continue;
+
+                        // Ensure the center of the camera (where user aimed) lies safely inside the top sheet
+                        const centerInside = (
+                            (tl.x + bl.x) * 0.5 < 0.44 && (tr.x + br.x) * 0.5 > 0.56 &&
+                            (tl.y + tr.y) * 0.5 < 0.44 && (bl.y + br.y) * 0.5 > 0.56
+                        );
+                        if (!centerInside) continue;
+
+                        // Verify all 4 segments strictly between corners
+                        const sT = verifySegment(tl, tr, 'T');
+                        const sB = verifySegment(bl, br, 'B');
+                        const sL = verifySegment(tl, bl, 'L');
+                        const sR = verifySegment(tr, br, 'R');
+                        const segs = [sT, sB, sL, sR];
+
+                        const minSup = Math.min(sT.support, sB.support, sL.support, sR.support);
+                        const minHalf = Math.min(sT.minHalf, sB.minHalf, sL.minHalf, sR.minHalf);
+                        const minInnerP = Math.min(sT.innerPaper, sB.innerPaper, sL.innerPaper, sR.innerPaper);
+                        if (minSup < 0.45 || minHalf < 0.30 || minInnerP < 0.56) continue;
+
+                        // Require high directional crease continuity on white-on-white sides (prevents cutting text)
+                        let weakStackedSide = false;
+                        for (let k = 0; k < 4; k++) {
+                            if (segs[k].outerDark < 0.25 && (segs[k].support < 0.56 || segs[k].minHalf < 0.42)) {
+                                weakStackedSide = true;
+                                break;
+                            }
+                        }
+                        if (weakStackedSide) continue;
+
+                        // A4 aspect ratio match score (crucial to reject merged multi-sheet rectangles!)
+                        const ar = ((wTop + wBot) * 0.5) / ((hLeft + hRight) * 0.5);
+                        let targetAr;
+                        if (orientationPref === 'portrait') targetAr = 0.7071;
+                        else if (orientationPref === 'landscape') targetAr = 1.4142;
+                        else targetAr = Math.abs(Math.log(ar / 0.7071)) <= Math.abs(Math.log(ar / 1.4142)) ? 0.7071 : 1.4142;
+                        const arErr = Math.abs(Math.log(ar / targetAr));
+                        const arScore = Math.max(0, 1 - arErr * 2.7);
+
+                        // Opposite-edge parallelism score (sheets under normal view have near-parallel slopes)
+                        const slopeDiffH = Math.abs(lT.slope - lB.slope);
+                        const slopeDiffV = Math.abs(lL.slope - lR.slope);
+                        const parallelScore = Math.max(0, 1 - (slopeDiffH + slopeDiffV) * 2.5);
+
+                        // TOP-SHEET ISOLATION PENALTY:
+                        // If stackMode is ON and another strong verified full-span seam sits strictly INSIDE
+                        // one of this quad's sides (meaning this quad swallowed an underlying sheet), penalize it!
+                        let swallowedSides = 0;
+                        if (stackMode) {
+                            const hasInnerStrong = (cands, curLine, dirSign, dim) => {
+                                for (let cIdx = 0; cIdx < cands.length; cIdx++) {
+                                    const alt = cands[cIdx];
+                                    const shift = (alt.pos - curLine.pos) * dirSign;
+                                    if (shift > dim * 0.025 && shift < dim * 0.24) {
+                                        if (alt.support >= 0.62 && alt.minHalfSup >= 0.48 && alt.innerPaperRatio >= 0.68 &&
+                                            (alt.stepDownRatio >= 0.42 || alt.meanClamped >= 0.52)) {
+                                            return true;
+                                        }
+                                    }
+                                }
+                                return false;
+                            };
+                            if (hasInnerStrong(candT, lT, 1, sh)) swallowedSides++;
+                            if (hasInnerStrong(candB, lB, -1, sh)) swallowedSides++;
+                            if (hasInnerStrong(candL, lL, 1, sw)) swallowedSides++;
+                            if (hasInnerStrong(candR, lR, -1, sw)) swallowedSides++;
+                        }
+
+                        const meanSup = (sT.support + sB.support + sL.support + sR.support) * 0.25;
+                        const meanStr = (sT.strength + sB.strength + sL.strength + sR.strength) * 0.25;
+                        const meanInnerP = (sT.innerPaper + sB.innerPaper + sL.innerPaper + sR.innerPaper) * 0.25;
+                        const stackedSidesCount = segs.filter(s => s.outerDark < 0.35 && s.support >= 0.60).length;
+                        const deskSidesCount = segs.filter(s => s.outerDark >= 0.45).length;
+
+                        const totalScore =
+                            minSup * 0.42 +
+                            meanSup * 0.32 +
+                            meanStr * 0.26 +
+                            meanInnerP * 0.22 +
+                            arScore * 0.44 +
+                            parallelScore * 0.14 +
+                            (deskSidesCount * 0.04) -
+                            (swallowedSides * 0.42);
+
+                        if (!bestResult || totalScore > bestResult.score) {
+                            bestResult = {
+                                corners: pts,
+                                score: totalScore,
+                                minSup,
+                                arErr,
+                                quadArea,
+                                stackedSidesCount,
+                                deskSidesCount
+                            };
+                        }
+                    }
+                }
+            }
+        }
+
+        if (!bestResult) {
+            return { corners: fallback, isLocked: false, hasCandidate: false, stackIsolated: false };
+        }
+
+        const isLocked = bestResult.minSup >= 0.58 && bestResult.arErr < 0.30 && bestResult.quadArea >= 0.19;
+        const stackIsolated = stackMode && bestResult.stackedSidesCount >= 1;
+        return {
+            corners: bestResult.corners,
+            isLocked,
+            hasCandidate: true,
+            stackIsolated
+        };
     }
 
     // =========================================================================
@@ -2626,7 +2877,7 @@
         for (let i = 0; i < state.pages.length; i++) {
             const p = state.pages[i];
             const img = await loadImage(p.originalDataUrl);
-            const det = detectDocumentCornersWithMeta(img, state.cameraOrientation);
+            const det = detectDocumentCornersWithMeta(img, state.cameraOrientation, state.stackMode);
             p.corners = det.corners;
             p.autoLocked = det.isLocked;
             const info = await computeTextRectification(img, p.corners, p.rotation, p.paperSize, p.filters, p.cleanBorder);
@@ -2669,6 +2920,7 @@
         editorState.activeHandle = null;
 
         document.getElementById('toggle-clean-border').checked = editorState.cleanBorder;
+        updateStackModeUI();
         syncPaperButtonsUI();
         syncRectifySlidersUI();
         syncFilterSlidersUI();
@@ -2909,9 +3161,12 @@
 
     function autoDetectCurrentCorners() {
         if (!editorState.img) return;
-        editorState.corners = detectDocumentCorners(editorState.img, state.cameraOrientation);
+        const det = detectDocumentCornersWithMeta(editorState.img, state.cameraOrientation, state.stackMode);
+        editorState.corners = det.corners;
         drawCropCanvas();
-        showToast('Đã tự nhận diện lại 4 góc giấy');
+        showToast(det.stackIsolated
+            ? 'Đã tự tách & bắt chuẩn 4 góc tờ trên cùng!'
+            : 'Đã tự nhận diện lại 4 góc giấy');
     }
 
     function resetFullCorners() {
@@ -3260,10 +3515,985 @@
     }
 
     // =========================================================================
+    // 9. FILE IMPORT & STACKED-PAPER SAMPLE GENERATOR
+    // =========================================================================
+    async function handleFilesSelected(event) {
+        const files = Array.from((event && event.target && event.target.files) ? event.target.files : []);
+        if (!files.length) return;
+        showToast(`Đang tách tờ trên cùng & xử lý ${files.length} ảnh...`, 4000);
+
+        let added = 0;
+        for (let i = 0; i < files.length; i++) {
+            try {
+                const dataUrl = await readFileAsDataUrl(files[i]);
+                await addImageToDocument(dataUrl);
+                added++;
+            } catch (err) {
+                showToast('Không thể đọc 1 tệp ảnh: ' + err.message, 3000);
+            }
+        }
+        if (event && event.target) event.target.value = '';
+        if (added > 0) {
+            updateHomeBanner();
+            navigateTo('workspace');
+            showToast(`Đã thêm ${added} trang tài liệu!`);
+        }
+    }
+
+    async function loadSampleDocuments() {
+        showToast('Đang tạo bộ hồ sơ mẫu đặt chồng giấy...', 3000);
+        try {
+            const sample1 = createStackedPaperSampleCanvas();
+            const sample2 = createLandscapeTableSampleCanvas();
+            await addImageToDocument(sample1.toDataURL('image/jpeg', 0.94));
+            await addImageToDocument(sample2.toDataURL('image/jpeg', 0.94));
+            sample1.width = 0; sample1.height = 0;
+            sample2.width = 0; sample2.height = 0;
+            updateHomeBanner();
+            navigateTo('workspace');
+            showToast('Đã tách tờ trên cùng cho 2 trang hồ sơ mẫu!');
+        } catch (err) {
+            showToast('Lỗi tạo tài liệu mẫu: ' + err.message, 3000);
+        }
+    }
+
+    function createStackedPaperSampleCanvas() {
+        const c = document.createElement('canvas');
+        c.width = 1100;
+        c.height = 1480;
+        const ctx = c.getContext('2d');
+
+        // 1. Wooden desk background
+        const wood = ctx.createLinearGradient(0, 0, c.width, c.height);
+        wood.addColorStop(0, '#6F4E37');
+        wood.addColorStop(0.5, '#7E5A3E');
+        wood.addColorStop(1, '#5A3D28');
+        ctx.fillStyle = wood;
+        ctx.fillRect(0, 0, c.width, c.height);
+
+        // Desk clutter (binder clip box on top-left corner to test anti-clutter isolation)
+        ctx.save();
+        ctx.translate(45, 50);
+        ctx.rotate(-0.14);
+        ctx.fillStyle = '#1E3A8A';
+        ctx.fillRect(0, 0, 150, 110);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 20px sans-serif';
+        ctx.fillText('DOUBLE CLIP', 10, 48);
+        ctx.fillText('C62 100PCS', 14, 78);
+        ctx.restore();
+
+        // 2. UNDERLYING SHEET #1 (White paper sticking out on the left & bottom with printed text!)
+        ctx.save();
+        ctx.translate(520, 775);
+        ctx.rotate(-0.045);
+        ctx.shadowColor = 'rgba(0,0,0,0.35)';
+        ctx.shadowBlur = 14;
+        ctx.fillStyle = '#ECECE8';
+        ctx.fillRect(-430, -560, 820, 1140);
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#4B5563';
+        ctx.font = '18px serif';
+        for (let y = -500; y <= 530; y += 34) {
+            ctx.fillText('Tên dự án: Kè chống sạt lở bờ sông Rạch Vồn — Hồ sơ tờ lót phía dưới', -400, y);
+        }
+        ctx.restore();
+
+        // 3. UNDERLYING SHEET #2 (White paper sticking out on the right & top!)
+        ctx.save();
+        ctx.translate(605, 710);
+        ctx.rotate(0.055);
+        ctx.shadowColor = 'rgba(0,0,0,0.28)';
+        ctx.shadowBlur = 10;
+        ctx.fillStyle = '#EFEFEB';
+        ctx.fillRect(-400, -575, 825, 1140);
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#475569';
+        ctx.font = 'bold 19px serif';
+        ctx.fillText('Ghi chú tờ giấy phía dưới', 190, -520);
+        ctx.fillText('B giữ 01 bản.', 260, 510);
+        ctx.restore();
+
+        // 4. TOP SHEET TO SCAN (Brighter A4 document with realistic edge shadow crease, tilted +3.2 deg)
+        ctx.save();
+        ctx.translate(555, 745);
+        ctx.rotate(0.052);
+        // Subtle physical sheet drop shadow onto underlying white sheets
+        ctx.shadowColor = 'rgba(15, 23, 42, 0.42)';
+        ctx.shadowBlur = 10;
+        ctx.shadowOffsetX = 4;
+        ctx.shadowOffsetY = 5;
+        ctx.fillStyle = '#FAFBF9';
+        ctx.fillRect(-375, -530, 750, 1060);
+        ctx.shadowColor = 'transparent';
+        ctx.strokeStyle = 'rgba(71, 85, 105, 0.35)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(-375, -530, 750, 1060);
+
+        // Mild uneven lighting gradient across top sheet
+        const lightGrad = ctx.createLinearGradient(-375, -530, 375, 530);
+        lightGrad.addColorStop(0, 'rgba(255,255,255,0.08)');
+        lightGrad.addColorStop(1, 'rgba(148,163,184,0.16)');
+        ctx.fillStyle = lightGrad;
+        ctx.fillRect(-375, -530, 750, 1060);
+
+        // Official Vietnamese administrative header
+        ctx.fillStyle = '#111827';
+        ctx.textAlign = 'center';
+        ctx.font = 'bold 21px serif';
+        ctx.fillText('CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM', 0, -445);
+        ctx.font = 'bold 19px serif';
+        ctx.fillText('Độc lập - Tự do - Hạnh phúc', 0, -415);
+        ctx.fillRect(-105, -405, 210, 2);
+
+        ctx.font = 'bold 24px serif';
+        ctx.fillText('BIÊN BẢN NGHIỆM THU', 0, -345);
+        ctx.font = 'bold 18px serif';
+        ctx.fillText('HỒ SƠ BÁO CÁO THẨM ĐỊNH KẾT QUẢ LỰA CHỌN NHÀ THẦU', 0, -315);
+        ctx.font = 'italic 17px serif';
+        ctx.fillText('Số: 06C/2024/BBNT', 0, -285);
+
+        ctx.textAlign = 'left';
+        ctx.font = '18px serif';
+        const lines = [
+            'Công trình: Kè chống sạt lở bờ sông Rạch Vồn, thị xã Bình Minh.',
+            'Gói thầu: Thẩm định E-HSMT và kết quả lựa chọn nhà thầu số 38.',
+            'Hôm nay, ngày 28 tháng 6 năm 2024 tại Ban Quản lý dự án Đầu tư',
+            'xây dựng khu vực Bình Minh, các bên tiến hành nghiệm thu hồ sơ:',
+            '1. Chủ đầu tư (Bên A): Ban QLDA khu vực Bình Minh.',
+            '   Địa chỉ: Phường Thành Phước, thị xã Bình Minh, tỉnh Vĩnh Long.',
+            '2. Nhà thầu tư vấn (Bên B): Công ty TNHH Tư vấn Kỹ thuật Minh Đức.',
+            'Hai bên thống nhất nghiệm thu và bàn giao đầy đủ 07 bộ hồ sơ',
+            'Báo cáo thẩm định theo đúng quy định hiện hành của Nhà nước.'
+        ];
+        lines.forEach((ln, i) => ctx.fillText(ln, -310, -220 + i * 38));
+
+        // Signature headings
+        ctx.textAlign = 'center';
+        ctx.font = 'bold 18px serif';
+        ctx.fillText('ĐẠI DIỆN CHỦ ĐẦU TƯ', -165, 210);
+        ctx.fillText('ĐẠI DIỆN NHÀ THẦU', 165, 210);
+
+        // Official Red Circular Stamp (tests stamp preservation)
+        ctx.save();
+        ctx.translate(-175, 315);
+        ctx.strokeStyle = '#C81E1E';
+        ctx.fillStyle = '#C81E1E';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.arc(0, 0, 74, 0, Math.PI * 2); ctx.stroke();
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(0, 0, 68, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, 44, 0, Math.PI * 2); ctx.stroke();
+        ctx.font = 'bold 12px sans-serif';
+        ctx.fillText('BAN QLDA', 0, -10);
+        ctx.fillText('KHU VỰC', 0, 8);
+        ctx.fillText('BÌNH MINH', 0, 26);
+        ctx.restore();
+
+        // Blue pen signature over red stamp
+        ctx.save();
+        ctx.strokeStyle = '#1D4ED8';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-190, 325);
+        ctx.bezierCurveTo(-150, 280, -110, 355, -75, 295);
+        ctx.bezierCurveTo(-130, 340, -115, 375, -60, 350);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = '#111827';
+        ctx.font = 'bold 18px serif';
+        ctx.fillText('Nguyễn Quốc Đoàn', -165, 430);
+        ctx.fillText('Phạm Ngọc Ngân', 165, 430);
+        ctx.restore();
+
+        return c;
+    }
+
+    function createLandscapeTableSampleCanvas() {
+        const c = document.createElement('canvas');
+        c.width = 1480;
+        c.height = 1080;
+        const ctx = c.getContext('2d');
+
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(0, 0, c.width, c.height);
+
+        // Underlying offset sheet
+        ctx.save();
+        ctx.translate(715, 560);
+        ctx.rotate(-0.03);
+        ctx.fillStyle = '#E5E7EB';
+        ctx.fillRect(-590, -415, 1180, 830);
+        ctx.restore();
+
+        // Top landscape sheet (A4 Landscape)
+        ctx.save();
+        ctx.translate(755, 535);
+        ctx.rotate(0.028);
+        ctx.shadowColor = 'rgba(0,0,0,0.38)';
+        ctx.shadowBlur = 10;
+        ctx.shadowOffsetX = 4;
+        ctx.shadowOffsetY = 4;
+        ctx.fillStyle = '#FCFCFA';
+        ctx.fillRect(-560, -395, 1120, 790);
+        ctx.shadowColor = 'transparent';
+        ctx.strokeStyle = 'rgba(71,85,105,0.35)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(-560, -395, 1120, 790);
+
+        ctx.fillStyle = '#0F172A';
+        ctx.textAlign = 'center';
+        ctx.font = 'bold 23px serif';
+        ctx.fillText('BẢNG XÁC ĐỊNH GIÁ TRỊ KHỐI LƯỢNG CÔNG VIỆC HOÀN THÀNH', 0, -320);
+        ctx.font = 'italic 16px serif';
+        ctx.textAlign = 'right';
+        ctx.fillText('Mẫu số 03.a/TT', 500, -350);
+
+        // Table grid
+        ctx.strokeStyle = '#1E293B';
+        ctx.lineWidth = 1.6;
+        const tx = -500, ty = -260, tw = 1000, th = 380;
+        ctx.strokeRect(tx, ty, tw, th);
+        [60, 170, 275].forEach(dy => {
+            ctx.beginPath(); ctx.moveTo(tx, ty + dy); ctx.lineTo(tx + tw, ty + dy); ctx.stroke();
+        });
+        [70, 490, 620, 810].forEach(dx => {
+            ctx.beginPath(); ctx.moveTo(tx + dx, ty); ctx.lineTo(tx + dx, ty + th); ctx.stroke();
+        });
+
+        ctx.textAlign = 'left';
+        ctx.font = 'bold 17px serif';
+        ctx.fillText('STT', tx + 16, ty + 38);
+        ctx.fillText('Nội dung công việc hoàn thành', tx + 120, ty + 38);
+        ctx.fillText('ĐVT', tx + 530, ty + 38);
+        ctx.fillText('Khối lượng', tx + 665, ty + 38);
+        ctx.fillText('Thành tiền (VNĐ)', tx + 835, ty + 38);
+
+        ctx.font = '17px serif';
+        ctx.fillText('01', tx + 22, ty + 120);
+        ctx.fillText('Gói số 40: Thẩm định E-HSMT và KQLCNT', tx + 85, ty + 120);
+        ctx.fillText('Hợp đồng', tx + 515, ty + 120);
+        ctx.fillText('100%', tx + 690, ty + 120);
+        ctx.fillText('2.000.000', tx + 865, ty + 120);
+
+        ctx.font = 'bold 18px serif';
+        ctx.fillText('Tổng cộng thanh toán:', tx + 85, ty + 335);
+        ctx.fillText('1.963.636 đ', tx + 860, ty + 335);
+        ctx.restore();
+        return c;
+    }
+
+    // =========================================================================
+    // 10. CLIENT-SIDE VIETNAMESE OCR (TESSERACT.JS)
+    // =========================================================================
+    async function openOcrModal(target) {
+        if (!state.pages.length) return;
+        state.ocrTarget = target;
+        const modal = document.getElementById('ocr-modal');
+        const loading = document.getElementById('ocr-loading');
+        const loadingText = document.getElementById('ocr-loading-text');
+        const contentArea = document.getElementById('ocr-content-area');
+        const textarea = document.getElementById('ocr-textarea');
+
+        modal.classList.remove('hidden');
+
+        // If single page already has cached OCR text, display immediately
+        if (target !== 'all' && state.pages[target] && state.pages[target].ocrText) {
+            loading.classList.add('hidden');
+            contentArea.classList.remove('hidden');
+            textarea.value = state.pages[target].ocrText;
+            return;
+        }
+
+        if (typeof Tesseract === 'undefined') {
+            loading.classList.add('hidden');
+            contentArea.classList.remove('hidden');
+            textarea.value = 'Đang tải thư viện OCR Tiếng Việt... Vui lòng kiểm tra kết nối mạng và thử lại sau vài giây.';
+            return;
+        }
+
+        loading.classList.remove('hidden');
+        contentArea.classList.add('hidden');
+
+        try {
+            const indices = target === 'all' ? state.pages.map((_, i) => i) : [target];
+            const results = [];
+            for (let k = 0; k < indices.length; k++) {
+                const pIdx = indices[k];
+                const page = state.pages[pIdx];
+                loadingText.textContent = `Đang nhận diện Trang ${pIdx + 1}/${state.pages.length}...`;
+                const out = await Tesseract.recognize(page.processedDataUrl, 'vie', {
+                    logger: (m) => {
+                        if (m && m.status === 'recognizing text' && typeof m.progress === 'number') {
+                            loadingText.textContent = `Trang ${pIdx + 1}: ${Math.round(m.progress * 100)}%`;
+                        }
+                    }
+                });
+                const cleanText = ((out && out.data && out.data.text) ? out.data.text : '').trim();
+                page.ocrText = cleanText;
+                results.push(indices.length > 1 ? `--- TRANG ${pIdx + 1} ---\n${cleanText}` : cleanText);
+            }
+            textarea.value = results.join('\n\n');
+            renderWorkspace();
+            showToast('Nhận diện văn bản OCR hoàn tất!');
+        } catch (err) {
+            textarea.value = 'Không thể nhận diện OCR: ' + (err && err.message ? err.message : 'Lỗi kết nối');
+            showToast('Lỗi nhận diện OCR', 3000);
+        } finally {
+            loading.classList.add('hidden');
+            contentArea.classList.remove('hidden');
+        }
+    }
+
+    function closeOcrModal() {
+        document.getElementById('ocr-modal').classList.add('hidden');
+    }
+
+    async function copyOcrText() {
+        const text = document.getElementById('ocr-textarea').value;
+        if (!text) return;
+        try {
+            await navigator.clipboard.writeText(text);
+            showToast('Đã sao chép văn bản OCR');
+        } catch (_) {
+            const ta = document.getElementById('ocr-textarea');
+            ta.select();
+            document.execCommand('copy');
+            showToast('Đã sao chép văn bản OCR');
+        }
+    }
+
+    function downloadOcrTxt() {
+        const text = document.getElementById('ocr-textarea').value;
+        if (!text) return;
+        const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `OCR_BanQLDA_${getTimestamp()}.txt`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        showToast('Đã tải tệp văn bản .txt');
+    }
+
+    function saveOcrEdits() {
+        const text = document.getElementById('ocr-textarea').value;
+        if (state.ocrTarget !== 'all' && state.pages[state.ocrTarget]) {
+            state.pages[state.ocrTarget].ocrText = text;
+        }
+        renderWorkspace();
+        closeOcrModal();
+        showToast('Đã lưu nội dung OCR');
+    }
+
+    // =========================================================================
+    // 11. PDF EXPORT, ROTATION, PAGE SPLITTING & UNICODE OCR APPENDIX
+    // =========================================================================
+    function openExportView() {
+        if (!state.pages.length) {
+            showToast('Chưa có trang tài liệu nào để xuất PDF');
+            return;
+        }
+        const fnInput = document.getElementById('export-filename');
+        if (fnInput && !fnInput.value.trim()) {
+            fnInput.value = `Scan_BanQLDA_${getTimestamp()}`;
+        }
+        document.getElementById('range-from').max = state.pages.length;
+        document.getElementById('range-to').max = state.pages.length;
+        document.getElementById('range-to').value = state.pages.length;
+        document.getElementById('export-drive-subtitle').textContent = `Thư mục: ${state.drive.folderName}`;
+        document.getElementById('export-result-box').classList.add('hidden');
+
+        selectDpi(state.exportDpi);
+        setExportRotation(state.exportRotation);
+        setExportOrientMode(state.exportOrientMode);
+        setSplitMode(state.splitMode);
+        renderExportPagesStrip();
+        navigateTo('export');
+    }
+
+    function prependFilename(prefix) {
+        const input = document.getElementById('export-filename');
+        if (!input) return;
+        const cleaned = input.value.replace(/^(CongVan_|HoSo_|BienBan_|ToTrinh_)/, '');
+        input.value = prefix + (cleaned || `BanQLDA_${getTimestamp()}`);
+        input.focus();
+    }
+
+    function selectDpi(dpi) {
+        state.exportDpi = dpi;
+        document.querySelectorAll('.dpi-btn').forEach(btn => {
+            const active = parseInt(btn.dataset.dpi, 10) === dpi;
+            btn.className = active
+                ? 'dpi-btn p-2.5 rounded-xl border text-left transition border-brand-600 bg-brand-50 ring-1 ring-brand-600'
+                : 'dpi-btn p-2.5 rounded-xl border text-left transition border-slate-200 bg-white';
+        });
+        updateEstimatedSize();
+    }
+
+    function updateEstimatedSize() {
+        const mbPerPage = { 150: 0.18, 200: 0.30, 300: 0.58, 600: 1.45 }[state.exportDpi] || 0.30;
+        const est = Math.max(0.1, state.pages.length * mbPerPage).toFixed(1);
+        const badge = document.getElementById('est-size-badge');
+        if (badge) badge.textContent = `Ước tính: ~${est} MB (${state.pages.length} trang)`;
+    }
+
+    function setExportRotation(deg) {
+        state.exportRotation = deg;
+        document.querySelectorAll('.exprot-btn').forEach(btn => {
+            const active = parseInt(btn.dataset.exprot, 10) === deg;
+            btn.className = active
+                ? 'exprot-btn py-2 px-1 rounded-xl text-[11px] font-bold border border-brand-600 bg-brand-50 text-brand-900'
+                : 'exprot-btn py-2 px-1 rounded-xl text-[11px] font-semibold border border-slate-200 bg-white text-slate-600';
+        });
+        renderExportPagesStrip();
+    }
+
+    function setExportOrientMode(mode) {
+        state.exportOrientMode = mode;
+        document.querySelectorAll('.exporient-btn').forEach(btn => {
+            const active = btn.dataset.orient === mode;
+            btn.className = active
+                ? 'exporient-btn py-2 px-1 rounded-xl text-[11px] font-bold border border-brand-600 bg-brand-50 text-brand-900'
+                : 'exporient-btn py-2 px-1 rounded-xl text-[11px] font-semibold border border-slate-200 bg-white text-slate-600';
+        });
+    }
+
+    function renderExportPagesStrip() {
+        const strip = document.getElementById('export-pages-strip');
+        if (!strip) return;
+        strip.innerHTML = state.pages.map((p, idx) => `
+            <div class="w-24 shrink-0 bg-slate-50 border border-slate-200 rounded-xl p-1.5 flex flex-col items-center gap-1">
+                <div class="w-20 h-24 bg-white rounded-lg overflow-hidden flex items-center justify-center relative border border-slate-100">
+                    <img src="${p.processedDataUrl}" alt="Tr.${idx + 1}" class="max-w-full max-h-full object-contain transition-transform"
+                        style="transform: rotate(${state.exportRotation}deg);">
+                    ${p.autoLocked === false ? '<span class="absolute top-0.5 right-0.5 w-2.5 h-2.5 rounded-full bg-amber-500 border border-white" title="Nên kiểm tra lại góc"></span>' : ''}
+                </div>
+                <span class="text-[10px] font-bold text-slate-700">Trang ${idx + 1}</span>
+                <div class="grid grid-cols-2 gap-1 w-full">
+                    <button type="button" onclick="rotateExportPage(${idx}, -90)" class="py-0.5 rounded bg-white border border-slate-200 text-[11px] font-bold text-slate-700 active:scale-90">↺</button>
+                    <button type="button" onclick="rotateExportPage(${idx}, 90)" class="py-0.5 rounded bg-white border border-slate-200 text-[11px] font-bold text-slate-700 active:scale-90">↻</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    async function rotateExportPage(idx, deltaDeg) {
+        const p = state.pages[idx];
+        if (!p) return;
+        p.rotation = (((p.rotation || 0) + deltaDeg) % 360 + 360) % 360;
+        p.rectify = rotateRectifyParams(p.rectify, deltaDeg);
+        p.eraserStrokes = rotateNormalizedStrokes(p.eraserStrokes, deltaDeg);
+        const img = await loadImage(p.originalDataUrl);
+        p.processedDataUrl = await processPageImage(
+            img, p.corners, p.rotation, p.paperSize, p.filters, 1200, 0.93, p.cleanBorder, p.rectify, p.eraserStrokes
+        );
+        renderExportPagesStrip();
+        showToast(`Đã xoay Trang ${idx + 1}`);
+    }
+
+    async function autoFixSidewaysPages() {
+        if (!state.pages.length) return;
+        showToast('Đang kiểm tra hướng chữ các trang...', 4000);
+        let fixed = 0;
+        for (let i = 0; i < state.pages.length; i++) {
+            const p = state.pages[i];
+            const pImg = await loadImage(p.processedDataUrl);
+            const c = document.createElement('canvas');
+            c.width = pImg.width;
+            c.height = pImg.height;
+            c.getContext('2d').drawImage(pImg, 0, 0);
+            const geom = analyzeTextGeometryFromCanvas(c);
+            c.width = 0; c.height = 0;
+            if (geom.isSideways) {
+                await rotateExportPage(i, 90);
+                fixed++;
+            }
+        }
+        showToast(fixed > 0 ? `Đã tự động dựng đúng chiều ${fixed} trang ngang!` : 'Tất cả các trang đã đúng chiều chữ.');
+    }
+
+    function setSplitMode(mode) {
+        state.splitMode = mode;
+        const singleBtn = document.getElementById('split-mode-single');
+        const splitBtn = document.getElementById('split-mode-split');
+        const controls = document.getElementById('split-controls');
+        if (mode === 'single') {
+            singleBtn.className = 'py-2.5 px-2 rounded-xl text-xs font-bold border border-brand-600 bg-brand-50 text-brand-900';
+            splitBtn.className = 'py-2.5 px-2 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-600';
+            controls.classList.add('hidden');
+        } else {
+            splitBtn.className = 'py-2.5 px-2 rounded-xl text-xs font-bold border border-brand-600 bg-brand-50 text-brand-900';
+            singleBtn.className = 'py-2.5 px-2 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-600';
+            controls.classList.remove('hidden');
+            const inp = document.getElementById('split-ranges-input');
+            if (inp && !inp.value.trim()) {
+                inp.value = state.pages.length > 1 ? `1-${Math.ceil(state.pages.length / 2)}, ${Math.ceil(state.pages.length / 2) + 1}-${state.pages.length}` : '1-1';
+            }
+            updateSplitPreview();
+        }
+    }
+
+    function addRangeToInput() {
+        const fromVal = clamp(parseInt(document.getElementById('range-from').value, 10) || 1, 1, state.pages.length);
+        const toVal = clamp(parseInt(document.getElementById('range-to').value, 10) || fromVal, fromVal, state.pages.length);
+        const inp = document.getElementById('split-ranges-input');
+        const part = fromVal === toVal ? `${fromVal}` : `${fromVal}-${toVal}`;
+        inp.value = inp.value.trim() ? `${inp.value.trim()}, ${part}` : part;
+        updateSplitPreview();
+    }
+
+    function parseSplitRanges(raw, totalPages) {
+        const groups = [];
+        const tokens = (raw || '').split(',').map(s => s.trim()).filter(Boolean);
+        for (let i = 0; i < tokens.length; i++) {
+            const m = tokens[i].match(/^(\d+)(?:\s*-\s*(\d+))?$/);
+            if (!m) continue;
+            const a = clamp(parseInt(m[1], 10), 1, totalPages);
+            const b = clamp(m[2] ? parseInt(m[2], 10) : a, 1, totalPages);
+            const lo = Math.min(a, b), hi = Math.max(a, b);
+            const pages = [];
+            for (let p = lo; p <= hi; p++) pages.push(p - 1);
+            groups.push({ label: lo === hi ? `Tr${lo}` : `Tr${lo}-${hi}`, pages });
+        }
+        return groups;
+    }
+
+    function updateSplitPreview() {
+        const raw = document.getElementById('split-ranges-input').value;
+        const groups = parseSplitRanges(raw, state.pages.length);
+        const list = document.getElementById('split-preview-list');
+        if (!groups.length) {
+            list.innerHTML = '<p class="text-amber-700 font-semibold">Nhập khoảng trang hợp lệ (VD: 1-2, 3-5)</p>';
+            return;
+        }
+        const baseName = (document.getElementById('export-filename').value.trim() || 'Scan_BanQLDA').replace(/\.pdf$/i, '');
+        list.innerHTML = groups.map((g, i) =>
+            `<div class="flex justify-between text-slate-700"><span>File ${i + 1}: <b>${baseName}_${g.label}.pdf</b></span><span class="text-brand-700 font-bold">${g.pages.length} trang</span></div>`
+        ).join('');
+    }
+
+    async function executePdfExport() {
+        if (!state.pages.length) return;
+        if (!window.jspdf || !window.jspdf.jsPDF) {
+            showToast('Thư viện jsPDF chưa sẵn sàng, vui lòng tải lại trang', 3500);
+            return;
+        }
+
+        const btn = document.getElementById('btn-execute-export');
+        const originalLabel = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<div class="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin"></div><span>Đang tạo file PDF chất lượng cao...</span>';
+
+        try {
+            const rawName = (document.getElementById('export-filename').value.trim() || `Scan_BanQLDA_${getTimestamp()}`).replace(/\.pdf$/i, '');
+            const paperFormat = document.getElementById('export-paper-format').value || 'a4';
+            const includeOcr = document.getElementById('toggle-include-ocr').checked;
+            const autoDrive = document.getElementById('toggle-auto-drive').checked;
+
+            const groups = state.splitMode === 'split'
+                ? parseSplitRanges(document.getElementById('split-ranges-input').value, state.pages.length)
+                : [{ label: '', pages: state.pages.map((_, i) => i) }];
+
+            if (!groups.length) {
+                showToast('Khoảng trang chia file chưa hợp lệ!', 3000);
+                return;
+            }
+
+            const dpiToMaxDim = { 150: 1240, 200: 1654, 300: 2350, 600: 3200 };
+            const dpiToQuality = { 150: 0.86, 200: 0.91, 300: 0.93, 600: 0.95 };
+            const maxDim = dpiToMaxDim[state.exportDpi] || 1654;
+            const jpegQ = dpiToQuality[state.exportDpi] || 0.91;
+
+            state.lastExportedBlobs = [];
+            const detailLines = [];
+            let driveUploadedCount = 0;
+
+            for (let gIdx = 0; gIdx < groups.length; gIdx++) {
+                const grp = groups[gIdx];
+                const fileName = grp.label ? `${rawName}_${grp.label}.pdf` : `${rawName}.pdf`;
+                const blob = await buildPdfBlobForRange(grp.pages, paperFormat, maxDim, jpegQ, includeOcr);
+                state.lastExportedBlobs.push({ fileName, blob });
+
+                // Trigger local download
+                const dlUrl = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = dlUrl;
+                a.download = fileName;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(dlUrl), 3000);
+
+                let driveNote = 'Đã tải về máy';
+                if (autoDrive && state.drive.accessToken && Date.now() < state.drive.tokenExpiry) {
+                    try {
+                        await uploadBlobToGoogleDrive(blob, fileName);
+                        driveUploadedCount++;
+                        driveNote = `Đã lưu Drive (${state.drive.folderName})`;
+                    } catch (e) {
+                        driveNote = 'Đã tải máy (lỗi upload Drive)';
+                    }
+                }
+
+                const sizeKb = Math.round(blob.size / 1024);
+                detailLines.push(`• <b>${fileName}</b> (${grp.pages.length} trang, ${sizeKb > 1024 ? (sizeKb / 1024).toFixed(2) + ' MB' : sizeKb + ' KB'}) — ${driveNote}`);
+                saveHistoryEntry({
+                    fileName,
+                    pages: grp.pages.length,
+                    dpi: state.exportDpi,
+                    time: new Date().toLocaleString('vi-VN'),
+                    driveSaved: driveNote.indexOf('Đã lưu Drive') === 0
+                });
+            }
+
+            const resultBox = document.getElementById('export-result-box');
+            document.getElementById('export-result-title').textContent =
+                driveUploadedCount > 0 ? `Đã xuất ${groups.length} file PDF & tự lưu Google Drive!` : `Đã xuất ${groups.length} file PDF thành công!`;
+            document.getElementById('export-result-details').innerHTML = detailLines.join('<br>');
+            resultBox.classList.remove('hidden');
+
+            const shareBtn = document.getElementById('btn-share-native');
+            const setupHintBtn = document.getElementById('btn-setup-drive-hint');
+            if (navigator.share) shareBtn.classList.remove('hidden');
+            else shareBtn.classList.add('hidden');
+            if (autoDrive && driveUploadedCount === 0) setupHintBtn.classList.remove('hidden');
+            else setupHintBtn.classList.add('hidden');
+
+            showToast('Xuất PDF hoàn tất!', 2800);
+        } catch (err) {
+            showToast('Lỗi xuất PDF: ' + (err && err.message ? err.message : 'Không xác định'), 4000);
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = originalLabel;
+        }
+    }
+
+    async function buildPdfBlobForRange(pageIndices, paperFormat, maxDim, jpegQ, includeOcr) {
+        const { jsPDF } = window.jspdf;
+        let pdf = null;
+        const ocrEntries = [];
+
+        for (let i = 0; i < pageIndices.length; i++) {
+            const p = state.pages[pageIndices[i]];
+            const img = await loadImage(p.originalDataUrl);
+            const totalRot = (((p.rotation || 0) + (state.exportRotation || 0)) % 360 + 360) % 360;
+            const rotRectify = rotateRectifyParams(p.rectify, state.exportRotation || 0);
+            const rotStrokes = rotateNormalizedStrokes(p.eraserStrokes, state.exportRotation || 0);
+
+            const hiResUrl = await processPageImage(
+                img, p.corners, totalRot, p.paperSize, p.filters, maxDim, jpegQ, p.cleanBorder, rotRectify, rotStrokes
+            );
+            const renderedImg = await loadImage(hiResUrl);
+            const isImgLandscape = renderedImg.width > renderedImg.height * 1.03;
+
+            let orient;
+            if (state.exportOrientMode === 'portrait') orient = 'portrait';
+            else if (state.exportOrientMode === 'landscape') orient = 'landscape';
+            else orient = isImgLandscape ? 'landscape' : 'portrait';
+
+            let pageFormatSpec = paperFormat;
+            if (paperFormat === 'auto') {
+                const mmW = (renderedImg.width / state.exportDpi) * 25.4;
+                const mmH = (renderedImg.height / state.exportDpi) * 25.4;
+                pageFormatSpec = [Math.max(50, mmW), Math.max(50, mmH)];
+            }
+
+            if (!pdf) {
+                pdf = new jsPDF({ orientation: orient, unit: 'mm', format: pageFormatSpec, compress: true });
+            } else {
+                pdf.addPage(pageFormatSpec, orient);
+            }
+
+            const pw = pdf.internal.pageSize.getWidth();
+            const ph = pdf.internal.pageSize.getHeight();
+            const scale = Math.min(pw / renderedImg.width, ph / renderedImg.height);
+            const drawW = renderedImg.width * scale;
+            const drawH = renderedImg.height * scale;
+            const offX = (pw - drawW) * 0.5;
+            const offY = (ph - drawH) * 0.5;
+
+            pdf.addImage(hiResUrl, 'JPEG', offX, offY, drawW, drawH, undefined, 'FAST');
+
+            if (includeOcr && p.ocrText && p.ocrText.trim()) {
+                ocrEntries.push({ pageNum: pageIndices[i] + 1, text: p.ocrText.trim() });
+            }
+        }
+
+        // Render Unicode Vietnamese OCR appendix as crisp raster pages (avoids Helvetica Vietnamese font garbling)
+        if (pdf && includeOcr && ocrEntries.length > 0) {
+            const appendixCanvases = renderVietnameseOcrAppendixCanvases(ocrEntries);
+            for (let k = 0; k < appendixCanvases.length; k++) {
+                pdf.addPage('a4', 'portrait');
+                const url = appendixCanvases[k].toDataURL('image/jpeg', 0.92);
+                pdf.addImage(url, 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+                appendixCanvases[k].width = 0;
+                appendixCanvases[k].height = 0;
+            }
+        }
+
+        return pdf.output('blob');
+    }
+
+    function renderVietnameseOcrAppendixCanvases(entries) {
+        const canvases = [];
+        const cw = 1240, ch = 1754;
+        const marginX = 95, marginTop = 100, maxW = cw - marginX * 2, lineH = 34;
+
+        function newPage() {
+            const c = document.createElement('canvas');
+            c.width = cw;
+            c.height = ch;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, cw, ch);
+            ctx.fillStyle = '#0F4C81';
+            ctx.font = 'bold 28px Inter, Arial, sans-serif';
+            ctx.fillText('PHỤ LỤC VĂN BẢN OCR — BAN QLDA KHU VỰC BÌNH MINH', marginX, 68);
+            ctx.strokeStyle = '#CBD5E1';
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(marginX, 82); ctx.lineTo(cw - marginX, 82); ctx.stroke();
+            canvases.push(c);
+            return { c, ctx, y: marginTop + 26 };
+        }
+
+        let cur = newPage();
+        entries.forEach(entry => {
+            if (cur.y > ch - 130) cur = newPage();
+            cur.ctx.fillStyle = '#0F4C81';
+            cur.ctx.font = 'bold 24px Inter, Arial, sans-serif';
+            cur.ctx.fillText(`Trang ${entry.pageNum}:`, marginX, cur.y);
+            cur.y += 38;
+
+            cur.ctx.fillStyle = '#1E293B';
+            cur.ctx.font = '22px Inter, Arial, sans-serif';
+            const paragraphs = entry.text.split(/\r?\n/);
+            paragraphs.forEach(para => {
+                const words = para.split(/\s+/);
+                let line = '';
+                for (let wIdx = 0; wIdx < words.length; wIdx++) {
+                    const test = line ? `${line} ${words[wIdx]}` : words[wIdx];
+                    if (cur.ctx.measureText(test).width > maxW && line) {
+                        if (cur.y > ch - 90) {
+                            cur = newPage();
+                            cur.ctx.fillStyle = '#1E293B';
+                            cur.ctx.font = '22px Inter, Arial, sans-serif';
+                        }
+                        cur.ctx.fillText(line, marginX, cur.y);
+                        cur.y += lineH;
+                        line = words[wIdx];
+                    } else {
+                        line = test;
+                    }
+                }
+                if (line) {
+                    if (cur.y > ch - 90) {
+                        cur = newPage();
+                        cur.ctx.fillStyle = '#1E293B';
+                        cur.ctx.font = '22px Inter, Arial, sans-serif';
+                    }
+                    cur.ctx.fillText(line, marginX, cur.y);
+                    cur.y += lineH;
+                }
+            });
+            cur.y += 18;
+        });
+
+        return canvases;
+    }
+
+    async function shareLastExportedFiles() {
+        if (!state.lastExportedBlobs.length || !navigator.share) return;
+        try {
+            const files = state.lastExportedBlobs.map(item =>
+                new File([item.blob], item.fileName, { type: 'application/pdf' })
+            );
+            if (navigator.canShare && navigator.canShare({ files })) {
+                await navigator.share({
+                    title: 'Tài liệu Scan - Ban QLDA khu vực Bình Minh',
+                    files
+                });
+            } else {
+                showToast('Thiết bị không hỗ trợ chia sẻ trực tiếp file PDF', 3000);
+            }
+        } catch (err) {
+            if (err && err.name !== 'AbortError') {
+                showToast('Không thể mở hộp thoại chia sẻ', 2500);
+            }
+        }
+    }
+
+    // =========================================================================
+    // 12. GOOGLE DRIVE OAUTH & EXPORT HISTORY
+    // =========================================================================
+    function openDriveModal() {
+        document.getElementById('drive-folder-input').value = state.drive.folderName || 'Scan_BanQLDA_BinhMinh';
+        document.getElementById('drive-client-id-input').value = state.drive.clientId || '';
+        const connected = Boolean(state.drive.accessToken && Date.now() < state.drive.tokenExpiry);
+        document.getElementById('drive-connected-card').classList.toggle('hidden', !connected);
+        document.getElementById('drive-modal').classList.remove('hidden');
+    }
+
+    function closeDriveModal() {
+        document.getElementById('drive-modal').classList.add('hidden');
+    }
+
+    function saveDriveSettings() {
+        state.drive.folderName = (document.getElementById('drive-folder-input').value.trim() || 'Scan_BanQLDA_BinhMinh');
+        state.drive.clientId = document.getElementById('drive-client-id-input').value.trim();
+        try {
+            localStorage.setItem(STORAGE_KEYS.DRIVE_CFG, JSON.stringify({
+                folderName: state.drive.folderName,
+                clientId: state.drive.clientId
+            }));
+        } catch (_) {}
+        const sub = document.getElementById('export-drive-subtitle');
+        if (sub) sub.textContent = `Thư mục: ${state.drive.folderName}`;
+        updateDriveStatusUI();
+        showToast('Đã lưu cấu hình Google Drive');
+    }
+
+    function updateDriveStatusUI() {
+        const dot = document.getElementById('drive-status-dot');
+        const text = document.getElementById('drive-status-text');
+        const connected = Boolean(state.drive.accessToken && Date.now() < state.drive.tokenExpiry);
+        if (dot) dot.className = connected ? 'w-2 h-2 rounded-full bg-emerald-400' : 'w-2 h-2 rounded-full bg-amber-300';
+        if (text) text.textContent = connected ? 'Đã nối Drive' : 'Google Drive';
+    }
+
+    function connectGoogleDrive() {
+        saveDriveSettings();
+        if (!state.drive.clientId) {
+            showToast('Vui lòng nhập Google OAuth Client ID trước khi đăng nhập', 3500);
+            return;
+        }
+        if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
+            showToast('Đang tải thư viện Google Identity, vui lòng thử lại sau giây lát', 3500);
+            return;
+        }
+        try {
+            const client = window.google.accounts.oauth2.initTokenClient({
+                client_id: state.drive.clientId,
+                scope: 'https://www.googleapis.com/auth/drive.file',
+                callback: (resp) => {
+                    if (resp && resp.access_token) {
+                        state.drive.accessToken = resp.access_token;
+                        state.drive.tokenExpiry = Date.now() + ((resp.expires_in || 3500) * 1000);
+                        updateDriveStatusUI();
+                        document.getElementById('drive-connected-card').classList.remove('hidden');
+                        closeDriveModal();
+                        showToast('Kết nối Google Drive thành công!');
+                    } else {
+                        showToast('Đăng nhập Google Drive chưa hoàn tất', 3000);
+                    }
+                }
+            });
+            client.requestAccessToken();
+        } catch (err) {
+            showToast('Lỗi kết nối Google Drive: ' + err.message, 3500);
+        }
+    }
+
+    function disconnectGoogleDrive() {
+        state.drive.accessToken = null;
+        state.drive.tokenExpiry = 0;
+        updateDriveStatusUI();
+        document.getElementById('drive-connected-card').classList.add('hidden');
+        showToast('Đã ngắt kết nối Google Drive');
+    }
+
+    async function getOrCreateDriveFolder(folderName, token) {
+        const safeName = folderName.replace(/'/g, "\\'");
+        const q = encodeURIComponent(`mimeType='application/vnd.google-apps.folder' and name='${safeName}' and trashed=false`);
+        const searchResp = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)`, {
+            headers: { Authorization: `Bearer ${token}` }
+        });
+        if (!searchResp.ok) throw new Error('Không truy cập được Drive');
+        const data = await searchResp.json();
+        if (data.files && data.files.length > 0) return data.files[0].id;
+
+        const createResp = await fetch('https://www.googleapis.com/drive/v3/files', {
+            method: 'POST',
+            headers: {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ name: folderName, mimeType: 'application/vnd.google-apps.folder' })
+        });
+        if (!createResp.ok) throw new Error('Không tạo được thư mục trên Drive');
+        const created = await createResp.json();
+        return created.id;
+    }
+
+    async function uploadBlobToGoogleDrive(blob, fileName) {
+        const token = state.drive.accessToken;
+        const folderId = await getOrCreateDriveFolder(state.drive.folderName || 'Scan_BanQLDA_BinhMinh', token);
+        const metadata = { name: fileName, parents: [folderId], mimeType: 'application/pdf' };
+        const form = new FormData();
+        form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
+        form.append('file', blob);
+
+        const resp = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${token}` },
+            body: form
+        });
+        if (!resp.ok) throw new Error('Upload thất bại');
+        return resp.json();
+    }
+
+    function saveHistoryEntry(entry) {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEYS.HISTORY);
+            const list = raw ? JSON.parse(raw) : [];
+            list.unshift(entry);
+            localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(list.slice(0, 12)));
+        } catch (_) {}
+    }
+
+    function renderHistory() {
+        const container = document.getElementById('history-list');
+        const clearBtn = document.getElementById('clear-history-btn');
+        if (!container) return;
+        let list = [];
+        try {
+            const raw = localStorage.getItem(STORAGE_KEYS.HISTORY);
+            list = raw ? JSON.parse(raw) : [];
+        } catch (_) {}
+
+        if (!list.length) {
+            if (clearBtn) clearBtn.classList.add('hidden');
+            container.innerHTML = '<div class="bg-white rounded-2xl p-4 border border-dashed border-slate-200 text-center text-xs text-slate-400">Chưa có tệp PDF nào được xuất gần đây</div>';
+            return;
+        }
+
+        if (clearBtn) clearBtn.classList.remove('hidden');
+        container.innerHTML = list.map(item => `
+            <div class="bg-white rounded-2xl p-3 border border-slate-200/80 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <p class="text-xs font-bold text-slate-800 truncate">${item.fileName}</p>
+                    <p class="text-[11px] text-slate-500">${item.pages} trang • ${item.dpi} DPI • ${item.time}</p>
+                </div>
+                <span class="px-2 py-1 rounded-lg text-[10px] font-bold shrink-0 ${item.driveSaved ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}">
+                    ${item.driveSaved ? 'Drive ✓' : 'Máy ✓'}
+                </span>
+            </div>
+        `).join('');
+    }
+
+    function clearHistory() {
+        try { localStorage.removeItem(STORAGE_KEYS.HISTORY); } catch (_) {}
+        renderHistory();
+        showToast('Đã xóa lịch sử xuất file');
+    }
+
+    // =========================================================================
     // 13. INITIALIZATION & GLOBAL ERROR SAFETY
     // =========================================================================
     window.startCamera = startCamera;
     window.stopCamera = stopCamera;
+    window.toggleStackMode = toggleStackMode;
 
     window.addEventListener('error', (evt) => {
         if (evt && evt.message) {
@@ -3274,6 +4504,7 @@
     function initApp() {
         initCropCanvasEvents();
         initEraserCanvasEvents();
+        updateStackModeUI();
         updateDriveStatusUI();
         updateHomeBanner();
         renderHistory();
