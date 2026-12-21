@@ -6,7 +6,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#0F4C81">
-    <title>BM Scan PDF v9.1 - Ban QLDA khu vực Bình Minh</title>
+    <title>BM Scan PDF v10.0 - Ban QLDA khu vực Bình Minh</title>
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -126,7 +126,7 @@
                 </div>
                 <div class="truncate">
                     <h1 class="text-base font-extrabold tracking-tight leading-tight">
-                        BM Scan PDF <span class="text-[10px] font-bold bg-white/20 px-1.5 py-0.5 rounded-md align-middle ml-0.5">v9.1</span>
+                        BM Scan PDF <span class="text-[10px] font-bold bg-white/20 px-1.5 py-0.5 rounded-md align-middle ml-0.5">v10.0</span>
                     </h1>
                     <p class="text-[11px] text-blue-100 font-medium truncate">Ban QLDA khu vực Bình Minh</p>
                 </div>
@@ -164,7 +164,7 @@
             <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/80 space-y-3.5">
                 <div>
                     <h2 class="text-lg font-extrabold text-slate-800">Bắt đầu Scan tài liệu</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Bản v9.1 • Khóa 4 góc chính xác trên bàn & chồng giấy • Tự thẳng chữ & giữ rõ dấu đỏ</p>
+                    <p class="text-xs text-slate-500 mt-0.5">Bản v10.0 • Bắt 4 góc vi điểm theo phối cảnh ±24° • Cấm lọt mặt bàn & tách tờ trên cùng</p>
                 </div>
 
                 <!-- Big Primary Camera Button -->
@@ -675,21 +675,21 @@
 <!-- ================= LIVE CAMERA OVERLAY ================= -->
 <div id="camera-overlay" class="hidden app-hidden fixed inset-0 z-50 bg-black flex flex-col" style="display: none;">
     <!-- Top Camera Bar -->
-    <div class="flex items-center justify-between px-4 py-3 bg-black/60 backdrop-blur text-white z-10">
-        <button type="button" onclick="stopCamera()" class="p-2 rounded-full bg-white/15 active:scale-95">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+    <div class="flex items-center justify-between gap-1.5 px-3 py-2.5 bg-black/70 backdrop-blur text-white z-10">
+        <button type="button" onclick="stopCamera()" class="p-2 rounded-full bg-white/15 active:scale-95 shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
 
-        <div class="flex bg-white/15 rounded-full p-0.5 text-xs font-semibold">
-            <button type="button" id="cam-mode-single" onclick="setCameraMode('single')" class="px-3 py-1.5 rounded-full transition text-white/75">Chụp đơn</button>
-            <button type="button" id="cam-mode-batch" onclick="setCameraMode('batch')" class="px-3 py-1.5 rounded-full transition bg-brand-600 text-white">Scan liên tục</button>
+        <div class="flex bg-white/15 rounded-full p-0.5 text-[11px] font-bold shrink-0">
+            <button type="button" id="cam-mode-single" onclick="setCameraMode('single')" class="px-2.5 py-1 rounded-full transition text-white/75 whitespace-nowrap">Đơn</button>
+            <button type="button" id="cam-mode-batch" onclick="setCameraMode('batch')" class="px-2.5 py-1 rounded-full transition bg-brand-600 text-white whitespace-nowrap">Liên tục</button>
         </div>
 
-        <div class="flex items-center gap-1.5">
-            <button type="button" onclick="toggleStackMode()" id="btn-cam-stack" class="px-2.5 py-1.5 rounded-full bg-emerald-600/90 text-white text-[10px] font-bold active:scale-95 transition" title="Chế độ tách tờ trên cùng khi có nhiều giấy phía dưới">
+        <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="toggleStackMode()" id="btn-cam-stack" class="px-2 py-1.5 rounded-full bg-emerald-600/90 text-white text-[10px] font-bold active:scale-95 transition whitespace-nowrap" title="Chế độ tách tờ trên cùng khi có nhiều giấy phía dưới">
                 Tách tờ trên
             </button>
-            <button type="button" onclick="cycleCameraOrientation()" id="btn-cam-orient" class="px-2.5 py-1.5 rounded-full bg-white/15 text-white text-[10px] font-bold active:scale-95 transition">
+            <button type="button" onclick="cycleCameraOrientation()" id="btn-cam-orient" class="px-2 py-1.5 rounded-full bg-white/15 text-white text-[10px] font-bold active:scale-95 transition whitespace-nowrap">
                 Tự động
             </button>
             <button type="button" onclick="toggleCameraGrid()" id="btn-cam-grid" class="p-1.5 rounded-full bg-brand-600/80 text-white active:scale-95" title="Bật/tắt lưới">
@@ -1187,81 +1187,16 @@
         const singleBtn = document.getElementById('cam-mode-single');
         const batchBtn = document.getElementById('cam-mode-batch');
         if (mode === 'single') {
-            singleBtn.className = 'px-3 py-1.5 rounded-full transition bg-brand-600 text-white';
-            batchBtn.className = 'px-3 py-1.5 rounded-full transition text-white/75';
+            singleBtn.className = 'px-2.5 py-1 rounded-full transition bg-brand-600 text-white whitespace-nowrap';
+            batchBtn.className = 'px-2.5 py-1 rounded-full transition text-white/75 whitespace-nowrap';
         } else {
-            batchBtn.className = 'px-3 py-1.5 rounded-full transition bg-brand-600 text-white';
-            singleBtn.className = 'px-3 py-1.5 rounded-full transition text-white/75';
+            batchBtn.className = 'px-2.5 py-1 rounded-full transition bg-brand-600 text-white whitespace-nowrap';
+            singleBtn.className = 'px-2.5 py-1 rounded-full transition text-white/75 whitespace-nowrap';
         }
     }
 
     function cycleCameraOrientation() {
-        const order = ['auto', 'portrait', 'landscape'];
-        const nextIdx = (order.indexOf(state.cameraOrientation) + 1) % order.length;
-        state.cameraOrientation = order[nextIdx];
-        updateCameraOrientationUI();
-    }
-
-    function updateCameraOrientationUI() {
-        const btn = document.getElementById('btn-cam-orient');
-        const frame = document.getElementById('camera-guide-frame');
-        const labels = { auto: 'Tự động', portrait: 'A4 Dọc', landscape: 'A4 Ngang' };
-        if (btn) btn.textContent = labels[state.cameraOrientation] || 'Tự động';
-        if (frame) {
-            if (state.cameraOrientation === 'landscape') {
-                frame.className = 'pointer-events-none absolute inset-x-3 inset-y-24 border-2 border-emerald-400/70 rounded-2xl transition-all duration-200';
-            } else if (state.cameraOrientation === 'portrait') {
-                frame.className = 'pointer-events-none absolute inset-x-7 inset-y-6 border-2 border-sky-400/70 rounded-2xl transition-all duration-200';
-            } else {
-                frame.className = 'pointer-events-none absolute inset-6 border border-white/25 rounded-2xl transition-all duration-200';
-            }
-        }
-    }
-
-    function toggleStackMode() {
-        state.stackMode = !state.stackMode;
-        updateStackModeUI();
-        showToast(state.stackMode
-            ? 'Đã bật chế độ tách tờ trên cùng (chống dính giấy phía dưới)'
-            : 'Đã chuyển sang chế độ nhận diện nền bàn tiêu chuẩn');
-    }
-
-    function updateStackModeUI() {
-        const btn = document.getElementById('btn-cam-stack');
-        if (btn) {
-            btn.textContent = state.stackMode ? 'Tách tờ trên' : 'Nền đơn';
-            btn.className = state.stackMode
-                ? 'px-2.5 py-1.5 rounded-full bg-emerald-600/90 text-white text-[10px] font-bold active:scale-95 transition'
-                : 'px-2.5 py-1.5 rounded-full bg-white/15 text-white/80 text-[10px] font-bold active:scale-95 transition';
-        }
-        const cb = document.getElementById('toggle-stack-mode');
-        if (cb) cb.checked = state.stackMode;
-    }
-
-    function onEditorStackModeChange() {
-        const cb = document.getElementById('toggle-stack-mode');
-        state.stackMode = cb ? cb.checked : true;
-        updateStackModeUI();
-        autoDetectCurrentCorners();
-    }
-
-    function toggleCameraGrid() {
-        state.cameraGrid = !state.cameraGrid;
-        const grid = document.getElementById('camera-grid');
-        const btn = document.getElementById('btn-cam-grid');
-        if (grid) grid.classList.toggle('hidden', !state.cameraGrid);
-        if (btn) {
-            btn.className = state.cameraGrid
-                ? 'p-2 rounded-full bg-brand-600/80 text-white active:scale-95'
-                : 'p-2 rounded-full bg-white/15 text-white/70 active:scale-95';
-        }
-    }
-
-    function openNativeCameraFallback() {
-        stopCamera();
-        document.getElementById('native-camera-input').click();
-    }
-
+// ... existing code ... -->
     function startLiveCornerDetection() {
         stopLiveCornerDetection();
         const video = document.getElementById('camera-video');
@@ -1273,7 +1208,7 @@
             if (!video || video.readyState < 2 || !video.videoWidth || !video.videoHeight) return;
             const vw = video.videoWidth;
             const vh = video.videoHeight;
-            const scale = Math.min(1, 240 / Math.max(vw, vh));
+            const scale = Math.min(1, 220 / Math.max(vw, vh));
             probe.width = Math.max(96, Math.round(vw * scale));
             probe.height = Math.max(96, Math.round(vh * scale));
             probe.getContext('2d').drawImage(video, 0, 0, probe.width, probe.height);
@@ -1286,11 +1221,11 @@
                 const maxDelta = Math.max(...res.corners.map((p, idx) =>
                     Math.hypot(p.x - state.liveLastCorners[idx].x, p.y - state.liveLastCorners[idx].y)
                 ));
-                if (maxDelta < 0.06) {
+                if (maxDelta < 0.055) {
                     state.liveStableFrames = Math.min(6, state.liveStableFrames + 1);
                     state.liveLastCorners = res.corners.map((p, idx) => ({
-                        x: state.liveLastCorners[idx].x * 0.35 + p.x * 0.65,
-                        y: state.liveLastCorners[idx].y * 0.35 + p.y * 0.65
+                        x: state.liveLastCorners[idx].x * 0.30 + p.x * 0.70,
+                        y: state.liveLastCorners[idx].y * 0.30 + p.y * 0.70
                     }));
                 } else {
                     state.liveStableFrames = 1;
@@ -1329,7 +1264,7 @@
                 }));
                 ctx.save();
                 if (state.liveLocked) {
-                    ctx.fillStyle = 'rgba(16, 185, 129, 0.16)';
+                    ctx.fillStyle = 'rgba(16, 185, 129, 0.14)';
                     ctx.strokeStyle = '#10B981';
                     ctx.lineWidth = 3;
                 } else {
@@ -1347,332 +1282,46 @@
                 ctx.setLineDash([]);
                 pts.forEach(pt => {
                     ctx.beginPath();
-                    ctx.arc(pt.x, pt.y, state.liveLocked ? 6 : 4.5, 0, Math.PI * 2);
-                    ctx.fillStyle = state.liveLocked ? '#34D399' : '#FBBF24';
+                    ctx.arc(pt.x, pt.y, state.liveLocked ? 6.5 : 4.5, 0, Math.PI * 2);
+                    ctx.fillStyle = state.liveLocked ? '#10B981' : '#FBBF24';
                     ctx.fill();
+                    ctx.lineWidth = 2;
+                    ctx.strokeStyle = '#FFFFFF';
+                    ctx.stroke();
                 });
                 ctx.restore();
             }
 
             if (state.liveLocked && badge) {
                 badge.textContent = state.liveStackIsolated
-                    ? '✓ Đã tách & khóa đúng tờ trên cùng — Sẵn sàng chụp'
-                    : '✓ Đã khóa 4 góc tài liệu — Sẵn sàng chụp';
+                    ? '✓ Đã tách & khóa chuẩn 4 góc tờ trên cùng'
+                    : '✓ Đã khóa chuẩn 4 góc tài liệu — Sẵn sàng chụp';
                 badge.className = 'pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full bg-emerald-600/90 backdrop-blur text-white text-[11px] font-bold border border-emerald-300/40 whitespace-nowrap';
             } else if (badge) {
-                badge.textContent = res.hasCandidate ? 'Đang bám 4 mép giấy — Giữ chắc tay...' : 'Đưa trọn 4 mép tờ giấy vào khung...';
+                badge.textContent = res.hasCandidate ? 'Đang căn sát 4 mép giấy — Giữ chắc tay...' : 'Đưa trọn 4 mép tờ giấy vào khung...';
                 badge.className = 'pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full bg-black/70 backdrop-blur text-amber-300 text-[11px] font-bold border border-white/15 whitespace-nowrap';
             }
-        }, 280);
+        }, 260);
     }
 
     function stopLiveCornerDetection() {
-        if (state.liveDetectTimer) {
-            clearInterval(state.liveDetectTimer);
-            state.liveDetectTimer = null;
-        }
-    }
-
-    async function captureCameraFrame() {
-        const video = document.getElementById('camera-video');
-        if (!video || !video.videoWidth || !video.videoHeight) {
-            openNativeCameraFallback();
-            return;
-        }
-
-        // Flash visual feedback
-        const flash = document.getElementById('camera-flash');
-        if (flash) {
-            flash.classList.remove('hidden');
-            setTimeout(() => flash.classList.add('hidden'), 130);
-        }
-
-        const cap = document.createElement('canvas');
-        cap.width = video.videoWidth;
-        cap.height = video.videoHeight;
-        cap.getContext('2d').drawImage(video, 0, 0, cap.width, cap.height);
-        const dataUrl = cap.toDataURL('image/jpeg', 0.95);
-        cap.width = 0;
-        cap.height = 0;
-
-        // Preserve stable live-locked corners as fallback if shutter tap caused slight blur
-        const liveFallback = (state.liveLocked && state.liveLastCorners)
-            ? state.liveLastCorners.map(p => ({ x: p.x, y: p.y }))
-            : null;
-
-        showToast('Đang bắt 4 góc & kéo thẳng tài liệu...', 3000);
-        try {
-            // Run fresh high-resolution corner detection on the captured still frame
-            await addImageToDocument(dataUrl, liveFallback);
-            state.cameraBatchCount++;
-            updateBatchTrayUI();
-            updateHomeBanner();
-
-            if (state.cameraMode === 'single') {
-                stopCamera();
-                openEditor(state.pages.length - 1, 'crop');
-                showToast('Đã chụp xong — Kiểm tra 4 góc rồi bấm Lưu trang!');
-            } else {
-                showToast(`Đã chụp Trang ${state.pages.length} — Tiếp tục chụp hoặc bấm Xong`);
-            }
-        } catch (err) {
-            showToast('Lỗi xử lý ảnh chụp: ' + err.message, 3000);
-        }
-    }
-
-    function updateBatchTrayUI() {
-        const tray = document.getElementById('batch-tray');
-        const doneBtn = document.getElementById('btn-batch-done');
-        const nativeSmall = document.getElementById('btn-native-cam-small');
-        const badge = document.getElementById('batch-count-badge');
-        const doneCount = document.getElementById('batch-done-count');
-        const lastThumb = document.getElementById('batch-last-thumb');
-
-        if (state.cameraBatchCount > 0 && state.pages.length > 0) {
-            tray.classList.remove('hidden');
-            doneBtn.classList.remove('hidden');
-            nativeSmall.classList.add('hidden');
-            badge.textContent = state.cameraBatchCount;
-            doneCount.textContent = state.cameraBatchCount;
-            lastThumb.src = state.pages[state.pages.length - 1].processedDataUrl;
-        } else {
-            tray.classList.add('hidden');
-            doneBtn.classList.add('hidden');
-            nativeSmall.classList.remove('hidden');
-        }
-    }
-
-    function finishCameraBatch() {
-        stopCamera();
-        if (state.pages.length > 0) {
-            navigateTo('workspace');
-        }
-    }
-
-    // =========================================================================
-    // 4B. PAGE INGESTION, ROTATION HELPERS & AUTO-DESKEW TEXT GEOMETRY
-    // =========================================================================
-    async function addImageToDocument(rawDataUrl, fallbackCorners = null) {
-        const { dataUrl, img } = await downscaleDataUrlIfNeeded(rawDataUrl, 2400);
-        const det = detectDocumentCornersWithMeta(img, state.cameraOrientation, state.stackMode);
-
-        let corners = det.corners;
-        let autoLocked = det.isLocked;
-        if (!det.hasCandidate && fallbackCorners && isQuadConvex(fallbackCorners)) {
-            corners = fallbackCorners.map(p => ({ x: p.x, y: p.y }));
-            autoLocked = true;
-        }
-
-        let paperSize = 'a4';
-        if (state.cameraOrientation === 'portrait') paperSize = 'a4_portrait';
-        else if (state.cameraOrientation === 'landscape') paperSize = 'a4_landscape';
-
+// ... existing code ... -->
         const filters = { ...DEFAULT_FILTERS };
         const rectInfo = await computeTextRectification(img, corners, 0, paperSize, filters, true);
+        // When 4 corners are locked accurately, homography already removes perspective tilt;
+        // restrict fine text deskew to gentle micro-correction (+/-4.5 deg) so locked pages never over-twist.
+        const maxAutoSkew = autoLocked ? 4.5 : 12;
         const rectify = {
-            skewAngle: rectInfo.skewAngle,
+            skewAngle: clamp(rectInfo.skewAngle, -maxAutoSkew, maxAutoSkew),
             keystoneV: 0,
             keystoneH: 0
         };
 
         const processedDataUrl = await processPageImage(
-            img, corners, 0, paperSize, filters, 1200, 0.93, true, rectify, []
-        );
-
-        state.pages.push({
-            id: Date.now() + Math.random(),
-            originalDataUrl: dataUrl,
-            processedDataUrl,
-            corners,
-            autoLocked,
-            rotation: 0,
-            paperSize,
-            cleanBorder: true,
-            rectify,
-            filters,
-            eraserStrokes: [],
-            ocrText: ''
-        });
-    }
-
-    function rotateRectifyParams(rectify, deltaDeg) {
-        const d = (((deltaDeg || 0) % 360) + 360) % 360;
-        const r = {
-            skewAngle: (rectify && rectify.skewAngle) ? rectify.skewAngle : 0,
-            keystoneV: (rectify && rectify.keystoneV) ? rectify.keystoneV : 0,
-            keystoneH: (rectify && rectify.keystoneH) ? rectify.keystoneH : 0
-        };
-        if (d === 90) return { skewAngle: r.skewAngle, keystoneV: -r.keystoneH, keystoneH: r.keystoneV };
-        if (d === 180) return { skewAngle: r.skewAngle, keystoneV: -r.keystoneV, keystoneH: -r.keystoneH };
-        if (d === 270) return { skewAngle: r.skewAngle, keystoneV: r.keystoneH, keystoneH: -r.keystoneV };
-        return r;
-    }
-
-    function rotateNormalizedStrokes(strokes, deltaDeg) {
-        const list = strokes || [];
-        const d = (((deltaDeg || 0) % 360) + 360) % 360;
-        return list.map(s => ({
-            sizeNorm: s.sizeNorm,
-            points: (s.points || []).map(pt => {
-                if (d === 90) return { x: 1 - pt.y, y: pt.x };
-                if (d === 180) return { x: 1 - pt.x, y: 1 - pt.y };
-                if (d === 270) return { x: pt.y, y: 1 - pt.x };
-                return { x: pt.x, y: pt.y };
-            })
-        }));
-    }
-
-    async function computeTextRectification(img, corners, rotation, paperSize, filters, cleanBorder) {
-        try {
-            const probeUrl = await processPageImage(
-                img, corners, rotation, paperSize, filters, 540, 0.88, cleanBorder,
-                { skewAngle: 0, keystoneV: 0, keystoneH: 0 }, []
-            );
-            const probeImg = await loadImage(probeUrl);
-            const c = document.createElement('canvas');
-            c.width = probeImg.width;
-            c.height = probeImg.height;
-            c.getContext('2d').drawImage(probeImg, 0, 0);
-            const res = analyzeTextGeometryFromCanvas(c);
-            c.width = 0;
-            c.height = 0;
-            return res;
-        } catch (_) {
-            return { skewAngle: 0, isSideways: false };
-        }
-    }
-
-    function analyzeTextGeometryFromCanvas(canvas) {
-        const sw = canvas.width;
-        const sh = canvas.height;
-        if (sw < 60 || sh < 60) return { skewAngle: 0, isSideways: false };
-
-        const scale = Math.min(1, 360 / Math.max(sw, sh));
-        const w = Math.max(60, Math.round(sw * scale));
-        const h = Math.max(60, Math.round(sh * scale));
-
-        const c = document.createElement('canvas');
-        c.width = w;
-        c.height = h;
-        const ctx = c.getContext('2d', { willReadFrequently: true });
-        ctx.drawImage(canvas, 0, 0, w, h);
-        const rgba = ctx.getImageData(0, 0, w, h).data;
-        c.width = 0;
-        c.height = 0;
-
-        // Collect dark neutral printed-text pixels inside the safe inner region (ignoring stamps & signatures)
-        const x0 = Math.floor(w * 0.08), x1 = Math.floor(w * 0.92);
-        const y0 = Math.floor(h * 0.08), y1 = Math.floor(h * 0.92);
-        const ptsX = [];
-        const ptsY = [];
-        const rowHist = new Float32Array(h);
-        const colHist = new Float32Array(w);
-
-        for (let y = y0; y < y1; y++) {
-            const row = y * w;
-            for (let x = x0; x < x1; x++) {
-                const p = (row + x) * 4;
-                const r = rgba[p], g = rgba[p + 1], b = rgba[p + 2];
-                // Skip red stamps & blue pen signatures so cursive strokes don't bias text angle
-                if (r - Math.max(g, b) > 18 || b - Math.max(r, g) > 18) continue;
-                const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-                if (lum < 155) {
-                    const weight = (155 - lum) / 155;
-                    rowHist[y] += weight;
-                    colHist[x] += weight;
-                    if (((x + y) & 1) === 0) {
-                        ptsX.push(x);
-                        ptsY.push(y);
-                    }
-                }
-            }
-        }
-
-        if (ptsX.length < 90) {
-            return { skewAngle: 0, isSideways: false };
-        }
-
-        // Aspect-normalized projection derivative energy to detect 90-degree sideways text
-        let hEnergy = 0, vEnergy = 0;
-        for (let y = y0 + 1; y < y1; y++) {
-            const d = rowHist[y] - rowHist[y - 1];
-            hEnergy += d * d;
-        }
-        for (let x = x0 + 1; x < x1; x++) {
-            const d = colHist[x] - colHist[x - 1];
-            vEnergy += d * d;
-        }
-        const hNorm = hEnergy / Math.max(1, (y1 - y0) * (x1 - x0) * (x1 - x0));
-        const vNorm = vEnergy / Math.max(1, (x1 - x0) * (y1 - y0) * (y1 - y0));
-        const isSideways = vNorm > hNorm * 2.15 && hNorm > 0;
-
-        // Soft-binned projection derivative variance to measure fine text skew (-12° to +12°)
-        const cx = w * 0.5;
-        const cy = h * 0.5;
-        const maxSpan = Math.ceil(Math.hypot(w, h)) + 4;
-        const halfSpan = maxSpan >> 1;
-        const bins = new Float32Array(maxSpan);
-
-        function scoreAngle(deg) {
-            const rad = (deg * Math.PI) / 180;
-            const cosA = Math.cos(rad);
-            const sinA = Math.sin(rad);
-            bins.fill(0);
-            const n = ptsX.length;
-            for (let i = 0; i < n; i++) {
-                const proj = (ptsY[i] - cy) * cosA - (ptsX[i] - cx) * sinA + halfSpan;
-                const b0 = Math.floor(proj);
-                if (b0 >= 1 && b0 < maxSpan - 2) {
-                    const frac = proj - b0;
-                    bins[b0] += 1 - frac;
-                    bins[b0 + 1] += frac;
-                }
-            }
-            let score = 0;
-            for (let i = 1; i < maxSpan - 1; i++) {
-                const d = bins[i] - bins[i - 1];
-                score += d * d;
-            }
-            return score;
-        }
-
-        let bestDeg = 0;
-        let bestScore = scoreAngle(0);
-        const zeroScore = bestScore;
-
-        // Coarse search (-12° .. +12° step 0.8°)
-        for (let deg = -12; deg <= 12.01; deg += 0.8) {
-            const sc = scoreAngle(deg);
-            if (sc > bestScore) {
-                bestScore = sc;
-                bestDeg = deg;
-            }
-        }
-
-        // Fine search around peak (step 0.1°)
-        const refineMin = bestDeg - 0.9;
-        const refineMax = bestDeg + 0.9;
-        for (let deg = refineMin; deg <= refineMax + 0.001; deg += 0.1) {
-            const sc = scoreAngle(deg);
-            if (sc > bestScore) {
-                bestScore = sc;
-                bestDeg = deg;
-            }
-        }
-
-        const improvement = zeroScore > 0 ? bestScore / zeroScore : 1;
-        let finalAngle = Math.round(bestDeg * 10) / 10;
-        if (Math.abs(finalAngle) < 0.35 || improvement < 1.04) {
-            finalAngle = 0;
-        }
-        return {
-            skewAngle: clamp(finalAngle, -14, 14),
-            isSideways
-        };
-    }
-
+// ... existing code ... -->
     // =========================================================================
-    // 5. V9.1 DUAL-PIPELINE 4-CORNER DETECTOR (TEXT-ERASED CONTOUR + TOP-SHEET SEAM)
+    // 5. V10.0 SMART 4-CORNER DETECTOR:
+    //    ORIENTED SIGNED HOUGH (±24°) + CORNER PAPER GUARD + SUB-PIXEL RANSAC
     // =========================================================================
     function detectDocumentCorners(img, orientationPref = 'auto', stackMode = state.stackMode) {
         return detectDocumentCornersWithMeta(img, orientationPref, stackMode).corners;
@@ -1680,7 +1329,7 @@
 
     function detectDocumentCornersWithMeta(img, orientationPref = 'auto', stackMode = state.stackMode) {
         const c = document.createElement('canvas');
-        const maxSide = 280;
+        const maxSide = 340;
         const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
         c.width = Math.max(96, Math.round(img.width * scale));
         c.height = Math.max(96, Math.round(img.height * scale));
@@ -1711,12 +1360,12 @@
             const p = i * 4;
             const r = rgba[p], g = rgba[p + 1], b = rgba[p + 2];
             gray[i] = Math.round(0.299 * r + 0.587 * g + 0.114 * b);
-            const mx = Math.max(r, g, b);
-            const mn = Math.min(r, g, b);
+            const mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
+            const mn = r < g ? (r < b ? r : b) : (g < b ? g : b);
             sat[i] = mx > 0 ? Math.round(((mx - mn) * 255) / mx) : 0;
         }
 
-        // 1. Light 3x3 Gaussian blur to suppress sensor grain while preserving paper edges
+        // 1. 3x3 Gaussian smooth (removes camera noise while preserving sharp sheet edges)
         const blur = new Uint8Array(total);
         for (let y = 0; y < sh; y++) {
             const y0 = y > 0 ? y - 1 : 0;
@@ -1733,282 +1382,237 @@
             }
         }
 
-        // 2. Separable Morphological Closing (Dilate -> Erode) erases ALL printed text & stamps
-        // while keeping the physical sheet boundaries crisp at ANY tilt angle!
-        const morphR = Math.max(3, Math.min(5, Math.round(Math.min(sw, sh) * 0.02)));
+        // 2. Separable Morphological Closing (Dilate -> Erode) erases printed text & stamps
+        // so paperSurface represents the clean sheet reflectance & desk contrast at ANY tilt angle
+        const morphR = Math.max(3, Math.min(5, Math.round(Math.min(sw, sh) * 0.019)));
         const tmpA = new Uint8Array(total);
         const tmpB = new Uint8Array(total);
         const paperSurface = new Uint8Array(total);
 
-        // Dilate Horizontal
         for (let y = 0; y < sh; y++) {
             const row = y * sw;
             for (let x = 0; x < sw; x++) {
                 let mx = 0;
                 const xMin = x > morphR ? x - morphR : 0;
                 const xMax = x + morphR < sw ? x + morphR : sw - 1;
-                for (let k = xMin; k <= xMax; k++) {
-                    const v = blur[row + k];
-                    if (v > mx) mx = v;
-                }
+                for (let k = xMin; k <= xMax; k++) { const v = blur[row + k]; if (v > mx) mx = v; }
                 tmpA[row + x] = mx;
             }
         }
-        // Dilate Vertical
         for (let y = 0; y < sh; y++) {
             const yMin = y > morphR ? y - morphR : 0;
             const yMax = y + morphR < sh ? y + morphR : sh - 1;
             const row = y * sw;
             for (let x = 0; x < sw; x++) {
                 let mx = 0;
-                for (let k = yMin; k <= yMax; k++) {
-                    const v = tmpA[k * sw + x];
-                    if (v > mx) mx = v;
-                }
+                for (let k = yMin; k <= yMax; k++) { const v = tmpA[k * sw + x]; if (v > mx) mx = v; }
                 tmpB[row + x] = mx;
             }
         }
-        // Erode Horizontal
         for (let y = 0; y < sh; y++) {
             const row = y * sw;
             for (let x = 0; x < sw; x++) {
                 let mn = 255;
                 const xMin = x > morphR ? x - morphR : 0;
                 const xMax = x + morphR < sw ? x + morphR : sw - 1;
-                for (let k = xMin; k <= xMax; k++) {
-                    const v = tmpB[row + k];
-                    if (v < mn) mn = v;
-                }
+                for (let k = xMin; k <= xMax; k++) { const v = tmpB[row + k]; if (v < mn) mn = v; }
                 tmpA[row + x] = mn;
             }
         }
-        // Erode Vertical -> paperSurface
         for (let y = 0; y < sh; y++) {
             const yMin = y > morphR ? y - morphR : 0;
             const yMax = y + morphR < sh ? y + morphR : sh - 1;
             const row = y * sw;
             for (let x = 0; x < sw; x++) {
                 let mn = 255;
-                for (let k = yMin; k <= yMax; k++) {
-                    const v = tmpA[k * sw + x];
-                    if (v < mn) mn = v;
-                }
+                for (let k = yMin; k <= yMax; k++) { const v = tmpA[k * sw + x]; if (v < mn) mn = v; }
                 paperSurface[row + x] = mn;
             }
         }
 
-        // 3. Estimate Top-Sheet Brightness (from text-free center core) & Outer Border Brightness
-        const cx0 = Math.floor(sw * 0.30), cx1 = Math.floor(sw * 0.70);
-        const cy0 = Math.floor(sh * 0.30), cy1 = Math.floor(sh * 0.70);
-        const centerSamples = [];
+        // 3. Learn Top-Sheet Paper Color & Luminance Profile from the inner 32% core
+        const cx0 = Math.floor(sw * 0.34), cx1 = Math.floor(sw * 0.66);
+        const cy0 = Math.floor(sh * 0.34), cy1 = Math.floor(sh * 0.66);
+        const cLum = [], cSat = [], cRG = [], cGB = [];
         for (let y = cy0; y < cy1; y += 2) {
             const row = y * sw;
             for (let x = cx0; x < cx1; x += 2) {
                 const idx = row + x;
-                if (sat[idx] < 80) centerSamples.push(paperSurface[idx]);
-            }
-        }
-        if (centerSamples.length < 20) {
-            return { corners: fallback, isLocked: false, hasCandidate: false, highConfidence: false, stackIsolated: false };
-        }
-        centerSamples.sort((a, b) => a - b);
-        const centerLum = centerSamples[Math.floor(centerSamples.length * 0.55)];
-        const centerLow = centerSamples[Math.floor(centerSamples.length * 0.12)];
-
-        const borderSamples = [];
-        const bRimX = Math.max(3, Math.floor(sw * 0.05));
-        const bRimY = Math.max(3, Math.floor(sh * 0.05));
-        for (let y = 0; y < sh; y += 3) {
-            const row = y * sw;
-            for (let x = 0; x < sw; x += 3) {
-                if (x < bRimX || x >= sw - bRimX || y < bRimY || y >= sh - bRimY) {
-                    borderSamples.push(paperSurface[row + x]);
+                if (sat[idx] < 85) {
+                    cLum.push(paperSurface[idx]);
+                    cSat.push(sat[idx]);
+                    const p = idx * 4;
+                    cRG.push(rgba[p] - rgba[p + 1]);
+                    cGB.push(rgba[p + 1] - rgba[p + 2]);
                 }
             }
         }
-        borderSamples.sort((a, b) => a - b);
-        const borderLum = borderSamples.length ? borderSamples[Math.floor(borderSamples.length * 0.35)] : Math.max(40, centerLum - 55);
+        if (cLum.length < 18) {
+            return { corners: fallback, isLocked: false, hasCandidate: false, highConfidence: false, stackIsolated: false };
+        }
+        cLum.sort((a, b) => a - b);
+        cSat.sort((a, b) => a - b);
+        cRG.sort((a, b) => a - b);
+        cGB.sort((a, b) => a - b);
 
-        // 4. Compute Text-Free Sobel Gradients on paperSurface + Thin Shadow-Crease Map on blur
-        const surfGx = new Int16Array(total);
-        const surfGy = new Int16Array(total);
-        const creaseH = new Uint8Array(total);
-        const creaseV = new Uint8Array(total);
+        const paperMed = cLum[Math.floor(cLum.length * 0.55)];
+        const paperLow = cLum[Math.floor(cLum.length * 0.10)];
+        const paperSat = cSat[Math.floor(cSat.length * 0.50)];
+        const paperRG = cRG[Math.floor(cRG.length * 0.50)];
+        const paperGB = cGB[Math.floor(cGB.length * 0.50)];
 
-        for (let y = 3; y < sh - 3; y++) {
+        const satLimit = Math.min(92, paperSat + 46);
+        const lumMinPaper = Math.max(55, Math.min(paperLow - 24, paperMed - 42));
+
+        // Chromatic + reflectance check: accurately distinguishes white paper from brown wood,
+        // yellow notebooks, blue clip boxes, and dark keyboards regardless of lighting tint!
+        function isTopPaperIdx(idx) {
+            if (paperSurface[idx] < lumMinPaper) return false;
+            if (sat[idx] <= satLimit) {
+                const p = idx * 4;
+                const dRG = Math.abs((rgba[p] - rgba[p + 1]) - paperRG);
+                const dGB = Math.abs((rgba[p + 1] - rgba[p + 2]) - paperGB);
+                if (dRG + dGB < 46) return true;
+            }
+            // Allow colored ink (red stamp / blue pen) sitting ON bright paperSurface
+            return paperSurface[idx] >= paperLow - 14 && (paperSurface[idx] - blur[idx] > 18);
+        }
+
+        function isTopPaperCoord(px, py) {
+            const x = clamp(Math.round(px), 0, sw - 1);
+            const y = clamp(Math.round(py), 0, sh - 1);
+            return isTopPaperIdx(y * sw + x);
+        }
+
+        function colorDiffFromPaper(idx) {
+            const p = idx * 4;
+            const dRG = Math.abs((rgba[p] - rgba[p + 1]) - paperRG);
+            const dGB = Math.abs((rgba[p + 1] - rgba[p + 2]) - paperGB);
+            return dRG + dGB;
+        }
+
+        // 4. Build 4 SIGNED Directional Boundary Maps (Top, Bottom, Left, Right)
+        // Each map fires ONLY where inside is top-sheet paper AND outside is desk/clutter OR paper-on-paper shadow seam!
+        const eTop = new Uint8Array(total);
+        const eBot = new Uint8Array(total);
+        const eLeft = new Uint8Array(total);
+        const eRight = new Uint8Array(total);
+
+        const yTopMax = Math.floor(sh * 0.56);
+        const yBotMin = Math.floor(sh * 0.44);
+        const xLeftMax = Math.floor(sw * 0.56);
+        const xRightMin = Math.floor(sw * 0.44);
+
+        for (let y = 4; y < sh - 4; y++) {
             const row = y * sw;
-            const rUp = row - sw;
-            const rDn = row + sw;
-            for (let x = 3; x < sw - 3; x++) {
+            for (let x = 4; x < sw - 4; x++) {
                 const idx = row + x;
-                const gx = (
-                    -paperSurface[rUp + x - 1] + paperSurface[rUp + x + 1] -
-                    2 * paperSurface[row + x - 1] + 2 * paperSurface[row + x + 1] -
-                    paperSurface[rDn + x - 1] + paperSurface[rDn + x + 1]
-                ) >> 2;
-                const gy = (
-                    -paperSurface[rUp + x - 1] - 2 * paperSurface[rUp + x] - paperSurface[rUp + x + 1] +
-                    paperSurface[rDn + x - 1] + 2 * paperSurface[rDn + x] + paperSurface[rDn + x + 1]
-                ) >> 2;
-                surfGx[idx] = gx;
-                surfGy[idx] = gy;
+                const bHere = blur[idx];
+                const isRedOrBlueInk = sat[idx] > paperSat + 45 && paperSurface[idx] >= paperLow - 16;
 
-                // Shadow crease between stacked white papers (works even when both sheets are bright white)
-                const isColoredInk = sat[idx] > 72 && paperSurface[idx] >= centerLow - 18;
-                if (!isColoredInk) {
-                    const above = (blur[idx - 2 * sw] + blur[idx - 3 * sw]) * 0.5;
-                    const below = (blur[idx + 2 * sw] + blur[idx + 3 * sw]) * 0.5;
-                    const valleyH = Math.max(0, Math.min(above, below) - blur[idx]);
-                    const tanX = Math.abs(blur[idx + 2] - blur[idx - 2]) * 0.42;
-                    const ch = Math.max(Math.abs(above - below) * 0.85, valleyH * 2.3) - tanX;
-                    if (ch > 3) creaseH[idx] = ch > 255 ? 255 : Math.round(ch);
+                // --- TOP EDGE (inside = +y, outside = -y) ---
+                if (y <= yTopMax) {
+                    const inIdx = idx + 3 * sw;
+                    const outIdx = idx - 3 * sw;
+                    if (isTopPaperIdx(inIdx)) {
+                        const lumDrop = paperSurface[inIdx] - paperSurface[outIdx];
+                        const chromaJump = Math.max(0, colorDiffFromPaper(outIdx) - 22);
+                        const step = (lumDrop > 5 ? lumDrop * 1.15 : 0) + (isTopPaperIdx(outIdx) ? 0 : chromaJump * 0.75);
+                        let crease = 0;
+                        if (stackMode && !isRedOrBlueInk) {
+                            const bIn = (blur[idx + 2 * sw] + blur[idx + 3 * sw]) * 0.5;
+                            const bOut = (blur[idx - 2 * sw] + blur[idx - 3 * sw]) * 0.5;
+                            const valley = Math.max(0, Math.min(bIn, bOut) - bHere);
+                            // Tilt-tolerant tangential continuity check (rejects broken letter strokes)
+                            const dL = Math.min(Math.abs(blur[idx - 2] - bHere), Math.abs(blur[idx - 2 - sw] - bHere), Math.abs(blur[idx - 2 + sw] - bHere));
+                            const dR = Math.min(Math.abs(blur[idx + 2] - bHere), Math.abs(blur[idx + 2 - sw] - bHere), Math.abs(blur[idx + 2 + sw] - bHere));
+                            const rawC = Math.max(valley * 2.5, (bIn - bOut) * 1.1) - (dL + dR) * 0.55;
+                            if (rawC > 6 && bIn >= paperLow - 24) crease = rawC;
+                        }
+                        const v = step > crease ? step : crease;
+                        if (v >= 8) eTop[idx] = v > 255 ? 255 : Math.round(v);
+                    }
+                }
 
-                    const left = (blur[idx - 2] + blur[idx - 3]) * 0.5;
-                    const right = (blur[idx + 2] + blur[idx + 3]) * 0.5;
-                    const valleyV = Math.max(0, Math.min(left, right) - blur[idx]);
-                    const tanY = Math.abs(blur[idx + 2 * sw] - blur[idx - 2 * sw]) * 0.42;
-                    const cv = Math.max(Math.abs(left - right) * 0.85, valleyV * 2.3) - tanY;
-                    if (cv > 3) creaseV[idx] = cv > 255 ? 255 : Math.round(cv);
+                // --- BOTTOM EDGE (inside = -y, outside = +y) ---
+                if (y >= yBotMin) {
+                    const inIdx = idx - 3 * sw;
+                    const outIdx = idx + 3 * sw;
+                    if (isTopPaperIdx(inIdx)) {
+                        const lumDrop = paperSurface[inIdx] - paperSurface[outIdx];
+                        const chromaJump = Math.max(0, colorDiffFromPaper(outIdx) - 22);
+                        const step = (lumDrop > 5 ? lumDrop * 1.15 : 0) + (isTopPaperIdx(outIdx) ? 0 : chromaJump * 0.75);
+                        let crease = 0;
+                        if (stackMode && !isRedOrBlueInk) {
+                            const bIn = (blur[idx - 2 * sw] + blur[idx - 3 * sw]) * 0.5;
+                            const bOut = (blur[idx + 2 * sw] + blur[idx + 3 * sw]) * 0.5;
+                            const valley = Math.max(0, Math.min(bIn, bOut) - bHere);
+                            const dL = Math.min(Math.abs(blur[idx - 2] - bHere), Math.abs(blur[idx - 2 - sw] - bHere), Math.abs(blur[idx - 2 + sw] - bHere));
+                            const dR = Math.min(Math.abs(blur[idx + 2] - bHere), Math.abs(blur[idx + 2 - sw] - bHere), Math.abs(blur[idx + 2 + sw] - bHere));
+                            const rawC = Math.max(valley * 2.5, (bIn - bOut) * 1.1) - (dL + dR) * 0.55;
+                            if (rawC > 6 && bIn >= paperLow - 24) crease = rawC;
+                        }
+                        const v = step > crease ? step : crease;
+                        if (v >= 8) eBot[idx] = v > 255 ? 255 : Math.round(v);
+                    }
+                }
+
+                // --- LEFT EDGE (inside = +x, outside = -x) ---
+                if (x <= xLeftMax) {
+                    const inIdx = idx + 3;
+                    const outIdx = idx - 3;
+                    if (isTopPaperIdx(inIdx)) {
+                        const lumDrop = paperSurface[inIdx] - paperSurface[outIdx];
+                        const chromaJump = Math.max(0, colorDiffFromPaper(outIdx) - 22);
+                        const step = (lumDrop > 5 ? lumDrop * 1.15 : 0) + (isTopPaperIdx(outIdx) ? 0 : chromaJump * 0.75);
+                        let crease = 0;
+                        if (stackMode && !isRedOrBlueInk) {
+                            const bIn = (blur[idx + 2] + blur[idx + 3]) * 0.5;
+                            const bOut = (blur[idx - 2] + blur[idx - 3]) * 0.5;
+                            const valley = Math.max(0, Math.min(bIn, bOut) - bHere);
+                            const dU = Math.min(Math.abs(blur[idx - 2 * sw] - bHere), Math.abs(blur[idx - 2 * sw - 1] - bHere), Math.abs(blur[idx - 2 * sw + 1] - bHere));
+                            const dD = Math.min(Math.abs(blur[idx + 2 * sw] - bHere), Math.abs(blur[idx + 2 * sw - 1] - bHere), Math.abs(blur[idx + 2 * sw + 1] - bHere));
+                            const rawC = Math.max(valley * 2.5, (bIn - bOut) * 1.1) - (dU + dD) * 0.55;
+                            if (rawC > 6 && bIn >= paperLow - 24) crease = rawC;
+                        }
+                        const v = step > crease ? step : crease;
+                        if (v >= 8) eLeft[idx] = v > 255 ? 255 : Math.round(v);
+                    }
+                }
+
+                // --- RIGHT EDGE (inside = -x, outside = +x) ---
+                if (x >= xRightMin) {
+                    const inIdx = idx - 3;
+                    const outIdx = idx + 3;
+                    if (isTopPaperIdx(inIdx)) {
+                        const lumDrop = paperSurface[inIdx] - paperSurface[outIdx];
+                        const chromaJump = Math.max(0, colorDiffFromPaper(outIdx) - 22);
+                        const step = (lumDrop > 5 ? lumDrop * 1.15 : 0) + (isTopPaperIdx(outIdx) ? 0 : chromaJump * 0.75);
+                        let crease = 0;
+                        if (stackMode && !isRedOrBlueInk) {
+                            const bIn = (blur[idx - 2] + blur[idx - 3]) * 0.5;
+                            const bOut = (blur[idx + 2] + blur[idx + 3]) * 0.5;
+                            const valley = Math.max(0, Math.min(bIn, bOut) - bHere);
+                            const dU = Math.min(Math.abs(blur[idx - 2 * sw] - bHere), Math.abs(blur[idx - 2 * sw - 1] - bHere), Math.abs(blur[idx - 2 * sw + 1] - bHere));
+                            const dD = Math.min(Math.abs(blur[idx + 2 * sw] - bHere), Math.abs(blur[idx + 2 * sw - 1] - bHere), Math.abs(blur[idx + 2 * sw + 1] - bHere));
+                            const rawC = Math.max(valley * 2.5, (bIn - bOut) * 1.1) - (dU + dD) * 0.55;
+                            if (rawC > 6 && bIn >= paperLow - 24) crease = rawC;
+                        }
+                        const v = step > crease ? step : crease;
+                        if (v >= 8) eRight[idx] = v > 255 ? 255 : Math.round(v);
+                    }
                 }
             }
         }
 
         // --- Geometry Helpers ---
-        function cornerAngleDeg(prev, curr, next) {
-            const v1x = (prev.x - curr.x) * sw, v1y = (prev.y - curr.y) * sh;
-            const v2x = (next.x - curr.x) * sw, v2y = (next.y - curr.y) * sh;
-            const m1 = Math.hypot(v1x, v1y), m2 = Math.hypot(v2x, v2y);
-            if (m1 < 1 || m2 < 1) return 0;
-            return (Math.acos(clamp((v1x * v2x + v1y * v2y) / (m1 * m2), -1, 1)) * 180) / Math.PI;
-        }
-
-        function orderQuadClockwise(rawPts) {
-            const cx = (rawPts[0].x + rawPts[1].x + rawPts[2].x + rawPts[3].x) * 0.25;
-            const cy = (rawPts[0].y + rawPts[1].y + rawPts[2].y + rawPts[3].y) * 0.25;
-            const sorted = rawPts.slice().sort((a, b) => Math.atan2(a.y - cy, a.x - cx) - Math.atan2(b.y - cy, b.x - cx));
-            // Rotate so Top-Left (smallest x + y) is index 0
-            let tlIdx = 0, bestSum = Infinity;
-            for (let i = 0; i < 4; i++) {
-                const s = sorted[i].x / sw + sorted[i].y / sh;
-                if (s < bestSum) { bestSum = s; tlIdx = i; }
-            }
-            const ordered = [
-                sorted[tlIdx],
-                sorted[(tlIdx + 1) % 4],
-                sorted[(tlIdx + 2) % 4],
-                sorted[(tlIdx + 3) % 4]
-            ];
-            return ordered;
-        }
-
-        function computeConvexHull(pts) {
-            if (pts.length < 4) return pts;
-            const s = pts.slice().sort((a, b) => a.x !== b.x ? a.x - b.x : a.y - b.y);
-            const cross = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
-            const lower = [];
-            for (let i = 0; i < s.length; i++) {
-                while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], s[i]) <= 0) {
-                    lower.pop();
-                }
-                lower.push(s[i]);
-            }
-            const upper = [];
-            for (let i = s.length - 1; i >= 0; i--) {
-                while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], s[i]) <= 0) {
-                    upper.pop();
-                }
-                upper.push(s[i]);
-            }
-            lower.pop();
-            upper.pop();
-            return lower.concat(upper);
-        }
-
-        function hullToInitialQuad(hull) {
-            if (!hull || hull.length < 4) return null;
-            let poly = hull.slice();
-            // Simplify convex hull to <= 14 vertices by removing smallest-area bump triangles
-            while (poly.length > 14) {
-                let minArea = Infinity, dropIdx = 0;
-                const n = poly.length;
-                for (let i = 0; i < n; i++) {
-                    const prev = poly[(i + n - 1) % n];
-                    const cur = poly[i];
-                    const next = poly[(i + 1) % n];
-                    const area = Math.abs((cur.x - prev.x) * (next.y - prev.y) - (cur.y - prev.y) * (next.x - prev.x));
-                    if (area < minArea) {
-                        minArea = area;
-                        dropIdx = i;
-                    }
-                }
-                poly.splice(dropIdx, 1);
-            }
-
-            const k = poly.length;
-            let bestQuad = null, bestArea = 0;
-            for (let a = 0; a < k - 3; a++) {
-                for (let b = a + 1; b < k - 2; b++) {
-                    for (let c = b + 1; c < k - 1; c++) {
-                        for (let d = c + 1; d < k; d++) {
-                            const p0 = poly[a], p1 = poly[b], p2 = poly[c], p3 = poly[d];
-                            const area = 0.5 * Math.abs(
-                                p0.x * p1.y + p1.x * p2.y + p2.x * p3.y + p3.x * p0.y -
-                                (p0.y * p1.x + p1.y * p2.x + p2.y * p3.x + p3.y * p0.x)
-                            );
-                            if (area <= bestArea) continue;
-                            const angOk = (pPrev, pCur, pNext) => {
-                                const v1x = pPrev.x - pCur.x, v1y = pPrev.y - pCur.y;
-                                const v2x = pNext.x - pCur.x, v2y = pNext.y - pCur.y;
-                                const m = Math.hypot(v1x, v1y) * Math.hypot(v2x, v2y);
-                                if (m < 1) return false;
-                                const deg = (Math.acos(clamp((v1x * v2x + v1y * v2y) / m, -1, 1)) * 180) / Math.PI;
-                                return deg >= 50 && deg <= 130;
-                            };
-                            if (angOk(p3, p0, p1) && angOk(p0, p1, p2) && angOk(p1, p2, p3) && angOk(p2, p3, p0)) {
-                                bestArea = area;
-                                bestQuad = [p0, p1, p2, p3];
-                            }
-                        }
-                    }
-                }
-            }
-            return bestQuad ? orderQuadClockwise(bestQuad) : null;
-        }
-
         function lineFromPoints(p0, p1) {
             const dx = p1.x - p0.x, dy = p1.y - p0.y;
             const len = Math.hypot(dx, dy);
             if (len < 1e-4) return null;
-            // For clockwise edge p0 -> p1 in Y-down coords, inward normal is (-dy/len, dx/len)
-            const nx = -dy / len;
-            const ny = dx / len;
-            const c = -(nx * p0.x + ny * p0.y);
-            return { nx, ny, c };
-        }
-
-        function fitLineTLS(pts, refLine) {
-            if (!pts || pts.length < 5) return refLine;
-            function solveOnce(arr) {
-                let mx = 0, my = 0;
-                for (let i = 0; i < arr.length; i++) { mx += arr[i].x; my += arr[i].y; }
-                mx /= arr.length; my /= arr.length;
-                let sxx = 0, syy = 0, sxy = 0;
-                for (let i = 0; i < arr.length; i++) {
-                    const dx = arr[i].x - mx, dy = arr[i].y - my;
-                    sxx += dx * dx; syy += dy * dy; sxy += dx * dy;
-                }
-                const theta = 0.5 * Math.atan2(2 * sxy, sxx - syy);
-                let nx = -Math.sin(theta);
-                let ny = Math.cos(theta);
-                // Keep normal pointing inward consistent with refLine
-                if (refLine && (nx * refLine.nx + ny * refLine.ny) < 0) {
-                    nx = -nx; ny = -ny;
-                }
-                return { nx, ny, c: -(nx * mx + ny * my) };
-            }
-            const first = solveOnce(pts);
-            const inliers = pts.filter(p => Math.abs(first.nx * p.x + first.ny * p.y + first.c) <= 2.6);
-            return inliers.length >= 5 ? solveOnce(inliers) : first;
+            // For clockwise edge p0 -> p1 in Y-down image coords, inward normal is (-dy/len, dx/len)
+            const nx = -dy / len, ny = dx / len;
+            return { nx, ny, c: -(nx * p0.x + ny * p0.y) };
         }
 
         function intersectNormalLines(l1, l2) {
@@ -2021,276 +1625,178 @@
             return { x: clamp(x, 1, sw - 2), y: clamp(y, 1, sh - 2) };
         }
 
-        // Measure directional edge strength at pixel (px, py) for an edge with inward normal (nx, ny)
-        function sampleEdgeSignal(px, py, nx, ny) {
-            const x = clamp(Math.round(px), 3, sw - 4);
-            const y = clamp(Math.round(py), 3, sh - 4);
-            const idx = y * sw + x;
-            const dirGrad = Math.abs(surfGx[idx] * nx + surfGy[idx] * ny);
-            const cVal = Math.abs(ny) >= Math.abs(nx) ? creaseH[idx] : creaseV[idx];
-            return dirGrad > cVal ? dirGrad : cVal;
+        function cornerAngleDeg(prev, curr, next) {
+            const v1x = (prev.x - curr.x) * sw, v1y = (prev.y - curr.y) * sh;
+            const v2x = (next.x - curr.x) * sw, v2y = (next.y - curr.y) * sh;
+            const m1 = Math.hypot(v1x, v1y), m2 = Math.hypot(v2x, v2y);
+            if (m1 < 1 || m2 < 1) return 0;
+            return (Math.acos(clamp((v1x * v2x + v1y * v2y) / (m1 * m2), -1, 1)) * 180) / Math.PI;
         }
 
-        // Snap a fitted line +/-3px along its normal to lock onto the exact Sobel/crease peak
-        function snapLineToGradient(line, p0, p1) {
-            let bestC = line.c;
-            let bestScore = -1;
-            const samples = 20;
-            for (let d = -3; d <= 3; d++) {
-                let sum = 0;
-                for (let k = 0; k < samples; k++) {
-                    const t = 0.10 + (0.80 * k) / (samples - 1);
-                    const px = p0.x + (p1.x - p0.x) * t + line.nx * d;
-                    const py = p0.y + (p1.y - p0.y) * t + line.ny * d;
-                    sum += Math.min(40, sampleEdgeSignal(px, py, line.nx, line.ny));
-                }
-                if (sum > bestScore) {
-                    bestScore = sum;
-                    bestC = line.c - d;
-                }
+        function fitWeightedLineTLS(pts, refLine) {
+            if (!pts || pts.length < 4) return refLine;
+            let wSum = 0, mx = 0, my = 0;
+            for (let i = 0; i < pts.length; i++) {
+                const w = pts[i].w || 1;
+                wSum += w; mx += pts[i].x * w; my += pts[i].y * w;
             }
-            return { nx: line.nx, ny: line.ny, c: bestC };
+            if (wSum <= 0) return refLine;
+            mx /= wSum; my /= wSum;
+            let sxx = 0, syy = 0, sxy = 0;
+            for (let i = 0; i < pts.length; i++) {
+                const w = pts[i].w || 1;
+                const dx = pts[i].x - mx, dy = pts[i].y - my;
+                sxx += w * dx * dx; syy += w * dy * dy; sxy += w * dx * dy;
+            }
+            const theta = 0.5 * Math.atan2(2 * sxy, sxx - syy);
+            let nx = -Math.sin(theta), ny = Math.cos(theta);
+            if (refLine && (nx * refLine.nx + ny * refLine.ny) < 0) {
+                nx = -nx; ny = -ny;
+            }
+            return { nx, ny, c: -(nx * mx + ny * my) };
         }
 
-        // 5. PIPELINE A: Connected Component + Convex Hull + IRLS Exact Line Fit
-        function runContourCandidate(lumThresh, creaseBarrier) {
-            const mask = new Uint8Array(total);
-            for (let i = 0; i < total; i++) {
-                if (paperSurface[i] >= lumThresh && sat[i] < 86) {
-                    if (creaseBarrier > 0 && (creaseH[i] >= creaseBarrier || creaseV[i] >= creaseBarrier)) {
-                        mask[i] = 0;
-                    } else {
-                        mask[i] = 1;
-                    }
-                }
+        // 5. STAGE 1: Oriented Signed Hough Line Detector (supports up to ±24° perspective tilt!)
+        function findHoughLines(edgeMap, sideType) {
+            // sideType: 'top' | 'bot' | 'left' | 'right'
+            const isHoriz = (sideType === 'top' || sideType === 'bot');
+            const maxDeg = isHoriz ? 20 : 24;
+            const stepDeg = 1.5;
+            const angles = [];
+            for (let d = -maxDeg; d <= maxDeg + 0.01; d += stepDeg) {
+                const rad = (d * Math.PI) / 180;
+                angles.push({ deg: d, cos: Math.cos(rad), sin: Math.sin(rad), tan: Math.tan(rad) });
             }
 
-            // Pick seed strictly inside center core (top sheet)
-            let seedIdx = -1, bestSeed = -1e9;
-            for (let y = cy0; y < cy1; y += 2) {
+            const posSpan = isHoriz ? sh : sw;
+            const posBins = Math.ceil(posSpan / 2) + 2;
+            const acc = new Float32Array(angles.length * posBins);
+            const cx = sw * 0.5, cy = sh * 0.5;
+
+            const yStart = sideType === 'bot' ? yBotMin : 4;
+            const yEnd = sideType === 'top' ? yTopMax : sh - 4;
+            const xStart = sideType === 'right' ? xRightMin : 4;
+            const xEnd = sideType === 'left' ? xLeftMax : sw - 4;
+
+            // Collect only non-maximum-suppressed local edge ridge pixels for sharp Hough peaks
+            const activeX = [], activeY = [], activeW = [];
+            for (let y = yStart; y < yEnd; y++) {
                 const row = y * sw;
-                for (let x = cx0; x < cx1; x += 2) {
+                for (let x = xStart; x < xEnd; x++) {
                     const idx = row + x;
-                    if (!mask[idx]) continue;
-                    const distCenter = Math.hypot((x - sw * 0.5) / sw, (y - sh * 0.5) / sh);
-                    const sc = paperSurface[idx] - distCenter * 120;
-                    if (sc > bestSeed) { bestSeed = sc; seedIdx = idx; }
+                    const v = edgeMap[idx];
+                    if (v < 10) continue;
+                    // 1D Non-Maximum Suppression perpendicular to edge
+                    if (isHoriz) {
+                        if (v < edgeMap[idx - sw] || v < edgeMap[idx + sw]) continue;
+                    } else {
+                        if (v < edgeMap[idx - 1] || v < edgeMap[idx + 1]) continue;
+                    }
+                    activeX.push(x);
+                    activeY.push(y);
+                    // Cap weight so a single super-bright reflection cannot overpower a long clean sheet edge
+                    activeW.push(v > 42 ? 42 : v);
                 }
             }
-            if (seedIdx < 0) return null;
 
-            const comp = new Uint8Array(total);
-            const q = new Int32Array(total);
-            let qH = 0, qT = 0;
-            comp[seedIdx] = 1;
-            q[qT++] = seedIdx;
-            while (qH < qT) {
-                const cur = q[qH++];
-                const x = cur % sw;
-                if (x > 0 && !comp[cur - 1] && mask[cur - 1]) { comp[cur - 1] = 1; q[qT++] = cur - 1; }
-                if (x < sw - 1 && !comp[cur + 1] && mask[cur + 1]) { comp[cur + 1] = 1; q[qT++] = cur + 1; }
-                if (cur >= sw && !comp[cur - sw] && mask[cur - sw]) { comp[cur - sw] = 1; q[qT++] = cur - sw; }
-                if (cur + sw < total && !comp[cur + sw] && mask[cur + sw]) { comp[cur + sw] = 1; q[qT++] = cur + sw; }
-            }
+            const nPts = activeX.length;
+            if (nPts < 12) return [];
 
-            const areaRatio = qT / total;
-            if (areaRatio < 0.12 || areaRatio > 0.985) return null;
-
-            // Extract boundary pixels of the connected component
-            const boundary = [];
-            for (let i = 0; i < qT; i++) {
-                const idx = q[i];
-                const x = idx % sw;
-                const y = (idx - x) / sw;
-                if (x === 0 || x === sw - 1 || y === 0 || y === sh - 1 ||
-                    !comp[idx - 1] || !comp[idx + 1] || !comp[idx - sw] || !comp[idx + sw]) {
-                    boundary.push({ x, y });
+            for (let a = 0; a < angles.length; a++) {
+                const tanA = angles[a].tan;
+                const aOff = a * posBins;
+                for (let i = 0; i < nPts; i++) {
+                    const pos = isHoriz
+                        ? activeY[i] - (activeX[i] - cx) * tanA
+                        : activeX[i] - (activeY[i] - cy) * tanA;
+                    const b = Math.round(pos * 0.5);
+                    if (b >= 1 && b < posBins - 1) {
+                        const w = activeW[i];
+                        acc[aOff + b] += w;
+                        acc[aOff + b - 1] += w * 0.35;
+                        acc[aOff + b + 1] += w * 0.35;
+                    }
                 }
             }
-            if (boundary.length < 24) return null;
 
-            const hull = computeConvexHull(boundary);
-            const initQuad = hullToInitialQuad(hull);
-            if (!initQuad) return null;
+            // Extract local peaks in (angle, pos) Hough space
+            const peaks = [];
+            const minPos = isHoriz
+                ? (sideType === 'top' ? 3 : Math.floor(sh * 0.45))
+                : (sideType === 'left' ? 3 : Math.floor(sw * 0.45));
+            const maxPos = isHoriz
+                ? (sideType === 'top' ? Math.floor(sh * 0.55) : sh - 4)
+                : (sideType === 'left' ? Math.floor(sw * 0.55) : sw - 4);
 
-            // Fit exact IRLS straight lines to boundary pixels belonging to each of the 4 sides
-            const fittedLines = [];
-            for (let e = 0; e < 4; e++) {
-                const p0 = initQuad[e];
-                const p1 = initQuad[(e + 1) % 4];
-                const refLine = lineFromPoints(p0, p1);
-                if (!refLine) return null;
-                const edgeLen = Math.hypot(p1.x - p0.x, p1.y - p0.y);
-                const tx = (p1.x - p0.x) / edgeLen;
-                const ty = (p1.y - p0.y) / edgeLen;
-                const distTol = Math.max(4, edgeLen * 0.035);
-
-                const sidePts = [];
-                for (let i = 0; i < boundary.length; i++) {
-                    const bp = boundary[i];
-                    const dist = Math.abs(refLine.nx * bp.x + refLine.ny * bp.y + refLine.c);
-                    if (dist > distTol) continue;
-                    const proj = ((bp.x - p0.x) * tx + (bp.y - p0.y) * ty) / edgeLen;
-                    if (proj >= 0.08 && proj <= 0.92) sidePts.push(bp);
+            for (let a = 0; a < angles.length; a++) {
+                const aOff = a * posBins;
+                for (let b = 2; b < posBins - 2; b++) {
+                    const val = acc[aOff + b];
+                    if (val < 180) continue;
+                    const pos = b * 2;
+                    if (pos < minPos || pos > maxPos) continue;
+                    if (val < acc[aOff + b - 1] || val < acc[aOff + b + 1]) continue;
+                    if (a > 0 && val < acc[(a - 1) * posBins + b]) continue;
+                    if (a < angles.length - 1 && val < acc[(a + 1) * posBins + b]) continue;
+                    peaks.push({ a, pos, val });
                 }
-                const tlsLine = fitLineTLS(sidePts, refLine);
-                fittedLines.push(snapLineToGradient(tlsLine, p0, p1));
             }
+            peaks.sort((p1, p2) => p2.val - p1.val);
 
-            const c0 = intersectNormalLines(fittedLines[3], fittedLines[0]);
-            const c1 = intersectNormalLines(fittedLines[0], fittedLines[1]);
-            const c2 = intersectNormalLines(fittedLines[1], fittedLines[2]);
-            const c3 = intersectNormalLines(fittedLines[2], fittedLines[3]);
-            if (!c0 || !c1 || !c2 || !c3) return null;
-
-            return [c0, c1, c2, c3].map(p => ({
-                x: clamp(p.x / sw, 0.005, 0.995),
-                y: clamp(p.y / sh, 0.005, 0.995)
-            }));
-        }
-
-        // 6. PIPELINE B: Top-Sheet Multi-Seam Refiner (scans strictly along document span!)
-        function buildStackedSeamCandidates(baseQuadNorm) {
-            const basePx = baseQuadNorm.map(p => ({ x: p.x * sw, y: p.y * sh }));
-            const sideCandLines = [[], [], [], []];
-
-            for (let e = 0; e < 4; e++) {
-                const p0 = basePx[e];
-                const p1 = basePx[(e + 1) % 4];
-                const ref = lineFromPoints(p0, p1);
-                if (!ref) continue;
-                const edgeLen = Math.hypot(p1.x - p0.x, p1.y - p0.y);
-                const oppP0 = basePx[(e + 3) % 4];
-                const oppP1 = basePx[(e + 2) % 4];
-                const spanPerp = 0.5 * (
-                    Math.abs(ref.nx * oppP0.x + ref.ny * oppP0.y + ref.c) +
-                    Math.abs(ref.nx * oppP1.x + ref.ny * oppP1.y + ref.c)
+            const selected = [];
+            for (let i = 0; i < peaks.length && selected.length < 6; i++) {
+                const pk = peaks[i];
+                const ang = angles[pk.a];
+                const isDup = selected.some(ex =>
+                    Math.abs(ex.pos - pk.pos) < 8 && Math.abs(ex.deg - ang.deg) < 6.5
                 );
-                const mx = (p0.x + p1.x) * 0.5;
-                const my = (p0.y + p1.y) * 0.5;
-                const tx = (p1.x - p0.x) / edgeLen;
-                const ty = (p1.y - p0.y) / edgeLen;
+                if (isDup) continue;
 
-                // Always keep the base edge itself
-                sideCandLines[e].push({ nx: ref.nx, ny: ref.ny, c: ref.c, shift: 0, isInnerSeam: false, score: 0.5 });
-
-                // Scan inward up to 26% of perpendicular span for paper-on-paper shadow seams
-                const maxShift = Math.min(Math.round(spanPerp * 0.26), Math.round(Math.min(sw, sh) * 0.28));
-                const rawPeaks = [];
-                const samples = 24;
-                for (let shift = 5; shift <= maxShift; shift += 2) {
-                    let bestAtShift = null;
-                    for (let dAng = -0.09; dAng <= 0.091; dAng += 0.03) {
-                        const cosA = Math.cos(dAng), sinA = Math.sin(dAng);
-                        const nx = ref.nx * cosA - ref.ny * sinA;
-                        const ny = ref.nx * sinA + ref.ny * cosA;
-                        const ltx = tx * cosA - ty * sinA;
-                        const lty = tx * sinA + ty * cosA;
-                        const baseX = mx + ref.nx * shift;
-                        const baseY = my + ref.ny * shift;
-
-                        let hitA = 0, hitB = 0, strSum = 0, innerOk = 0, stepDown = 0, valid = 0;
-                        for (let k = 0; k < samples; k++) {
-                            const frac = -0.40 + (0.80 * k) / (samples - 1);
-                            const px = baseX + ltx * (frac * edgeLen);
-                            const py = baseY + lty * (frac * edgeLen);
-                            if (px < 4 || px >= sw - 4 || py < 4 || py >= sh - 4) continue;
-                            valid++;
-
-                            let peak = 0;
-                            for (let dd = -1; dd <= 1; dd++) {
-                                const sig = sampleEdgeSignal(px + nx * dd, py + ny * dd, nx, ny);
-                                if (sig > peak) peak = sig;
-                            }
-                            if (peak >= 7) {
-                                if (k < samples / 2) hitA++; else hitB++;
-                            }
-                            strSum += peak > 30 ? 30 : peak;
-
-                            const ix = clamp(Math.round(px + nx * 5), 0, sw - 1);
-                            const iy = clamp(Math.round(py + ny * 5), 0, sh - 1);
-                            const ox = clamp(Math.round(px - nx * 5), 0, sw - 1);
-                            const oy = clamp(Math.round(py - ny * 5), 0, sh - 1);
-                            const iLum = paperSurface[iy * sw + ix];
-                            const oLum = paperSurface[oy * sw + ox];
-                            if (iLum >= centerLow - 24 && sat[iy * sw + ix] < 80) innerOk++;
-                            if (iLum > oLum + 3) stepDown++;
-                        }
-                        if (valid < 14) continue;
-                        const sup = (hitA + hitB) / valid;
-                        const minHalf = Math.min(hitA, hitB) / (samples / 2);
-                        const innerR = innerOk / valid;
-                        if (sup < 0.55 || minHalf < 0.42 || innerR < 0.68) continue;
-
-                        const sc = (strSum / (valid * 30)) * 0.42 + sup * 0.38 + (stepDown / valid) * 0.20;
-                        if (!bestAtShift || sc > bestAtShift.score) {
-                            bestAtShift = {
-                                nx, ny,
-                                c: -(nx * baseX + ny * baseY),
-                                shift,
-                                isInnerSeam: true,
-                                score: sc
-                            };
-                        }
-                    }
-                    if (bestAtShift) rawPeaks.push(bestAtShift);
+                let nx, ny, c;
+                if (sideType === 'top') {
+                    nx = -ang.sin; ny = ang.cos; c = -(nx * cx + ny * pk.pos);
+                } else if (sideType === 'bot') {
+                    nx = ang.sin; ny = -ang.cos; c = -(nx * cx + ny * pk.pos);
+                } else if (sideType === 'left') {
+                    nx = ang.cos; ny = -ang.sin; c = -(nx * pk.pos + ny * cy);
+                } else {
+                    nx = -ang.cos; ny = ang.sin; c = -(nx * pk.pos + ny * cy);
                 }
-
-                // Keep up to 2 strongest distinct inner seam candidates
-                rawPeaks.sort((a, b) => b.score - a.score);
-                for (let i = 0; i < rawPeaks.length && sideCandLines[e].length < 3; i++) {
-                    const cand = rawPeaks[i];
-                    if (sideCandLines[e].every(ex => Math.abs(ex.shift - cand.shift) >= 7)) {
-                        sideCandLines[e].push(cand);
-                    }
-                }
+                selected.push({ nx, ny, c, pos: pk.pos, deg: ang.deg, votes: pk.val });
             }
-
-            const quads = [];
-            for (let i0 = 0; i0 < sideCandLines[0].length; i0++) {
-                for (let i1 = 0; i1 < sideCandLines[1].length; i1++) {
-                    for (let i2 = 0; i2 < sideCandLines[2].length; i2++) {
-                        for (let i3 = 0; i3 < sideCandLines[3].length; i3++) {
-                            if (i0 === 0 && i1 === 0 && i2 === 0 && i3 === 0) continue;
-                            const l0 = sideCandLines[0][i0];
-                            const l1 = sideCandLines[1][i1];
-                            const l2 = sideCandLines[2][i2];
-                            const l3 = sideCandLines[3][i3];
-                            const p0 = intersectNormalLines(l3, l0);
-                            const p1 = intersectNormalLines(l0, l1);
-                            const p2 = intersectNormalLines(l1, l2);
-                            const p3 = intersectNormalLines(l2, l3);
-                            if (!p0 || !p1 || !p2 || !p3) continue;
-                            const normPts = [p0, p1, p2, p3].map(p => ({
-                                x: clamp(p.x / sw, 0.005, 0.995),
-                                y: clamp(p.y / sh, 0.005, 0.995)
-                            }));
-                            quads.push({ pts: normPts, usedInnerSeam: true });
-                        }
-                    }
-                }
-            }
-            return quads;
+            return selected;
         }
 
-        // 7. Unified Quad Verification & Scoring
-        function evaluateQuad(pts, usedInnerSeam) {
+        const topLines = findHoughLines(eTop, 'top');
+        const rightLines = findHoughLines(eRight, 'right');
+        const botLines = findHoughLines(eBot, 'bot');
+        const leftLines = findHoughLines(eLeft, 'left');
+
+        // Fallback frame-edge candidates if one side sits right on the camera border
+        if (!topLines.length) topLines.push({ nx: 0, ny: 1, c: -3, pos: 3, deg: 0, votes: 0 });
+        if (!botLines.length) botLines.push({ nx: 0, ny: -1, c: sh - 4, pos: sh - 4, deg: 0, votes: 0 });
+        if (!leftLines.length) leftLines.push({ nx: 1, ny: 0, c: -3, pos: 3, deg: 0, votes: 0 });
+        if (!rightLines.length) rightLines.push({ nx: -1, ny: 0, c: sw - 4, pos: sw - 4, deg: 0, votes: 0 });
+
+        // 6. STAGE 2: Quad Evaluation with STRICT 4-Corner Interior Paper Guard
+        const sideMaps = [eTop, eRight, eBot, eLeft];
+
+        function evaluateQuad(pts) {
             if (!pts || pts.length !== 4 || !isQuadConvex(pts)) return null;
 
-            // Check interior angles & opposite side symmetry
             const angs = [
                 cornerAngleDeg(pts[3], pts[0], pts[1]),
                 cornerAngleDeg(pts[0], pts[1], pts[2]),
                 cornerAngleDeg(pts[1], pts[2], pts[3]),
                 cornerAngleDeg(pts[2], pts[3], pts[0])
             ];
-            if (angs.some(a => a < 54 || a > 126)) return null;
+            if (angs.some(a => a < 55 || a > 125)) return null;
 
             const wTop = Math.hypot((pts[1].x - pts[0].x) * sw, (pts[1].y - pts[0].y) * sh);
             const wBot = Math.hypot((pts[2].x - pts[3].x) * sw, (pts[2].y - pts[3].y) * sh);
             const hLeft = Math.hypot((pts[3].x - pts[0].x) * sw, (pts[3].y - pts[0].y) * sh);
             const hRight = Math.hypot((pts[2].x - pts[1].x) * sw, (pts[2].y - pts[1].y) * sh);
-            if (Math.min(wTop, wBot) < sw * 0.22 || Math.min(hLeft, hRight) < sh * 0.22) return null;
+            if (Math.min(wTop, wBot) < sw * 0.24 || Math.min(hLeft, hRight) < sh * 0.24) return null;
             if (Math.min(wTop, wBot) / Math.max(wTop, wBot) < 0.62) return null;
             if (Math.min(hLeft, hRight) / Math.max(hLeft, hRight) < 0.62) return null;
 
@@ -2298,65 +1804,90 @@
                 pts[0].x * pts[1].y + pts[1].x * pts[2].y + pts[2].x * pts[3].y + pts[3].x * pts[0].y -
                 (pts[0].y * pts[1].x + pts[1].y * pts[2].x + pts[2].y * pts[3].x + pts[3].y * pts[0].x)
             );
-            if (quadArea < 0.13 || quadArea > 0.98) return null;
+            if (quadArea < 0.14 || quadArea > 0.97) return null;
 
             // Image center (0.5, 0.5) must lie inside the target top sheet
             for (let e = 0; e < 4; e++) {
                 const a = pts[e], b = pts[(e + 1) % 4];
-                const cross = (b.x - a.x) * (0.5 - a.y) - (b.y - a.y) * (0.5 - a.x);
-                if (cross <= 0) return null;
+                if ((b.x - a.x) * (0.5 - a.y) - (b.y - a.y) * (0.5 - a.x) <= 0) return null;
             }
 
-            // Sample edge support, inner paper cleanliness, and outer contrast on all 4 sides
-            const segs = [];
-            let frameEdgeSides = 0;
+            // CRITICAL CORNER-INTERIOR PAPER GUARD:
+            // Step 6px inward from each corner along the quad bisector -> MUST sit on bright paper, NEVER on brown wood/clutter!
+            const qCx = (pts[0].x + pts[1].x + pts[2].x + pts[3].x) * 0.25 * sw;
+            const qCy = (pts[0].y + pts[1].y + pts[2].y + pts[3].y) * 0.25 * sh;
+            let goodCorners = 0;
+            for (let i = 0; i < 4; i++) {
+                const px = pts[i].x * sw, py = pts[i].y * sh;
+                const vx = qCx - px, vy = qCy - py;
+                const vLen = Math.hypot(vx, vy) || 1;
+                const inX = px + (vx / vLen) * 7;
+                const inY = py + (vy / vLen) * 7;
+                if (isTopPaperCoord(inX, inY)) goodCorners++;
+            }
+
+            // Sample all 4 edges strictly along segment p[e] -> p[e+1]
+            let minSup = 1, sumSup = 0, minHalfSup = 1, sumStr = 0, minInner = 1, sumInner = 0, sumOuter = 0;
+            let frameEdgeSides = 0, stackedSeamSides = 0;
+            const n = 22;
+
             for (let e = 0; e < 4; e++) {
                 const p0 = { x: pts[e].x * sw, y: pts[e].y * sh };
                 const p1 = { x: pts[(e + 1) % 4].x * sw, y: pts[(e + 1) % 4].y * sh };
                 const line = lineFromPoints(p0, p1);
                 if (!line) return null;
+                const map = sideMaps[e];
 
-                const n = 24;
-                let hits = 0, strSum = 0, innerP = 0, outerC = 0, onFrame = 0;
+                let hitA = 0, hitB = 0, strSum = 0, inOk = 0, outNonPaper = 0, outPaperWithSeam = 0, onFrame = 0;
                 for (let k = 0; k < n; k++) {
-                    const t = 0.08 + (0.84 * k) / (n - 1);
+                    const t = 0.04 + (0.92 * k) / (n - 1);
                     const px = p0.x + (p1.x - p0.x) * t;
                     const py = p0.y + (p1.y - p0.y) * t;
                     if (px < 4 || px > sw - 5 || py < 4 || py > sh - 5) onFrame++;
 
                     let bestSig = 0;
                     for (let dd = -2; dd <= 2; dd++) {
-                        const sig = sampleEdgeSignal(px + line.nx * dd, py + line.ny * dd, line.nx, line.ny);
+                        const sx = clamp(Math.round(px + line.nx * dd), 0, sw - 1);
+                        const sy = clamp(Math.round(py + line.ny * dd), 0, sh - 1);
+                        const sig = map[sy * sw + sx];
                         if (sig > bestSig) bestSig = sig;
                     }
-                    if (bestSig >= 6) hits++;
-                    strSum += bestSig > 32 ? 32 : bestSig;
+                    if (bestSig >= 10) {
+                        if (k < n / 2) hitA++; else hitB++;
+                    }
+                    strSum += bestSig > 40 ? 40 : bestSig;
 
-                    const ix = clamp(Math.round(px + line.nx * 5), 0, sw - 1);
-                    const iy = clamp(Math.round(py + line.ny * 5), 0, sh - 1);
-                    const ox = clamp(Math.round(px - line.nx * 6), 0, sw - 1);
-                    const oy = clamp(Math.round(py - line.ny * 6), 0, sh - 1);
-                    const iLum = paperSurface[iy * sw + ix];
-                    const oLum = paperSurface[oy * sw + ox];
-                    if (iLum >= centerLow - 28 && sat[iy * sw + ix] < 84) innerP++;
-                    if (iLum > oLum + 6 || sat[oy * sw + ox] >= 84) outerC++;
+                    const inPaper = isTopPaperCoord(px + line.nx * 5, py + line.ny * 5);
+                    if (inPaper) inOk++;
+                    const outPaper = isTopPaperCoord(px - line.nx * 6, py - line.ny * 6);
+                    if (!outPaper) {
+                        outNonPaper++;
+                    } else if (bestSig >= 10) {
+                        outPaperWithSeam++;
+                    }
                 }
+
+                const sup = (hitA + hitB) / n;
+                const halfSup = Math.min(hitA, hitB) / (n / 2);
+                const innerR = inOk / n;
+                const outerR = (outNonPaper + outPaperWithSeam * 0.72) / n;
                 if (onFrame > n * 0.65) frameEdgeSides++;
-                segs.push({
-                    support: hits / n,
-                    strength: strSum / (n * 32),
-                    innerPaper: innerP / n,
-                    outerContrast: outerC / n
-                });
+                if (outPaperWithSeam > n * 0.35) stackedSeamSides++;
+
+                if (sup < minSup) minSup = sup;
+                if (halfSup < minHalfSup) minHalfSup = halfSup;
+                if (innerR < minInner) minInner = innerR;
+                sumSup += sup;
+                sumStr += strSum / (n * 40);
+                sumInner += innerR;
+                sumOuter += outerR;
             }
 
-            const minSup = Math.min(segs[0].support, segs[1].support, segs[2].support, segs[3].support);
-            const meanSup = (segs[0].support + segs[1].support + segs[2].support + segs[3].support) * 0.25;
-            const meanStr = (segs[0].strength + segs[1].strength + segs[2].strength + segs[3].strength) * 0.25;
-            const meanInner = (segs[0].innerPaper + segs[1].innerPaper + segs[2].innerPaper + segs[3].innerPaper) * 0.25;
-            const meanOuter = (segs[0].outerContrast + segs[1].outerContrast + segs[2].outerContrast + segs[3].outerContrast) * 0.25;
-
-            if (meanInner < 0.55 || meanSup < 0.30) return null;
+            const meanSup = sumSup * 0.25;
+            const meanStr = sumStr * 0.25;
+            const meanInner = sumInner * 0.25;
+            const meanOuter = sumOuter * 0.25;
+            if (meanInner < 0.68 || minInner < 0.50 || meanSup < 0.38) return null;
 
             // A4 Aspect Ratio Prior
             const ar = ((wTop + wBot) * 0.5) / ((hLeft + hRight) * 0.5);
@@ -2365,71 +1896,61 @@
             else if (orientationPref === 'landscape') targetAr = 1.4142;
             else targetAr = Math.abs(Math.log(ar / 0.7071)) <= Math.abs(Math.log(ar / 1.4142)) ? 0.7071 : 1.4142;
             const arErr = Math.abs(Math.log(ar / targetAr));
-            const arScore = Math.max(0, 1 - arErr * 2.5);
+            const arScore = Math.max(0, 1 - arErr * 2.4);
 
-            const stackBonus = (stackMode && usedInnerSeam && minSup >= 0.52 && arErr < 0.24) ? 0.14 : 0;
-            const totalScore =
-                minSup * 0.42 +
-                meanSup * 0.34 +
+            // Heavily penalize any corner whose interior sits off the paper (e.g. brown desk!)
+            const badCornerPenalty = (4 - goodCorners) * 0.42;
+
+            const score =
+                minSup * 0.48 +
+                minHalfSup * 0.26 +
+                meanSup * 0.36 +
                 meanStr * 0.26 +
-                meanInner * 0.26 +
-                meanOuter * 0.20 +
-                arScore * 0.36 +
-                stackBonus -
-                frameEdgeSides * 0.14;
+                minInner * 0.34 +
+                meanInner * 0.24 +
+                meanOuter * 0.24 +
+                arScore * 0.38 -
+                badCornerPenalty -
+                frameEdgeSides * 0.16;
 
             return {
                 corners: pts,
-                score: totalScore,
+                score,
                 minSup,
+                minHalfSup,
                 meanSup,
+                minInner,
                 meanInner,
+                goodCorners,
                 arErr,
                 quadArea,
-                stackIsolated: Boolean(stackMode && usedInnerSeam)
+                stackIsolated: Boolean(stackMode && stackedSeamSides > 0)
             };
         }
 
-        // 8. Generate Candidates from Both Pipelines & Pick Best Valid Quad
-        const rawCandidates = [];
-        const contrastGap = centerLum - borderLum;
-        const thDesk = contrastGap >= 16
-            ? clamp(Math.round(borderLum + contrastGap * 0.52), 55, centerLum - 12)
-            : clamp(centerLum - 30, 58, 222);
-
-        const qDesk = runContourCandidate(thDesk, 0);
-        if (qDesk) rawCandidates.push({ pts: qDesk, usedInnerSeam: false });
-
-        // Also test a slightly lower threshold for uneven shadow lighting across the page
-        const qShadow = runContourCandidate(Math.max(50, thDesk - 18), 0);
-        if (qShadow) rawCandidates.push({ pts: qShadow, usedInnerSeam: false });
-
-        // Tighter top-sheet flood-fill (stops at thin paper-on-paper shadow creases)
-        if (stackMode) {
-            const thTop = clamp(Math.round(centerLow - 12), 68, centerLum - 10);
-            const qTop = runContourCandidate(thTop, 16);
-            if (qTop) rawCandidates.push({ pts: qTop, usedInnerSeam: true });
-        }
-
-        // Run Pipeline B (inward multi-seam refiner) starting from best desk quad or full frame
-        const seamBase = qDesk || qShadow || [
-            { x: 0.02, y: 0.02 },
-            { x: 0.98, y: 0.02 },
-            { x: 0.98, y: 0.98 },
-            { x: 0.02, y: 0.98 }
-        ];
-        if (stackMode || !qDesk) {
-            const seamQuads = buildStackedSeamCandidates(seamBase);
-            for (let i = 0; i < seamQuads.length; i++) {
-                rawCandidates.push(seamQuads[i]);
-            }
-        }
-
         let best = null;
-        for (let i = 0; i < rawCandidates.length; i++) {
-            const ev = evaluateQuad(rawCandidates[i].pts, rawCandidates[i].usedInnerSeam);
-            if (ev && (!best || ev.score > best.score)) {
-                best = ev;
+        for (let t = 0; t < topLines.length; t++) {
+            for (let r = 0; r < rightLines.length; r++) {
+                const c1 = intersectNormalLines(topLines[t], rightLines[r]);
+                if (!c1) continue;
+                for (let b = 0; b < botLines.length; b++) {
+                    const c2 = intersectNormalLines(rightLines[r], botLines[b]);
+                    if (!c2) continue;
+                    for (let l = 0; l < leftLines.length; l++) {
+                        const c0 = intersectNormalLines(leftLines[l], topLines[t]);
+                        if (!c0) continue;
+                        const c3 = intersectNormalLines(botLines[b], leftLines[l]);
+                        if (!c3) continue;
+                        const normPts = [c0, c1, c2, c3].map(p => ({
+                            x: clamp(p.x / sw, 0.005, 0.995),
+                            y: clamp(p.y / sh, 0.005, 0.995)
+                        }));
+                        const ev = evaluateQuad(normPts);
+                        if (ev && (!best || ev.score > best.score)) {
+                            best = ev;
+                        }
+                    }
+                }
             }
         }
 
@@ -2437,8 +1958,112 @@
             return { corners: fallback, isLocked: false, hasCandidate: false, highConfidence: false, stackIsolated: false };
         }
 
-        const isLocked = best.minSup >= 0.44 && best.meanSup >= 0.56 && best.meanInner >= 0.62 && best.quadArea >= 0.14;
-        const highConfidence = best.minSup >= 0.62 && best.meanSup >= 0.72 && best.arErr < 0.25;
+        // 7. STAGE 3: Sub-Pixel Perpendicular-Profile RANSAC Edge Refinement
+        // Lets every edge adjust BOTH exact position AND exact tilt angle continuously to lock onto corners!
+        function refineQuadSubPixel(ptsNorm) {
+            const ptsPx = ptsNorm.map(p => ({ x: p.x * sw, y: p.y * sh }));
+            const refinedLines = [];
+
+            for (let e = 0; e < 4; e++) {
+                const p0 = ptsPx[e];
+                const p1 = ptsPx[(e + 1) % 4];
+                const ref = lineFromPoints(p0, p1);
+                if (!ref) return null;
+                const map = sideMaps[e];
+
+                const stations = 26;
+                const detected = [];
+                for (let k = 0; k < stations; k++) {
+                    const t = 0.04 + (0.92 * k) / (stations - 1);
+                    const bx = p0.x + (p1.x - p0.x) * t;
+                    const by = p0.y + (p1.y - p0.y) * t;
+
+                    let bestD = 0, bestScore = 0, bestRaw = 0;
+                    for (let d = -9; d <= 9; d++) {
+                        const px = bx + ref.nx * d;
+                        const py = by + ref.ny * d;
+                        const ix = Math.round(px), iy = Math.round(py);
+                        if (ix < 2 || ix >= sw - 2 || iy < 2 || iy >= sh - 2) continue;
+                        const sig = map[iy * sw + ix];
+                        if (sig < 10) continue;
+                        if (!isTopPaperCoord(px + ref.nx * 4, py + ref.ny * 4)) continue;
+                        const sc = Math.min(48, sig) * (1 - Math.abs(d) * 0.028);
+                        if (sc > bestScore) {
+                            bestScore = sc;
+                            bestRaw = sig;
+                            bestD = d;
+                        }
+                    }
+                    if (bestScore > 0) {
+                        // Parabolic sub-pixel interpolation around peak d
+                        const getS = (dd) => {
+                            const sx = clamp(Math.round(bx + ref.nx * dd), 0, sw - 1);
+                            const sy = clamp(Math.round(by + ref.ny * dd), 0, sh - 1);
+                            return map[sy * sw + sx];
+                        };
+                        const sM = getS(bestD - 1), s0 = bestRaw, sP = getS(bestD + 1);
+                        const denom = (sM - 2 * s0 + sP);
+                        const delta = Math.abs(denom) > 1e-3 ? clamp(0.5 * (sM - sP) / denom, -0.5, 0.5) : 0;
+                        const dSub = bestD + delta;
+                        detected.push({ x: bx + ref.nx * dSub, y: by + ref.ny * dSub, w: Math.min(45, bestRaw) });
+                    }
+                }
+
+                if (detected.length < 8) {
+                    refinedLines.push(ref);
+                    continue;
+                }
+
+                // Deterministic 2-point RANSAC to ignore fingers, binder clips, or stray corner shadows
+                let bestInliers = null, bestInlierScore = -1;
+                const minGap = Math.max(3, Math.floor(detected.length * 0.25));
+                for (let i = 0; i < detected.length - minGap; i++) {
+                    for (let j = i + minGap; j < detected.length; j++) {
+                        const cand = lineFromPoints(detected[i], detected[j]);
+                        if (!cand) continue;
+                        if (cand.nx * ref.nx + cand.ny * ref.ny < 0.85) continue;
+                        let inScore = 0;
+                        const inList = [];
+                        for (let m = 0; m < detected.length; m++) {
+                            const dist = Math.abs(cand.nx * detected[m].x + cand.ny * detected[m].y + cand.c);
+                            if (dist <= 1.65) {
+                                inScore += detected[m].w;
+                                inList.push(detected[m]);
+                            }
+                        }
+                        if (inScore > bestInlierScore) {
+                            bestInlierScore = inScore;
+                            bestInliers = inList;
+                        }
+                    }
+                }
+
+                refinedLines.push(bestInliers && bestInliers.length >= 6 ? fitWeightedLineTLS(bestInliers, ref) : ref);
+            }
+
+            const rc0 = intersectNormalLines(refinedLines[3], refinedLines[0]);
+            const rc1 = intersectNormalLines(refinedLines[0], refinedLines[1]);
+            const rc2 = intersectNormalLines(refinedLines[1], refinedLines[2]);
+            const rc3 = intersectNormalLines(refinedLines[2], refinedLines[3]);
+            if (!rc0 || !rc1 || !rc2 || !rc3) return null;
+
+            return [rc0, rc1, rc2, rc3].map(p => ({
+                x: clamp(p.x / sw, 0.005, 0.995),
+                y: clamp(p.y / sh, 0.005, 0.995)
+            }));
+        }
+
+        const refinedPts = refineQuadSubPixel(best.corners);
+        if (refinedPts) {
+            const evRef = evaluateQuad(refinedPts);
+            if (evRef && evRef.goodCorners >= best.goodCorners && evRef.score >= best.score * 0.96) {
+                best = evRef;
+            }
+        }
+
+        const isLocked = best.goodCorners === 4 && best.minSup >= 0.46 && best.minHalfSup >= 0.36 && best.meanSup >= 0.58 && best.minInner >= 0.65;
+        const highConfidence = best.goodCorners === 4 && best.minSup >= 0.62 && best.meanSup >= 0.72 && best.arErr < 0.25;
+
         return {
             corners: best.corners,
             isLocked,
@@ -2450,2221 +2075,4 @@
 
     // =========================================================================
     // 6. HOMOGRAPHY, SINGLE-PASS WARPING, STAMP-SAFE ENHANCEMENT & BORDER CLEANUP
-    // =========================================================================
-    function computeHomography(srcPts, dstPts) {
-        // Maps srcPts[i] -> dstPts[i] via 8-DOF projective matrix H (h8 = 1)
-        const A = [];
-        const b = [];
-        for (let i = 0; i < 4; i++) {
-            const x = srcPts[i].x, y = srcPts[i].y;
-            const u = dstPts[i].x, v = dstPts[i].y;
-            A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]);
-            b.push(u);
-            A.push([0, 0, 0, x, y, 1, -v * x, -v * y]);
-            b.push(v);
-        }
-        const h = solveLinearSystem(A, b);
-        if (!h) return [1, 0, 0, 0, 1, 0, 0, 0, 1];
-        return [h[0], h[1], h[2], h[3], h[4], h[5], h[6], h[7], 1];
-    }
-
-    function solveLinearSystem(A, b) {
-        const n = b.length;
-        const M = A.map((row, i) => [...row, b[i]]);
-        for (let col = 0; col < n; col++) {
-            let maxRow = col;
-            for (let r = col + 1; r < n; r++) {
-                if (Math.abs(M[r][col]) > Math.abs(M[maxRow][col])) maxRow = r;
-            }
-            if (Math.abs(M[maxRow][col]) < 1e-10) return null;
-            [M[col], M[maxRow]] = [M[maxRow], M[col]];
-            const piv = M[col][col];
-            for (let c = col; c <= n; c++) M[col][c] /= piv;
-            for (let r = 0; r < n; r++) {
-                if (r === col) continue;
-                const f = M[r][col];
-                for (let c = col; c <= n; c++) M[r][c] -= f * M[col][c];
-            }
-        }
-        return M.map(row => row[n]);
-    }
-
-    function multiplyMat3(A, B) {
-        const C = new Array(9).fill(0);
-        for (let r = 0; r < 3; r++) {
-            for (let c = 0; c < 3; c++) {
-                C[r * 3 + c] =
-                    A[r * 3 + 0] * B[0 * 3 + c] +
-                    A[r * 3 + 1] * B[1 * 3 + c] +
-                    A[r * 3 + 2] * B[2 * 3 + c];
-            }
-        }
-        return C;
-    }
-
-    function getRotatedCornerOrder(corners, rotation) {
-        const norm = (((rotation || 0) % 360) + 360) % 360;
-        const [tl, tr, br, bl] = corners;
-        if (norm === 90) return [bl, tl, tr, br];
-        if (norm === 180) return [br, bl, tl, tr];
-        if (norm === 270) return [tr, br, bl, tl];
-        return [tl, tr, br, bl];
-    }
-
-    async function processPageImage(
-        img,
-        corners,
-        rotation = 0,
-        paperSize = 'a4',
-        filters = DEFAULT_FILTERS,
-        maxDim = 1200,
-        jpegQuality = 0.93,
-        cleanBorder = true,
-        rectify = null,
-        eraserStrokes = []
-    ) {
-        const iw = img.width;
-        const ih = img.height;
-        const ordered = getRotatedCornerOrder(corners, rotation);
-
-        // Source quad corners in pixel space
-        const srcQuad = ordered.map(p => ({ x: p.x * iw, y: p.y * ih }));
-
-        // Measure quad aspect ratio in pixel space
-        const wTop = Math.hypot(srcQuad[1].x - srcQuad[0].x, srcQuad[1].y - srcQuad[0].y);
-        const wBot = Math.hypot(srcQuad[2].x - srcQuad[3].x, srcQuad[2].y - srcQuad[3].y);
-        const hLeft = Math.hypot(srcQuad[3].x - srcQuad[0].x, srcQuad[3].y - srcQuad[0].y);
-        const hRight = Math.hypot(srcQuad[2].x - srcQuad[1].x, srcQuad[2].y - srcQuad[1].y);
-        const measuredRatio = Math.max(1, (wTop + wBot) * 0.5) / Math.max(1, (hLeft + hRight) * 0.5);
-
-        let targetRatio;
-        if (paperSize === 'a4_portrait') targetRatio = 1 / 1.4142;
-        else if (paperSize === 'a4_landscape') targetRatio = 1.4142;
-        else if (paperSize === 'a4') targetRatio = measuredRatio > 1.05 ? 1.4142 : (1 / 1.4142);
-        else targetRatio = clamp(measuredRatio, 0.45, 2.2);
-
-        let outW, outH;
-        if (targetRatio >= 1) {
-            outW = Math.round(maxDim);
-            outH = Math.max(100, Math.round(maxDim / targetRatio));
-        } else {
-            outH = Math.round(maxDim);
-            outW = Math.max(100, Math.round(maxDim * targetRatio));
-        }
-
-        // Draw original image onto offscreen canvas for bilinear sampling
-        const srcCanvas = document.createElement('canvas');
-        srcCanvas.width = iw;
-        srcCanvas.height = ih;
-        const sCtx = srcCanvas.getContext('2d', { willReadFrequently: true });
-        sCtx.drawImage(img, 0, 0, iw, ih);
-        const srcPixels = sCtx.getImageData(0, 0, iw, ih).data;
-        const inset = cleanBorder ? 0.01 : 0;
-        const skewRad = (((rectify && rectify.skewAngle) ? rectify.skewAngle : 0) * Math.PI) / 180;
-        const kv = clamp((rectify && rectify.keystoneV) ? rectify.keystoneV : 0, -0.25, 0.25);
-        const kh = clamp((rectify && rectify.keystoneH) ? rectify.keystoneH : 0, -0.25, 0.25);
-
-        // FIXED V7.0: Correct perspective signs mapping Output Rect -> Source Quad
-        // kv > 0 => bottom wider than top => pull top corners INWARD
-        // kh > 0 => right taller than left => pull left corners INWARD
-        const topIn = Math.max(0, kv * 0.5);
-        const botIn = Math.max(0, -kv * 0.5);
-        const leftIn = Math.max(0, kh * 0.5);
-        const rightIn = Math.max(0, -kh * 0.5);
-
-        const baseNorm = [
-            { x: inset + topIn,     y: inset + leftIn },
-            { x: 1 - inset - topIn, y: inset + rightIn },
-            { x: 1 - inset - botIn, y: 1 - inset - rightIn },
-            { x: inset + botIn,     y: 1 - inset - leftIn }
-        ];
-
-        // FIXED V7.0: Rotate in true aspect-ratio pixel space (outW x outH) to prevent shear distortion
-        const cosS = Math.cos(skewRad);
-        const sinS = Math.sin(skewRad);
-        const cxOut = outW * 0.5;
-        const cyOut = outH * 0.5;
-        const rectNorm = baseNorm.map(pt => {
-            const dxPx = pt.x * outW - cxOut;
-            const dyPx = pt.y * outH - cyOut;
-            return {
-                x: (cxOut + dxPx * cosS - dyPx * sinS) / outW,
-                y: (cyOut + dxPx * sinS + dyPx * cosS) / outH
-            };
-        });
-
-        const unitSquare = [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }];
-        const unitDst = [
-            { x: 0, y: 0 },
-            { x: outW - 1, y: 0 },
-            { x: outW - 1, y: outH - 1 },
-            { x: 0, y: outH - 1 }
-        ];
-        const H_outToNorm = computeHomography(unitDst, rectNorm);
-        const H_normToSrc = computeHomography(unitSquare, srcQuad);
-        const H = multiplyMat3(H_normToSrc, H_outToNorm);
-
-        const outCanvas = document.createElement('canvas');
-        outCanvas.width = outW;
-        outCanvas.height = outH;
-        const oCtx = outCanvas.getContext('2d', { willReadFrequently: true });
-        const outImgData = oCtx.createImageData(outW, outH);
-        const dst = outImgData.data;
-
-        const h0 = H[0], h1 = H[1], h2 = H[2];
-        const h3 = H[3], h4 = H[4], h5 = H[5];
-        const h6 = H[6], h7 = H[7], h8 = H[8];
-        const maxX = iw - 2, maxY = ih - 2;
-
-        // Bilinear projective sampling
-        for (let y = 0; y < outH; y++) {
-            const hy0 = h1 * y + h2;
-            const hy3 = h4 * y + h5;
-            const hy6 = h7 * y + h8;
-            let dstIdx = y * outW * 4;
-
-            for (let x = 0; x < outW; x++) {
-                const denom = h6 * x + hy6;
-                const sx = Math.abs(denom) > 1e-6 ? (h0 * x + hy0) / denom : -1;
-                const sy = Math.abs(denom) > 1e-6 ? (h3 * x + hy3) / denom : -1;
-
-                if (sx >= 0 && sx <= maxX && sy >= 0 && sy <= maxY) {
-                    const x0 = sx | 0;
-                    const y0 = sy | 0;
-                    const fx = sx - x0;
-                    const fy = sy - y0;
-                    const w00 = (1 - fx) * (1 - fy);
-                    const w10 = fx * (1 - fy);
-                    const w01 = (1 - fx) * fy;
-                    const w11 = fx * fy;
-
-                    const p00 = (y0 * iw + x0) * 4;
-                    const p10 = p00 + 4;
-                    const p01 = p00 + iw * 4;
-                    const p11 = p01 + 4;
-
-                    dst[dstIdx]     = (srcPixels[p00] * w00 + srcPixels[p10] * w10 + srcPixels[p01] * w01 + srcPixels[p11] * w11) | 0;
-                    dst[dstIdx + 1] = (srcPixels[p00 + 1] * w00 + srcPixels[p10 + 1] * w10 + srcPixels[p01 + 1] * w01 + srcPixels[p11 + 1] * w11) | 0;
-                    dst[dstIdx + 2] = (srcPixels[p00 + 2] * w00 + srcPixels[p10 + 2] * w10 + srcPixels[p01 + 2] * w01 + srcPixels[p11 + 2] * w11) | 0;
-                    dst[dstIdx + 3] = 255;
-                } else {
-                    // Clean pure white outside bounds (never black corners after rotation)
-                    dst[dstIdx] = 255;
-                    dst[dstIdx + 1] = 255;
-                    dst[dstIdx + 2] = 255;
-                    dst[dstIdx + 3] = 255;
-                }
-                dstIdx += 4;
-            }
-        }
-
-        // Apply document enhancement filter
-        if (filters && filters.preset !== 'original') {
-            applyDocumentFilter(dst, outW, outH, filters);
-        }
-
-        // Clean stray shadows & border debris near paper outer edges (never alters 'original' preset)
-        if (cleanBorder && (!filters || filters.preset !== 'original')) {
-            cleanOuterBorderDebris(dst, outW, outH);
-        }
-
-        oCtx.putImageData(outImgData, 0, 0);
-
-        // Apply manual whiteout eraser strokes (resolution-independent)
-        if (eraserStrokes && eraserStrokes.length > 0) {
-            oCtx.save();
-            oCtx.strokeStyle = '#FFFFFF';
-            oCtx.fillStyle = '#FFFFFF';
-            oCtx.lineCap = 'round';
-            oCtx.lineJoin = 'round';
-            const minSide = Math.min(outW, outH);
-            eraserStrokes.forEach(stroke => {
-                if (!stroke.points || !stroke.points.length) return;
-                const radius = Math.max(4, stroke.sizeNorm * minSide);
-                oCtx.lineWidth = radius * 2;
-                if (stroke.points.length === 1) {
-                    oCtx.beginPath();
-                    oCtx.arc(stroke.points[0].x * outW, stroke.points[0].y * outH, radius, 0, Math.PI * 2);
-                    oCtx.fill();
-                } else {
-                    oCtx.beginPath();
-                    oCtx.moveTo(stroke.points[0].x * outW, stroke.points[0].y * outH);
-                    for (let i = 1; i < stroke.points.length; i++) {
-                        oCtx.lineTo(stroke.points[i].x * outW, stroke.points[i].y * outH);
-                    }
-                    oCtx.stroke();
-                }
-            });
-            oCtx.restore();
-        }
-
-        const resultDataUrl = outCanvas.toDataURL('image/jpeg', jpegQuality);
-        // Explicitly release temporary offscreen canvases to keep mobile Safari memory low
-        srcCanvas.width = 0; srcCanvas.height = 0;
-        outCanvas.width = 0; outCanvas.height = 0;
-        return resultDataUrl;
-    }
-
-    function applyDocumentFilter(data, w, h, filters) {
-        const preset = filters.preset || 'stamp';
-        const shadowAmt = (filters.shadow != null ? filters.shadow : 70) / 100;
-        const textDark = (filters.textDark != null ? filters.textDark : 45) / 100;
-        const stampBoost = (filters.stampBoost != null ? filters.stampBoost : 65) / 100;
-        const sharpenAmt = (filters.sharpen != null ? filters.sharpen : 45) / 100;
-
-        // Estimate local smooth paper illumination on a coarse 24x32 grid (removes shadows evenly)
-        const gw = 24, gh = 32;
-        const bgR = new Float32Array(gw * gh);
-        const bgG = new Float32Array(gw * gh);
-        const bgB = new Float32Array(gw * gh);
-
-        for (let gy = 0; gy < gh; gy++) {
-            const yStart = Math.floor((gy * h) / gh);
-            const yEnd = Math.floor(((gy + 1) * h) / gh);
-            for (let gx = 0; gx < gw; gx++) {
-                const xStart = Math.floor((gx * w) / gw);
-                const xEnd = Math.floor(((gx + 1) * w) / gw);
-
-                // Sample 85th percentile brightness in each cell (ignores text/stamps)
-                const rs = [], gs = [], bs = [];
-                const stepY = Math.max(1, Math.floor((yEnd - yStart) / 8));
-                const stepX = Math.max(1, Math.floor((xEnd - xStart) / 8));
-                for (let y = yStart; y < yEnd; y += stepY) {
-                    const row = y * w;
-                    for (let x = xStart; x < xEnd; x += stepX) {
-                        const p = (row + x) * 4;
-                        rs.push(data[p]);
-                        gs.push(data[p + 1]);
-                        bs.push(data[p + 2]);
-                    }
-                }
-                rs.sort((a, b) => a - b);
-                gs.sort((a, b) => a - b);
-                bs.sort((a, b) => a - b);
-                const idx = Math.floor(rs.length * 0.85);
-                const cell = gy * gw + gx;
-                bgR[cell] = Math.max(90, rs[idx] || 220);
-                bgG[cell] = Math.max(90, gs[idx] || 220);
-                bgB[cell] = Math.max(90, bs[idx] || 220);
-            }
-        }
-
-        // Smooth grid 1 pass
-        function blurGrid(arr) {
-            const tmp = new Float32Array(arr.length);
-            for (let y = 0; y < gh; y++) {
-                for (let x = 0; x < gw; x++) {
-                    let sum = 0, cnt = 0;
-                    for (let dy = -1; dy <= 1; dy++) {
-                        for (let dx = -1; dx <= 1; dx++) {
-                            const nx = clamp(x + dx, 0, gw - 1);
-                            const ny = clamp(y + dy, 0, gh - 1);
-                            sum += arr[ny * gw + nx];
-                            cnt++;
-                        }
-                    }
-                    tmp[y * gw + x] = sum / cnt;
-                }
-            }
-            arr.set(tmp);
-        }
-        blurGrid(bgR); blurGrid(bgG); blurGrid(bgB);
-
-        // White-level threshold tuned to avoid washing out red stamps or Vietnamese diacritics
-        const whiteCut = preset === 'soft_color' ? 236 : (240 - shadowAmt * 26);
-
-        for (let y = 0; y < h; y++) {
-            const fy = (y / h) * (gh - 1);
-            const gy0 = Math.floor(fy);
-            const gy1 = Math.min(gh - 1, gy0 + 1);
-            const ty = fy - gy0;
-
-            for (let x = 0; x < w; x++) {
-                const fx = (x / w) * (gw - 1);
-                const gx0 = Math.floor(fx);
-                const gx1 = Math.min(gw - 1, gx0 + 1);
-                const tx = fx - gx0;
-
-                const c00 = gy0 * gw + gx0, c10 = gy0 * gw + gx1;
-                const c01 = gy1 * gw + gx0, c11 = gy1 * gw + gx1;
-                const w00 = (1 - tx) * (1 - ty), w10 = tx * (1 - ty), w01 = (1 - tx) * ty, w11 = tx * ty;
-
-                const lr = bgR[c00] * w00 + bgR[c10] * w10 + bgR[c01] * w01 + bgR[c11] * w11;
-                const lg = bgG[c00] * w00 + bgG[c10] * w10 + bgG[c01] * w01 + bgG[c11] * w11;
-                const lb = bgB[c00] * w00 + bgB[c10] * w10 + bgB[c01] * w01 + bgB[c11] * w11;
-
-                const p = (y * w + x) * 4;
-                const r0 = data[p], g0 = data[p + 1], b0 = data[p + 2];
-
-                // Illumination-normalized RGB
-                const nr = Math.min(255, (r0 * 255) / lr);
-                const ng = Math.min(255, (g0 * 255) / lg);
-                const nb = Math.min(255, (b0 * 255) / lb);
-
-                let r = r0 + (nr - r0) * shadowAmt;
-                let g = g0 + (ng - g0) * shadowAmt;
-                let b = b0 + (nb - b0) * shadowAmt;
-
-                if (preset === 'bw') {
-                    let lum = 0.299 * r + 0.587 * g + 0.114 * b;
-                    if (lum >= whiteCut) lum = 255;
-                    else lum = clamp((lum / whiteCut) * 255 * (1 - textDark * 0.45), 0, 255);
-                    data[p] = data[p + 1] = data[p + 2] = lum | 0;
-                    continue;
-                }
-
-                // Detect red stamp ink or blue signature ink
-                const redExcess = r - Math.max(g, b);
-                const blueExcess = b - Math.max(r, g * 0.92);
-                const isRedStamp = redExcess > 14 && r > 65;
-                const isBlueInk = blueExcess > 14 && b > 55;
-                const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-
-                if (isRedStamp || isBlueInk) {
-                    // Preserve & enrich official red stamp and blue pen signature
-                    const boost = 1 + stampBoost * (preset === 'stamp' ? 0.55 : 0.25);
-                    const avg = (r + g + b) / 3;
-                    r = clamp(avg + (r - avg) * boost, 0, 255);
-                    g = clamp(avg + (g - avg) * boost, 0, 255);
-                    b = clamp(avg + (b - avg) * boost, 0, 255);
-                    if (isRedStamp && preset === 'stamp') {
-                        // Slightly deepen red ink so seal text stays crisp
-                        g *= (1 - stampBoost * 0.16);
-                        b *= (1 - stampBoost * 0.16);
-                    }
-                } else if (lum >= whiteCut) {
-                    // Pure clean white background
-                    r = g = b = 255;
-                } else if (preset === 'stamp') {
-                    // Deepen dark neutral text smoothly without breaking thin strokes
-                    const t = lum / whiteCut;
-                    const gamma = 1 + textDark * 0.85;
-                    const mapped = Math.pow(t, gamma) * 255;
-                    const factor = lum > 1 ? mapped / lum : 1;
-                    r = clamp(r * factor, 0, 255);
-                    g = clamp(g * factor, 0, 255);
-                    b = clamp(b * factor, 0, 255);
-                }
-
-                data[p] = r | 0;
-                data[p + 1] = g | 0;
-                data[p + 2] = b | 0;
-            }
-        }
-
-        // Gentle unsharp mask for crisp text & stamp clarity
-        if (sharpenAmt > 0.05) {
-            const copy = new Uint8ClampedArray(data);
-            const k = sharpenAmt * 0.65;
-            for (let y = 1; y < h - 1; y++) {
-                const row = y * w;
-                for (let x = 1; x < w - 1; x++) {
-                    const p = (row + x) * 4;
-                    for (let c = 0; c < 3; c++) {
-                        const center = copy[p + c];
-                        const avg = (
-                            copy[p - 4 + c] + copy[p + 4 + c] +
-                            copy[p - w * 4 + c] + copy[p + w * 4 + c]
-                        ) * 0.25;
-                        const diff = center - avg;
-                        if (Math.abs(diff) > 3) {
-                            data[p + c] = clamp(center + diff * k, 0, 255) | 0;
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    function cleanOuterBorderDebris(data, w, h) {
-        // Whiten dark shadow fringes strictly touching the outer 3.2% frame while protecting red stamps & blue ink
-        const by = Math.max(4, Math.round(h * 0.022));
-        const visited = new Uint8Array(w * h);
-        const queue = [];
-
-        function isProtectedInk(r, g, b) {
-            return (r - Math.max(g, b) > 16 && r > 65) || (b - Math.max(r, g * 0.92) > 16 && b > 55);
-        }
-
-        function tryPush(x, y) {
-            const idx = y * w + x;
-            if (visited[idx]) return;
-            const p = idx * 4;
-            const r = data[p], g = data[p + 1], b = data[p + 2];
-            if (isProtectedInk(r, g, b)) return;
-            const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-            if (lum < 215) {
-                visited[idx] = 1;
-                queue.push(idx);
-            }
-        }
-
-        for (let x = 0; x < w; x++) {
-            tryPush(x, 0);
-            tryPush(x, h - 1);
-        }
-        for (let y = 0; y < h; y++) {
-            tryPush(0, y);
-            tryPush(w - 1, y);
-        }
-
-        let head = 0;
-        const maxBorderDepthX = Math.round(w * 0.032);
-        const maxBorderDepthY = Math.round(h * 0.032);
-        while (head < queue.length) {
-            const idx = queue[head++];
-            const x = idx % w;
-            const y = (idx - x) / w;
-            const p = idx * 4;
-            data[p] = data[p + 1] = data[p + 2] = 255;
-
-            const nbs = [
-                [x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]
-            ];
-            for (let k = 0; k < 4; k++) {
-                const nx = nbs[k][0], ny = nbs[k][1];
-                if (nx < 0 || nx >= w || ny < 0 || ny >= h) continue;
-                const nearEdge = nx < maxBorderDepthX || nx >= w - maxBorderDepthX ||
-                                 ny < maxBorderDepthY || ny >= h - maxBorderDepthY;
-                if (!nearEdge) continue;
-                tryPush(nx, ny);
-            }
-        }
-
-        // Hard-whiten only the outermost 0.9% rim (protecting centered bottom page numbers & red/blue ink)
-        const rimX = Math.max(2, Math.round(w * 0.009));
-        const rimY = Math.max(2, Math.round(h * 0.009));
-        for (let y = 0; y < h; y++) {
-            const isTopBot = y < rimY || y >= h - rimY;
-            for (let x = 0; x < w; x++) {
-                const isSide = x < rimX || x >= w - rimX;
-                if (!isTopBot && !isSide) continue;
-                if (y >= h - by && x > w * 0.42 && x < w * 0.58) continue;
-                const p = (y * w + x) * 4;
-                if (isProtectedInk(data[p], data[p + 1], data[p + 2])) continue;
-                data[p] = data[p + 1] = data[p + 2] = 255;
-            }
-        }
-    }
-
-    // =========================================================================
-    // 7. WORKSPACE VIEW MANAGEMENT
-    // =========================================================================
-    function renderWorkspace() {
-        const grid = document.getElementById('pages-grid');
-        const badge = document.getElementById('workspace-count-badge');
-        badge.textContent = `${state.pages.length} trang`;
-
-        if (state.pages.length === 0) {
-            grid.innerHTML = `
-                <div class="col-span-2 bg-white rounded-2xl p-8 text-center border border-dashed border-slate-300 space-y-2">
-                    <p class="text-sm font-bold text-slate-600">Chưa có trang tài liệu nào</p>
-                    <p class="text-xs text-slate-400">Bấm "Chụp thêm" hoặc "Thêm ảnh" để bắt đầu</p>
-                </div>`;
-            return;
-        }
-
-        grid.innerHTML = state.pages.map((page, idx) => `
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-                <div class="relative bg-slate-100 aspect-[3/4] flex items-center justify-center overflow-hidden cursor-pointer" onclick="openEditor(${idx}, 'crop')">
-                    <img src="${page.processedDataUrl}" alt="Trang ${idx + 1}" class="w-full h-full object-contain p-1">
-                    <span class="absolute top-2 left-2 px-2 py-0.5 rounded-lg bg-brand-800/90 text-white text-[11px] font-extrabold shadow">
-                        Trang ${idx + 1}
-                    </span>
-                    ${page.ocrText ? `<span class="absolute top-2 right-2 px-1.5 py-0.5 rounded-md bg-emerald-600 text-white text-[10px] font-bold">OCR</span>` : (page.autoLocked === false ? `<span class="absolute top-2 right-2 px-1.5 py-0.5 rounded-md bg-amber-500 text-white text-[9px] font-bold shadow">Kiểm tra góc</span>` : '')}
-                    <div class="absolute bottom-1.5 right-1.5 flex gap-1" onclick="event.stopPropagation()">
-                        <button type="button" onclick="rotatePageQuick(${idx}, -90)" class="w-7 h-7 rounded-lg bg-slate-900/75 text-white text-xs font-bold flex items-center justify-center active:scale-90" title="Xoay trái 90°">↺</button>
-                        <button type="button" onclick="rotatePageQuick(${idx}, 90)" class="w-7 h-7 rounded-lg bg-slate-900/75 text-white text-xs font-bold flex items-center justify-center active:scale-90" title="Xoay phải 90°">↻</button>
-                    </div>
-                </div>
-
-                <div class="p-2 grid grid-cols-3 gap-1 border-t border-slate-100 bg-slate-50/70">
-                    <button type="button" onclick="openEditor(${idx}, 'crop')" class="py-1.5 rounded-lg bg-brand-50 text-brand-800 text-[11px] font-bold active:scale-95 transition">Sửa</button>
-                    <button type="button" onclick="openOcrModal(${idx})" class="py-1.5 rounded-lg bg-emerald-50 text-emerald-800 text-[11px] font-bold active:scale-95 transition">OCR</button>
-                    <button type="button" onclick="deletePage(${idx})" class="py-1.5 rounded-lg bg-red-50 text-red-600 text-[11px] font-bold active:scale-95 transition">Xóa</button>
-                </div>
-
-                <div class="px-2 pb-2 flex items-center justify-between gap-1 bg-slate-50/70">
-                    <button type="button" onclick="movePage(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="flex-1 py-1 rounded-lg bg-white border border-slate-200 text-[10px] font-bold text-slate-600 disabled:opacity-35">◀ Lùi</button>
-                    <button type="button" onclick="movePage(${idx}, 1)" ${idx === state.pages.length - 1 ? 'disabled' : ''} class="flex-1 py-1 rounded-lg bg-white border border-slate-200 text-[10px] font-bold text-slate-600 disabled:opacity-35">Tiến ▶</button>
-                </div>
-            </div>
-        `).join('');
-    }
-
-    async function rotatePageQuick(idx, deltaDeg) {
-        const page = state.pages[idx];
-        if (!page) return;
-        page.rotation = (((page.rotation || 0) + deltaDeg) % 360 + 360) % 360;
-        page.rectify = rotateRectifyParams(page.rectify, deltaDeg);
-        page.eraserStrokes = rotateNormalizedStrokes(page.eraserStrokes, deltaDeg);
-        const img = await loadImage(page.originalDataUrl);
-        page.processedDataUrl = await processPageImage(
-            img, page.corners, page.rotation, page.paperSize, page.filters, 1200, 0.93, page.cleanBorder, page.rectify, page.eraserStrokes
-        );
-        renderWorkspace();
-        showToast(`Đã xoay Trang ${idx + 1}`);
-    }
-
-    function movePage(idx, dir) {
-        const target = idx + dir;
-        if (target < 0 || target >= state.pages.length) return;
-        [state.pages[idx], state.pages[target]] = [state.pages[target], state.pages[idx]];
-        renderWorkspace();
-    }
-
-    function deletePage(idx) {
-        state.pages.splice(idx, 1);
-        updateHomeBanner();
-        renderWorkspace();
-        showToast('Đã xóa trang khỏi tài liệu');
-    }
-
-    async function refitAllPages() {
-        if (!state.pages.length) return;
-        showToast(`Đang tự bắt 4 góc & căn thẳng chữ ${state.pages.length} trang...`, 6000);
-        for (let i = 0; i < state.pages.length; i++) {
-            const p = state.pages[i];
-            const img = await loadImage(p.originalDataUrl);
-            const det = detectDocumentCornersWithMeta(img, state.cameraOrientation, state.stackMode);
-            p.corners = det.corners;
-            p.autoLocked = det.isLocked;
-            const info = await computeTextRectification(img, p.corners, p.rotation, p.paperSize, p.filters, p.cleanBorder);
-            p.rectify = { skewAngle: info.skewAngle, keystoneV: 0, keystoneH: 0 };
-            p.processedDataUrl = await processPageImage(
-                img, p.corners, p.rotation, p.paperSize, p.filters, 1200, 0.93, p.cleanBorder, p.rectify, p.eraserStrokes
-            );
-        }
-        renderWorkspace();
-        const unverified = state.pages.filter(p => p.autoLocked === false).length;
-        showToast(unverified > 0
-            ? `Đã căn thẳng chữ! ${unverified} trang có nhãn vàng nên chạm Sửa kiểm tra lại 4 góc.`
-            : 'Đã tự fit 4 góc & căn thẳng chữ toàn bộ trang!', 3500);
-    }
-
-    // =========================================================================
-    // 8. PAGE EDITOR (4-CORNER LOUPE + RECTIFY + STAMP FILTER + ERASER)
-    // =========================================================================
-    async function openEditor(idx, initialTab = 'crop') {
-        const page = state.pages[idx];
-        if (!page) return;
-        state.editingPageIndex = idx;
-        document.getElementById('editor-title').textContent = `Chỉnh sửa Trang ${idx + 1}`;
-
-        editorState.img = await loadImage(page.originalDataUrl);
-        editorState.corners = page.corners.map(p => ({ x: p.x, y: p.y }));
-        editorState.rotation = page.rotation || 0;
-        editorState.paperSize = page.paperSize || 'a4';
-        editorState.cleanBorder = page.cleanBorder !== false;
-        editorState.rectify = {
-            skewAngle: (page.rectify && page.rectify.skewAngle) ? page.rectify.skewAngle : 0,
-            keystoneV: (page.rectify && page.rectify.keystoneV) ? page.rectify.keystoneV : 0,
-            keystoneH: (page.rectify && page.rectify.keystoneH) ? page.rectify.keystoneH : 0
-        };
-        editorState.filters = { ...DEFAULT_FILTERS, ...(page.filters || {}) };
-        editorState.eraserStrokes = (page.eraserStrokes || []).map(s => ({
-            sizeNorm: s.sizeNorm,
-            points: s.points.map(pt => ({ x: pt.x, y: pt.y }))
-        }));
-        editorState.activeHandle = null;
-
-        document.getElementById('toggle-clean-border').checked = editorState.cleanBorder;
-        updateStackModeUI();
-        syncPaperButtonsUI();
-        syncRectifySlidersUI();
-        syncFilterSlidersUI();
-        setEraserBrush(editorState.eraserBrush);
-
-        navigateTo('editor');
-        switchEditorTab(initialTab);
-    }
-
-    function switchEditorTab(tab) {
-        state.editorTab = tab;
-        const tabs = ['crop', 'rectify', 'filter', 'eraser'];
-        tabs.forEach(t => {
-            const btn = document.getElementById(`tab-${t}-btn`);
-            const ctrl = document.getElementById(`editor-${t}-controls`);
-            if (btn) {
-                btn.className = t === tab
-                    ? 'py-2 px-1 rounded-xl text-[11px] font-bold transition bg-brand-800 text-white'
-                    : 'py-2 px-1 rounded-xl text-[11px] font-bold transition bg-slate-100 text-slate-600';
-            }
-            if (ctrl) ctrl.classList.toggle('hidden', t !== tab);
-        });
-
-        document.getElementById('crop-canvas').classList.toggle('hidden', tab !== 'crop');
-        document.getElementById('rectify-canvas').classList.toggle('hidden', tab !== 'rectify');
-        document.getElementById('preview-canvas').classList.toggle('hidden', tab !== 'filter');
-        document.getElementById('eraser-canvas').classList.toggle('hidden', tab !== 'eraser');
-
-        if (tab === 'crop') drawCropCanvas();
-        else if (tab === 'rectify') updateRectifyPreview();
-        else if (tab === 'filter') updateFilterPreview();
-        else if (tab === 'eraser') prepareEraserCanvas();
-    }
-
-    function drawCropCanvas() {
-        const canvas = document.getElementById('crop-canvas');
-        const img = editorState.img;
-        if (!canvas || !img) return;
-
-        const maxSide = 680;
-        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
-        const cw = Math.round(img.width * scale);
-        const ch = Math.round(img.height * scale);
-        canvas.width = cw;
-        canvas.height = ch;
-
-        const ctx = canvas.getContext('2d');
-        ctx.clearRect(0, 0, cw, ch);
-        ctx.drawImage(img, 0, 0, cw, ch);
-
-        const pts = editorState.corners.map(p => ({ x: p.x * cw, y: p.y * ch }));
-
-        // Darken outside crop quad
-        ctx.save();
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
-        ctx.beginPath();
-        ctx.rect(0, 0, cw, ch);
-        ctx.moveTo(pts[0].x, pts[0].y);
-        for (let i = 3; i >= 0; i--) ctx.lineTo(pts[i].x, pts[i].y);
-        ctx.closePath();
-        ctx.fill('evenodd');
-
-        // Quad outline
-        ctx.strokeStyle = '#38BDF8';
-        ctx.lineWidth = Math.max(2.5, cw * 0.005);
-        ctx.beginPath();
-        ctx.moveTo(pts[0].x, pts[0].y);
-        for (let i = 1; i < 4; i++) ctx.lineTo(pts[i].x, pts[i].y);
-        ctx.closePath();
-        ctx.stroke();
-
-        // 4 Edge midpoint drag bars
-        for (let i = 0; i < 4; i++) {
-            const a = pts[i], b = pts[(i + 1) % 4];
-            const mx = (a.x + b.x) * 0.5;
-            const my = (a.y + b.y) * 0.5;
-            const ang = Math.atan2(b.y - a.y, b.x - a.x);
-            const barLen = Math.max(18, cw * 0.045);
-            ctx.save();
-            ctx.translate(mx, my);
-            ctx.rotate(ang);
-            ctx.fillStyle = '#0F4C81';
-            ctx.strokeStyle = '#FFFFFF';
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            if (typeof ctx.roundRect === 'function') {
-                ctx.roundRect(-barLen * 0.5, -5, barLen, 10, 5);
-            } else {
-                ctx.rect(-barLen * 0.5, -5, barLen, 10);
-            }
-            ctx.fill();
-            ctx.stroke();
-            ctx.restore();
-        }
-
-        // 4 Corner circles
-        const r = Math.max(11, cw * 0.024);
-        pts.forEach((pt, idx) => {
-            const isActive = Boolean(editorState.activeHandle && editorState.activeHandle.type === 'corner' && editorState.activeHandle.index === idx);
-            ctx.beginPath();
-            ctx.arc(pt.x, pt.y, isActive ? r * 1.25 : r, 0, Math.PI * 2);
-            ctx.fillStyle = isActive ? '#10B981' : '#0EA5E9';
-            ctx.fill();
-            ctx.lineWidth = 3;
-            ctx.strokeStyle = '#FFFFFF';
-            ctx.stroke();
-        });
-
-        // Precision zoom magnifier loupe while dragging a corner
-        if (editorState.activeHandle && editorState.activeHandle.type === 'corner') {
-            const idx = editorState.activeHandle.index;
-            const cNorm = editorState.corners[idx];
-            const loupeR = Math.max(46, Math.min(72, cw * 0.14));
-            const lx = cNorm.x < 0.5 ? cw - loupeR - 14 : loupeR + 14;
-            const ly = loupeR + 14;
-
-            ctx.save();
-            ctx.beginPath();
-            ctx.arc(lx, ly, loupeR, 0, Math.PI * 2);
-            ctx.clip();
-
-            const zoom = 2.6;
-            const srcW = (loupeR * 2) / (scale * zoom);
-            const srcH = (loupeR * 2) / (scale * zoom);
-            const sx = cNorm.x * img.width - srcW * 0.5;
-            const sy = cNorm.y * img.height - srcH * 0.5;
-            ctx.fillStyle = '#0F172A';
-            ctx.fillRect(lx - loupeR, ly - loupeR, loupeR * 2, loupeR * 2);
-            ctx.drawImage(img, sx, sy, srcW, srcH, lx - loupeR, ly - loupeR, loupeR * 2, loupeR * 2);
-
-            // Red precision crosshair inside loupe
-            ctx.strokeStyle = '#EF4444';
-            ctx.lineWidth = 1.6;
-            ctx.beginPath();
-            ctx.moveTo(lx - 14, ly); ctx.lineTo(lx + 14, ly);
-            ctx.moveTo(lx, ly - 14); ctx.lineTo(lx, ly + 14);
-            ctx.stroke();
-            ctx.restore();
-
-            ctx.beginPath();
-            ctx.arc(lx, ly, loupeR, 0, Math.PI * 2);
-            ctx.lineWidth = 3;
-            ctx.strokeStyle = '#FFFFFF';
-            ctx.stroke();
-        }
-        ctx.restore();
-    }
-
-    function initCropCanvasEvents() {
-        const canvas = document.getElementById('crop-canvas');
-        if (!canvas) return;
-
-        function getNormPos(e) {
-            const rect = canvas.getBoundingClientRect();
-            return {
-                x: clamp((e.clientX - rect.left) / rect.width, 0.005, 0.995),
-                y: clamp((e.clientY - rect.top) / rect.height, 0.005, 0.995)
-            };
-        }
-
-        canvas.addEventListener('pointerdown', (e) => {
-            if (!editorState.corners) return;
-            e.preventDefault();
-            canvas.setPointerCapture(e.pointerId);
-            const rect = canvas.getBoundingClientRect();
-            const pos = getNormPos(e);
-            editorState.pointerPos = pos;
-
-            // Check 4 corners first using true CSS pixel distance (38px touch target)
-            let bestCorner = -1, bestDistPx = 38;
-            editorState.corners.forEach((p, idx) => {
-                const dPx = Math.hypot((p.x - pos.x) * rect.width, (p.y - pos.y) * rect.height);
-                if (dPx < bestDistPx) {
-                    bestDistPx = dPx;
-                    bestCorner = idx;
-                }
-            });
-            if (bestCorner >= 0) {
-                editorState.activeHandle = { type: 'corner', index: bestCorner };
-                drawCropCanvas();
-                return;
-            }
-
-            // Check 4 edge midpoints using true CSS pixel distance
-            let bestEdge = -1, bestEdgeDistPx = 36;
-            for (let i = 0; i < 4; i++) {
-                const a = editorState.corners[i], b = editorState.corners[(i + 1) % 4];
-                const mx = (a.x + b.x) * 0.5, my = (a.y + b.y) * 0.5;
-                const dPx = Math.hypot((mx - pos.x) * rect.width, (my - pos.y) * rect.height);
-                if (dPx < bestEdgeDistPx) {
-                    bestEdgeDistPx = dPx;
-                    bestEdge = i;
-                }
-            }
-            if (bestEdge >= 0) {
-                editorState.activeHandle = { type: 'edge', index: bestEdge };
-                drawCropCanvas();
-            }
-        });
-
-        canvas.addEventListener('pointermove', (e) => {
-            if (!editorState.activeHandle) return;
-            e.preventDefault();
-            const pos = getNormPos(e);
-            const candidate = editorState.corners.map(p => ({ x: p.x, y: p.y }));
-            if (editorState.activeHandle.type === 'corner') {
-                candidate[editorState.activeHandle.index] = pos;
-            } else if (editorState.activeHandle.type === 'edge') {
-                const dx = pos.x - editorState.pointerPos.x;
-                const dy = pos.y - editorState.pointerPos.y;
-                const i1 = editorState.activeHandle.index;
-                const i2 = (i1 + 1) % 4;
-                candidate[i1] = {
-                    x: clamp(candidate[i1].x + dx, 0.005, 0.995),
-                    y: clamp(candidate[i1].y + dy, 0.005, 0.995)
-                };
-                candidate[i2] = {
-                    x: clamp(candidate[i2].x + dx, 0.005, 0.995),
-                    y: clamp(candidate[i2].y + dy, 0.005, 0.995)
-                };
-            }
-            // Enforce convex quad so user can never accidentally invert/twist the perspective box
-            if (isQuadConvex(candidate)) {
-                editorState.corners = candidate;
-            }
-            editorState.pointerPos = pos;
-            drawCropCanvas();
-        });
-
-        const endDrag = () => {
-            if (!editorState.activeHandle) return;
-            editorState.activeHandle = null;
-            drawCropCanvas();
-        };
-        canvas.addEventListener('pointerup', endDrag);
-        canvas.addEventListener('pointercancel', endDrag);
-    }
-
-    function autoDetectCurrentCorners() {
-        if (!editorState.img) return;
-        const det = detectDocumentCornersWithMeta(editorState.img, state.cameraOrientation, state.stackMode);
-        editorState.corners = det.corners;
-        drawCropCanvas();
-        showToast(det.stackIsolated
-            ? 'Đã tự tách & bắt chuẩn 4 góc tờ trên cùng!'
-            : 'Đã tự nhận diện lại 4 góc giấy');
-    }
-
-    function resetFullCorners() {
-        editorState.corners = [
-            { x: 0.015, y: 0.015 },
-            { x: 0.985, y: 0.015 },
-            { x: 0.985, y: 0.985 },
-            { x: 0.015, y: 0.985 }
-        ];
-        drawCropCanvas();
-        showToast('Đã mở rộng toàn khung ảnh');
-    }
-
-    function rotateEditorImage(deltaDeg) {
-        editorState.rotation = (((editorState.rotation || 0) + deltaDeg) % 360 + 360) % 360;
-        editorState.rectify = rotateRectifyParams(editorState.rectify, deltaDeg);
-        editorState.eraserStrokes = rotateNormalizedStrokes(editorState.eraserStrokes, deltaDeg);
-        syncRectifySlidersUI();
-        if (state.editorTab === 'rectify') updateRectifyPreview();
-        else if (state.editorTab === 'filter') updateFilterPreview();
-        else if (state.editorTab === 'eraser') prepareEraserCanvas();
-        else showToast(`Đã xoay trang ${deltaDeg > 0 ? 'phải' : 'trái'} 90°`);
-    }
-
-    function setEditorPaper(paper) {
-        editorState.paperSize = paper;
-        syncPaperButtonsUI();
-        if (state.editorTab === 'rectify') updateRectifyPreview();
-        else if (state.editorTab === 'filter') updateFilterPreview();
-    }
-
-    function syncPaperButtonsUI() {
-        document.querySelectorAll('.paper-btn').forEach(btn => {
-            const active = btn.dataset.paper === editorState.paperSize;
-            btn.className = active
-                ? 'paper-btn py-2 rounded-xl text-[11px] font-bold border bg-brand-800 text-white border-brand-800'
-                : 'paper-btn py-2 rounded-xl text-[11px] font-semibold border bg-white text-slate-600 border-slate-200';
-        });
-    }
-
-    function onCleanBorderChange() {
-        editorState.cleanBorder = document.getElementById('toggle-clean-border').checked;
-        if (state.editorTab === 'rectify') updateRectifyPreview();
-        else if (state.editorTab === 'filter') updateFilterPreview();
-    }
-
-    // --- Tab 2: Rectify ---
-    function syncRectifySlidersUI() {
-        const sAng = document.getElementById('slider-fine-angle');
-        const sKv = document.getElementById('slider-keystone-v');
-        const sKh = document.getElementById('slider-keystone-h');
-        sAng.value = editorState.rectify.skewAngle || 0;
-        sKv.value = Math.round((editorState.rectify.keystoneV || 0) * 100 * 2) / 2;
-        sKh.value = Math.round((editorState.rectify.keystoneH || 0) * 100 * 2) / 2;
-        document.getElementById('val-fine-angle').textContent = `${sAng.value}°`;
-        document.getElementById('val-keystone-v').textContent = `${sKv.value}%`;
-        document.getElementById('val-keystone-h').textContent = `${sKh.value}%`;
-    }
-
-    function onRectifySliderChange() {
-        editorState.rectify.skewAngle = parseFloat(document.getElementById('slider-fine-angle').value) || 0;
-        editorState.rectify.keystoneV = (parseFloat(document.getElementById('slider-keystone-v').value) || 0) / 100;
-        editorState.rectify.keystoneH = (parseFloat(document.getElementById('slider-keystone-h').value) || 0) / 100;
-        document.getElementById('val-fine-angle').textContent = `${editorState.rectify.skewAngle}°`;
-        document.getElementById('val-keystone-v').textContent = `${Math.round(editorState.rectify.keystoneV * 1000) / 10}%`;
-        document.getElementById('val-keystone-h').textContent = `${Math.round(editorState.rectify.keystoneH * 1000) / 10}%`;
-
-        if (editorState.previewTimer) clearTimeout(editorState.previewTimer);
-        editorState.previewTimer = setTimeout(updateRectifyPreview, 90);
-    }
-
-    async function autoStraightenCurrentPage() {
-        if (!editorState.img) return;
-        const proc = document.getElementById('editor-processing');
-        proc.classList.remove('hidden');
-        try {
-            const info = await computeTextRectification(
-                editorState.img, editorState.corners, editorState.rotation, editorState.paperSize, editorState.filters, editorState.cleanBorder
-            );
-            editorState.rectify = {
-                skewAngle: info.skewAngle,
-                keystoneV: 0,
-                keystoneH: 0
-            };
-            syncRectifySlidersUI();
-            await updateRectifyPreview();
-            showToast(info.skewAngle === 0
-                ? 'Dòng chữ đã thẳng hàng (0°)'
-                : `Đã tự cân thẳng dòng chữ (${info.skewAngle}°)`);
-        } finally {
-            proc.classList.add('hidden');
-        }
-    }
-
-    function resetRectifyParams() {
-        editorState.rectify = { skewAngle: 0, keystoneV: 0, keystoneH: 0 };
-        syncRectifySlidersUI();
-        updateRectifyPreview();
-    }
-
-    async function updateRectifyPreview() {
-        if (!editorState.img) return;
-        const canvas = document.getElementById('rectify-canvas');
-        const url = await processPageImage(
-            editorState.img, editorState.corners, editorState.rotation, editorState.paperSize,
-            editorState.filters, 640, 0.9, editorState.cleanBorder, editorState.rectify, editorState.eraserStrokes
-        );
-        const pImg = await loadImage(url);
-        canvas.width = pImg.width;
-        canvas.height = pImg.height;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(pImg, 0, 0);
-
-        if (document.getElementById('toggle-rectify-grid').checked) {
-            ctx.save();
-            ctx.strokeStyle = 'rgba(16, 185, 129, 0.55)';
-            ctx.lineWidth = 1.2;
-            ctx.setLineDash([6, 4]);
-            for (let i = 1; i <= 7; i++) {
-                const y = (canvas.height * i) / 8;
-                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
-            }
-            for (let i = 1; i <= 3; i++) {
-                const x = (canvas.width * i) / 4;
-                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
-            }
-            ctx.restore();
-        }
-    }
-
-    // --- Tab 3: Stamp-Preserving Filter ---
-    function syncFilterSlidersUI() {
-        document.getElementById('slider-shadow').value = editorState.filters.shadow;
-        document.getElementById('slider-textdark').value = editorState.filters.textDark;
-        document.getElementById('slider-stamp').value = editorState.filters.stampBoost;
-        document.getElementById('slider-sharpen').value = editorState.filters.sharpen;
-        document.getElementById('val-shadow').textContent = `${editorState.filters.shadow}%`;
-        document.getElementById('val-textdark').textContent = `${editorState.filters.textDark}%`;
-        document.getElementById('val-stamp').textContent = `${editorState.filters.stampBoost}%`;
-        document.getElementById('val-sharpen').textContent = `${editorState.filters.sharpen}%`;
-
-        document.querySelectorAll('.preset-btn').forEach(btn => {
-            const active = btn.dataset.preset === editorState.filters.preset;
-            btn.className = active
-                ? 'preset-btn py-2 px-1 rounded-xl text-[11px] font-bold border bg-brand-800 text-white border-brand-800'
-                : 'preset-btn py-2 px-1 rounded-xl text-[11px] font-semibold border bg-white text-slate-600 border-slate-200';
-        });
-    }
-
-    function applyFilterPreset(preset) {
-        if (preset === 'stamp') {
-            editorState.filters = { preset: 'stamp', shadow: 70, textDark: 45, stampBoost: 65, sharpen: 45 };
-        } else if (preset === 'soft_color') {
-            editorState.filters = { preset: 'soft_color', shadow: 45, textDark: 20, stampBoost: 35, sharpen: 25 };
-        } else if (preset === 'bw') {
-            editorState.filters = { preset: 'bw', shadow: 80, textDark: 65, stampBoost: 0, sharpen: 55 };
-        } else {
-            editorState.filters = { preset: 'original', shadow: 0, textDark: 0, stampBoost: 0, sharpen: 0 };
-        }
-        syncFilterSlidersUI();
-        updateFilterPreview();
-    }
-
-    function debouncedUpdatePreview() {
-        editorState.filters.shadow = parseInt(document.getElementById('slider-shadow').value, 10);
-        editorState.filters.textDark = parseInt(document.getElementById('slider-textdark').value, 10);
-        editorState.filters.stampBoost = parseInt(document.getElementById('slider-stamp').value, 10);
-        editorState.filters.sharpen = parseInt(document.getElementById('slider-sharpen').value, 10);
-        syncFilterSlidersUI();
-
-        if (editorState.previewTimer) clearTimeout(editorState.previewTimer);
-        editorState.previewTimer = setTimeout(updateFilterPreview, 100);
-    }
-
-    async function updateFilterPreview() {
-        if (!editorState.img) return;
-        const canvas = document.getElementById('preview-canvas');
-        const url = await processPageImage(
-            editorState.img, editorState.corners, editorState.rotation, editorState.paperSize,
-            editorState.filters, 640, 0.9, editorState.cleanBorder, editorState.rectify, editorState.eraserStrokes
-        );
-        const pImg = await loadImage(url);
-        canvas.width = pImg.width;
-        canvas.height = pImg.height;
-        canvas.getContext('2d').drawImage(pImg, 0, 0);
-    }
-
-    async function applyFilterToAllPages() {
-        const proc = document.getElementById('editor-processing');
-        proc.classList.remove('hidden');
-        try {
-            const f = { ...editorState.filters };
-            for (let i = 0; i < state.pages.length; i++) {
-                const p = state.pages[i];
-                p.filters = { ...f };
-                const img = await loadImage(p.originalDataUrl);
-                p.processedDataUrl = await processPageImage(
-                    img, p.corners, p.rotation, p.paperSize, p.filters, 1200, 0.93, p.cleanBorder, p.rectify, p.eraserStrokes
-                );
-            }
-            showToast(`Đã áp dụng bộ lọc cho toàn bộ ${state.pages.length} trang!`);
-        } finally {
-            proc.classList.add('hidden');
-        }
-    }
-
-    // --- Tab 4: Manual Whiteout Eraser ---
-    async function prepareEraserCanvas() {
-        if (!editorState.img) return;
-        const baseUrl = await processPageImage(
-            editorState.img, editorState.corners, editorState.rotation, editorState.paperSize,
-            editorState.filters, 720, 0.92, editorState.cleanBorder, editorState.rectify, []
-        );
-        const baseImg = await loadImage(baseUrl);
-        const baseC = document.createElement('canvas');
-        baseC.width = baseImg.width;
-        baseC.height = baseImg.height;
-        baseC.getContext('2d').drawImage(baseImg, 0, 0);
-        editorState.eraserBaseCanvas = baseC;
-        redrawEraserCanvas();
-    }
-
-    function redrawEraserCanvas() {
-        const canvas = document.getElementById('eraser-canvas');
-        const base = editorState.eraserBaseCanvas;
-        if (!canvas || !base) return;
-
-        canvas.width = base.width;
-        canvas.height = base.height;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(base, 0, 0);
-
-        ctx.save();
-        ctx.strokeStyle = '#FFFFFF';
-        ctx.fillStyle = '#FFFFFF';
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        const minSide = Math.min(canvas.width, canvas.height);
-
-        editorState.eraserStrokes.forEach(stroke => {
-            if (!stroke.points.length) return;
-            const r = Math.max(4, stroke.sizeNorm * minSide);
-            ctx.lineWidth = r * 2;
-            if (stroke.points.length === 1) {
-                ctx.beginPath();
-                ctx.arc(stroke.points[0].x * canvas.width, stroke.points[0].y * canvas.height, r, 0, Math.PI * 2);
-                ctx.fill();
-            } else {
-                ctx.beginPath();
-                ctx.moveTo(stroke.points[0].x * canvas.width, stroke.points[0].y * canvas.height);
-                for (let i = 1; i < stroke.points.length; i++) {
-                    ctx.lineTo(stroke.points[i].x * canvas.width, stroke.points[i].y * canvas.height);
-                }
-                ctx.stroke();
-            }
-        });
-        ctx.restore();
-    }
-
-    function initEraserCanvasEvents() {
-        const canvas = document.getElementById('eraser-canvas');
-        if (!canvas) return;
-
-        function getPos(e) {
-            const rect = canvas.getBoundingClientRect();
-            return {
-                x: clamp((e.clientX - rect.left) / rect.width, 0, 1),
-                y: clamp((e.clientY - rect.top) / rect.height, 0, 1)
-            };
-        }
-
-        canvas.addEventListener('pointerdown', (e) => {
-            e.preventDefault();
-            canvas.setPointerCapture(e.pointerId);
-            editorState.isErasing = true;
-            editorState.currentStroke = { sizeNorm: editorState.eraserBrush, points: [getPos(e)] };
-            editorState.eraserStrokes.push(editorState.currentStroke);
-            redrawEraserCanvas();
-        });
-
-        canvas.addEventListener('pointermove', (e) => {
-            if (!editorState.isErasing || !editorState.currentStroke) return;
-            e.preventDefault();
-            editorState.currentStroke.points.push(getPos(e));
-            redrawEraserCanvas();
-        });
-
-        const endErase = () => {
-            editorState.isErasing = false;
-            editorState.currentStroke = null;
-        };
-        canvas.addEventListener('pointerup', endErase);
-        canvas.addEventListener('pointercancel', endErase);
-    }
-
-    function setEraserBrush(sizeNorm) {
-        editorState.eraserBrush = sizeNorm;
-        document.querySelectorAll('.brush-btn').forEach(btn => {
-            const active = Math.abs(parseFloat(btn.dataset.brush) - sizeNorm) < 0.001;
-            btn.className = active
-                ? 'brush-btn py-2 rounded-xl text-xs font-bold border border-brand-800 bg-brand-800 text-white'
-                : 'brush-btn py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-700';
-        });
-    }
-
-    function undoEraserStroke() {
-        if (!editorState.eraserStrokes.length) return;
-        editorState.eraserStrokes.pop();
-        redrawEraserCanvas();
-    }
-
-    function clearEraserStrokes() {
-        editorState.eraserStrokes = [];
-        redrawEraserCanvas();
-    }
-
-    async function saveEditorChanges() {
-        const page = state.pages[state.editingPageIndex];
-        if (!page || !editorState.img) return;
-
-        const proc = document.getElementById('editor-processing');
-        proc.classList.remove('hidden');
-        try {
-            page.corners = editorState.corners.map(p => ({ x: p.x, y: p.y }));
-            page.autoLocked = true;
-            page.rotation = editorState.rotation;
-            page.paperSize = editorState.paperSize;
-            page.cleanBorder = editorState.cleanBorder;
-            page.rectify = { ...editorState.rectify };
-            page.filters = { ...editorState.filters };
-            page.eraserStrokes = editorState.eraserStrokes.map(s => ({
-                sizeNorm: s.sizeNorm,
-                points: s.points.map(pt => ({ x: pt.x, y: pt.y }))
-            }));
-
-            page.processedDataUrl = await processPageImage(
-                editorState.img, page.corners, page.rotation, page.paperSize,
-                page.filters, 1200, 0.93, page.cleanBorder, page.rectify, page.eraserStrokes
-            );
-
-            navigateTo('workspace');
-            showToast(`Đã lưu chỉnh sửa Trang ${state.editingPageIndex + 1}`);
-        } finally {
-            proc.classList.add('hidden');
-        }
-    }
-
-    // =========================================================================
-    // 9. FILE IMPORT & STACKED-PAPER SAMPLE GENERATOR
-    // =========================================================================
-    async function handleFilesSelected(event) {
-        const files = Array.from((event && event.target && event.target.files) ? event.target.files : []);
-        if (!files.length) return;
-        showToast(`Đang tách tờ trên cùng & xử lý ${files.length} ảnh...`, 4000);
-
-        let added = 0;
-        for (let i = 0; i < files.length; i++) {
-            try {
-                const dataUrl = await readFileAsDataUrl(files[i]);
-                await addImageToDocument(dataUrl);
-                added++;
-            } catch (err) {
-                showToast('Không thể đọc 1 tệp ảnh: ' + err.message, 3000);
-            }
-        }
-        if (event && event.target) event.target.value = '';
-        if (added > 0) {
-            updateHomeBanner();
-            navigateTo('workspace');
-            showToast(`Đã thêm ${added} trang tài liệu!`);
-        }
-    }
-
-    async function loadSampleDocuments() {
-        showToast('Đang tạo bộ hồ sơ mẫu đặt chồng giấy...', 3000);
-        try {
-            const sample1 = createStackedPaperSampleCanvas();
-            const sample2 = createLandscapeTableSampleCanvas();
-            await addImageToDocument(sample1.toDataURL('image/jpeg', 0.94));
-            await addImageToDocument(sample2.toDataURL('image/jpeg', 0.94));
-            sample1.width = 0; sample1.height = 0;
-            sample2.width = 0; sample2.height = 0;
-            updateHomeBanner();
-            navigateTo('workspace');
-            showToast('Đã tách tờ trên cùng cho 2 trang hồ sơ mẫu!');
-        } catch (err) {
-            showToast('Lỗi tạo tài liệu mẫu: ' + err.message, 3000);
-        }
-    }
-
-    function createStackedPaperSampleCanvas() {
-        const c = document.createElement('canvas');
-        c.width = 1100;
-        c.height = 1480;
-        const ctx = c.getContext('2d');
-
-        // 1. Wooden desk background
-        const wood = ctx.createLinearGradient(0, 0, c.width, c.height);
-        wood.addColorStop(0, '#6F4E37');
-        wood.addColorStop(0.5, '#7E5A3E');
-        wood.addColorStop(1, '#5A3D28');
-        ctx.fillStyle = wood;
-        ctx.fillRect(0, 0, c.width, c.height);
-
-        // Desk clutter (binder clip box on top-left corner to test anti-clutter isolation)
-        ctx.save();
-        ctx.translate(45, 50);
-        ctx.rotate(-0.14);
-        ctx.fillStyle = '#1E3A8A';
-        ctx.fillRect(0, 0, 150, 110);
-        ctx.fillStyle = '#FFFFFF';
-        ctx.font = 'bold 20px sans-serif';
-        ctx.fillText('DOUBLE CLIP', 10, 48);
-        ctx.fillText('C62 100PCS', 14, 78);
-        ctx.restore();
-
-        // 2. UNDERLYING SHEET #1 (White paper sticking out on the left & bottom with printed text!)
-        ctx.save();
-        ctx.translate(520, 775);
-        ctx.rotate(-0.045);
-        ctx.shadowColor = 'rgba(0,0,0,0.35)';
-        ctx.shadowBlur = 14;
-        ctx.fillStyle = '#ECECE8';
-        ctx.fillRect(-430, -560, 820, 1140);
-        ctx.shadowBlur = 0;
-        ctx.fillStyle = '#4B5563';
-        ctx.font = '18px serif';
-        for (let y = -500; y <= 530; y += 34) {
-            ctx.fillText('Tên dự án: Kè chống sạt lở bờ sông Rạch Vồn — Hồ sơ tờ lót phía dưới', -400, y);
-        }
-        ctx.restore();
-
-        // 3. UNDERLYING SHEET #2 (White paper sticking out on the right & top!)
-        ctx.save();
-        ctx.translate(605, 710);
-        ctx.rotate(0.055);
-        ctx.shadowColor = 'rgba(0,0,0,0.28)';
-        ctx.shadowBlur = 10;
-        ctx.fillStyle = '#EFEFEB';
-        ctx.fillRect(-400, -575, 825, 1140);
-        ctx.shadowBlur = 0;
-        ctx.fillStyle = '#475569';
-        ctx.font = 'bold 19px serif';
-        ctx.fillText('Ghi chú tờ giấy phía dưới', 190, -520);
-        ctx.fillText('B giữ 01 bản.', 260, 510);
-        ctx.restore();
-
-        // 4. TOP SHEET TO SCAN (Brighter A4 document with realistic edge shadow crease, tilted +3.2 deg)
-        ctx.save();
-        ctx.translate(555, 745);
-        ctx.rotate(0.052);
-        // Subtle physical sheet drop shadow onto underlying white sheets
-        ctx.shadowColor = 'rgba(15, 23, 42, 0.42)';
-        ctx.shadowBlur = 10;
-        ctx.shadowOffsetX = 4;
-        ctx.shadowOffsetY = 5;
-        ctx.fillStyle = '#FAFBF9';
-        ctx.fillRect(-375, -530, 750, 1060);
-        ctx.shadowColor = 'transparent';
-        ctx.strokeStyle = 'rgba(71, 85, 105, 0.35)';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(-375, -530, 750, 1060);
-
-        // Mild uneven lighting gradient across top sheet
-        const lightGrad = ctx.createLinearGradient(-375, -530, 375, 530);
-        lightGrad.addColorStop(0, 'rgba(255,255,255,0.08)');
-        lightGrad.addColorStop(1, 'rgba(148,163,184,0.16)');
-        ctx.fillStyle = lightGrad;
-        ctx.fillRect(-375, -530, 750, 1060);
-
-        // Official Vietnamese administrative header
-        ctx.fillStyle = '#111827';
-        ctx.textAlign = 'center';
-        ctx.font = 'bold 21px serif';
-        ctx.fillText('CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM', 0, -445);
-        ctx.font = 'bold 19px serif';
-        ctx.fillText('Độc lập - Tự do - Hạnh phúc', 0, -415);
-        ctx.fillRect(-105, -405, 210, 2);
-
-        ctx.font = 'bold 24px serif';
-        ctx.fillText('BIÊN BẢN NGHIỆM THU', 0, -345);
-        ctx.font = 'bold 18px serif';
-        ctx.fillText('HỒ SƠ BÁO CÁO THẨM ĐỊNH KẾT QUẢ LỰA CHỌN NHÀ THẦU', 0, -315);
-        ctx.font = 'italic 17px serif';
-        ctx.fillText('Số: 06C/2024/BBNT', 0, -285);
-
-        ctx.textAlign = 'left';
-        ctx.font = '18px serif';
-        const lines = [
-            'Công trình: Kè chống sạt lở bờ sông Rạch Vồn, thị xã Bình Minh.',
-            'Gói thầu: Thẩm định E-HSMT và kết quả lựa chọn nhà thầu số 38.',
-            'Hôm nay, ngày 28 tháng 6 năm 2024 tại Ban Quản lý dự án Đầu tư',
-            'xây dựng khu vực Bình Minh, các bên tiến hành nghiệm thu hồ sơ:',
-            '1. Chủ đầu tư (Bên A): Ban QLDA khu vực Bình Minh.',
-            '   Địa chỉ: Phường Thành Phước, thị xã Bình Minh, tỉnh Vĩnh Long.',
-            '2. Nhà thầu tư vấn (Bên B): Công ty TNHH Tư vấn Kỹ thuật Minh Đức.',
-            'Hai bên thống nhất nghiệm thu và bàn giao đầy đủ 07 bộ hồ sơ',
-            'Báo cáo thẩm định theo đúng quy định hiện hành của Nhà nước.'
-        ];
-        lines.forEach((ln, i) => ctx.fillText(ln, -310, -220 + i * 38));
-
-        // Signature headings
-        ctx.textAlign = 'center';
-        ctx.font = 'bold 18px serif';
-        ctx.fillText('ĐẠI DIỆN CHỦ ĐẦU TƯ', -165, 210);
-        ctx.fillText('ĐẠI DIỆN NHÀ THẦU', 165, 210);
-
-        // Official Red Circular Stamp (tests stamp preservation)
-        ctx.save();
-        ctx.translate(-175, 315);
-        ctx.strokeStyle = '#C81E1E';
-        ctx.fillStyle = '#C81E1E';
-        ctx.lineWidth = 3.5;
-        ctx.beginPath(); ctx.arc(0, 0, 74, 0, Math.PI * 2); ctx.stroke();
-        ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.arc(0, 0, 68, 0, Math.PI * 2); ctx.stroke();
-        ctx.beginPath(); ctx.arc(0, 0, 44, 0, Math.PI * 2); ctx.stroke();
-        ctx.font = 'bold 12px sans-serif';
-        ctx.fillText('BAN QLDA', 0, -10);
-        ctx.fillText('KHU VỰC', 0, 8);
-        ctx.fillText('BÌNH MINH', 0, 26);
-        ctx.restore();
-
-        // Blue pen signature over red stamp
-        ctx.save();
-        ctx.strokeStyle = '#1D4ED8';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(-190, 325);
-        ctx.bezierCurveTo(-150, 280, -110, 355, -75, 295);
-        ctx.bezierCurveTo(-130, 340, -115, 375, -60, 350);
-        ctx.stroke();
-        ctx.restore();
-
-        ctx.fillStyle = '#111827';
-        ctx.font = 'bold 18px serif';
-        ctx.fillText('Nguyễn Quốc Đoàn', -165, 430);
-        ctx.fillText('Phạm Ngọc Ngân', 165, 430);
-        ctx.restore();
-
-        return c;
-    }
-
-    function createLandscapeTableSampleCanvas() {
-        const c = document.createElement('canvas');
-        c.width = 1480;
-        c.height = 1080;
-        const ctx = c.getContext('2d');
-
-        ctx.fillStyle = '#475569';
-        ctx.fillRect(0, 0, c.width, c.height);
-
-        // Underlying offset sheet
-        ctx.save();
-        ctx.translate(715, 560);
-        ctx.rotate(-0.03);
-        ctx.fillStyle = '#E5E7EB';
-        ctx.fillRect(-590, -415, 1180, 830);
-        ctx.restore();
-
-        // Top landscape sheet (A4 Landscape)
-        ctx.save();
-        ctx.translate(755, 535);
-        ctx.rotate(0.028);
-        ctx.shadowColor = 'rgba(0,0,0,0.38)';
-        ctx.shadowBlur = 10;
-        ctx.shadowOffsetX = 4;
-        ctx.shadowOffsetY = 4;
-        ctx.fillStyle = '#FCFCFA';
-        ctx.fillRect(-560, -395, 1120, 790);
-        ctx.shadowColor = 'transparent';
-        ctx.strokeStyle = 'rgba(71,85,105,0.35)';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(-560, -395, 1120, 790);
-
-        ctx.fillStyle = '#0F172A';
-        ctx.textAlign = 'center';
-        ctx.font = 'bold 23px serif';
-        ctx.fillText('BẢNG XÁC ĐỊNH GIÁ TRỊ KHỐI LƯỢNG CÔNG VIỆC HOÀN THÀNH', 0, -320);
-        ctx.font = 'italic 16px serif';
-        ctx.textAlign = 'right';
-        ctx.fillText('Mẫu số 03.a/TT', 500, -350);
-
-        // Table grid
-        ctx.strokeStyle = '#1E293B';
-        ctx.lineWidth = 1.6;
-        const tx = -500, ty = -260, tw = 1000, th = 380;
-        ctx.strokeRect(tx, ty, tw, th);
-        [60, 170, 275].forEach(dy => {
-            ctx.beginPath(); ctx.moveTo(tx, ty + dy); ctx.lineTo(tx + tw, ty + dy); ctx.stroke();
-        });
-        [70, 490, 620, 810].forEach(dx => {
-            ctx.beginPath(); ctx.moveTo(tx + dx, ty); ctx.lineTo(tx + dx, ty + th); ctx.stroke();
-        });
-
-        ctx.textAlign = 'left';
-        ctx.font = 'bold 17px serif';
-        ctx.fillText('STT', tx + 16, ty + 38);
-        ctx.fillText('Nội dung công việc hoàn thành', tx + 120, ty + 38);
-        ctx.fillText('ĐVT', tx + 530, ty + 38);
-        ctx.fillText('Khối lượng', tx + 665, ty + 38);
-        ctx.fillText('Thành tiền (VNĐ)', tx + 835, ty + 38);
-
-        ctx.font = '17px serif';
-        ctx.fillText('01', tx + 22, ty + 120);
-        ctx.fillText('Gói số 40: Thẩm định E-HSMT và KQLCNT', tx + 85, ty + 120);
-        ctx.fillText('Hợp đồng', tx + 515, ty + 120);
-        ctx.fillText('100%', tx + 690, ty + 120);
-        ctx.fillText('2.000.000', tx + 865, ty + 120);
-
-        ctx.font = 'bold 18px serif';
-        ctx.fillText('Tổng cộng thanh toán:', tx + 85, ty + 335);
-        ctx.fillText('1.963.636 đ', tx + 860, ty + 335);
-        ctx.restore();
-        return c;
-    }
-
-    // =========================================================================
-    // 10. CLIENT-SIDE VIETNAMESE OCR (TESSERACT.JS)
-    // =========================================================================
-    async function openOcrModal(target) {
-        if (!state.pages.length) return;
-        state.ocrTarget = target;
-        const modal = document.getElementById('ocr-modal');
-        const loading = document.getElementById('ocr-loading');
-        const loadingText = document.getElementById('ocr-loading-text');
-        const contentArea = document.getElementById('ocr-content-area');
-        const textarea = document.getElementById('ocr-textarea');
-
-        modal.classList.remove('hidden');
-
-        // If single page already has cached OCR text, display immediately
-        if (target !== 'all' && state.pages[target] && state.pages[target].ocrText) {
-            loading.classList.add('hidden');
-            contentArea.classList.remove('hidden');
-            textarea.value = state.pages[target].ocrText;
-            return;
-        }
-
-        if (typeof Tesseract === 'undefined') {
-            loading.classList.add('hidden');
-            contentArea.classList.remove('hidden');
-            textarea.value = 'Đang tải thư viện OCR Tiếng Việt... Vui lòng kiểm tra kết nối mạng và thử lại sau vài giây.';
-            return;
-        }
-
-        loading.classList.remove('hidden');
-        contentArea.classList.add('hidden');
-
-        try {
-            const indices = target === 'all' ? state.pages.map((_, i) => i) : [target];
-            const results = [];
-            for (let k = 0; k < indices.length; k++) {
-                const pIdx = indices[k];
-                const page = state.pages[pIdx];
-                loadingText.textContent = `Đang nhận diện Trang ${pIdx + 1}/${state.pages.length}...`;
-                const out = await Tesseract.recognize(page.processedDataUrl, 'vie', {
-                    logger: (m) => {
-                        if (m && m.status === 'recognizing text' && typeof m.progress === 'number') {
-                            loadingText.textContent = `Trang ${pIdx + 1}: ${Math.round(m.progress * 100)}%`;
-                        }
-                    }
-                });
-                const cleanText = ((out && out.data && out.data.text) ? out.data.text : '').trim();
-                page.ocrText = cleanText;
-                results.push(indices.length > 1 ? `--- TRANG ${pIdx + 1} ---\n${cleanText}` : cleanText);
-            }
-            textarea.value = results.join('\n\n');
-            renderWorkspace();
-            showToast('Nhận diện văn bản OCR hoàn tất!');
-        } catch (err) {
-            textarea.value = 'Không thể nhận diện OCR: ' + (err && err.message ? err.message : 'Lỗi kết nối');
-            showToast('Lỗi nhận diện OCR', 3000);
-        } finally {
-            loading.classList.add('hidden');
-            contentArea.classList.remove('hidden');
-        }
-    }
-
-    function closeOcrModal() {
-        document.getElementById('ocr-modal').classList.add('hidden');
-    }
-
-    async function copyOcrText() {
-        const text = document.getElementById('ocr-textarea').value;
-        if (!text) return;
-        try {
-            await navigator.clipboard.writeText(text);
-            showToast('Đã sao chép văn bản OCR');
-        } catch (_) {
-            const ta = document.getElementById('ocr-textarea');
-            ta.select();
-            document.execCommand('copy');
-            showToast('Đã sao chép văn bản OCR');
-        }
-    }
-
-    function downloadOcrTxt() {
-        const text = document.getElementById('ocr-textarea').value;
-        if (!text) return;
-        const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `OCR_BanQLDA_${getTimestamp()}.txt`;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 1500);
-        showToast('Đã tải tệp văn bản .txt');
-    }
-
-    function saveOcrEdits() {
-        const text = document.getElementById('ocr-textarea').value;
-        if (state.ocrTarget !== 'all' && state.pages[state.ocrTarget]) {
-            state.pages[state.ocrTarget].ocrText = text;
-        }
-        renderWorkspace();
-        closeOcrModal();
-        showToast('Đã lưu nội dung OCR');
-    }
-
-    // =========================================================================
-    // 11. PDF EXPORT, ROTATION, PAGE SPLITTING & UNICODE OCR APPENDIX
-    // =========================================================================
-    function openExportView() {
-        if (!state.pages.length) {
-            showToast('Chưa có trang tài liệu nào để xuất PDF');
-            return;
-        }
-        const fnInput = document.getElementById('export-filename');
-        if (fnInput && !fnInput.value.trim()) {
-            fnInput.value = `Scan_BanQLDA_${getTimestamp()}`;
-        }
-        document.getElementById('range-from').max = state.pages.length;
-        document.getElementById('range-to').max = state.pages.length;
-        document.getElementById('range-to').value = state.pages.length;
-        document.getElementById('export-drive-subtitle').textContent = `Thư mục: ${state.drive.folderName}`;
-        document.getElementById('export-result-box').classList.add('hidden');
-
-        selectDpi(state.exportDpi);
-        setExportRotation(state.exportRotation);
-        setExportOrientMode(state.exportOrientMode);
-        setSplitMode(state.splitMode);
-        renderExportPagesStrip();
-        navigateTo('export');
-    }
-
-    function prependFilename(prefix) {
-        const input = document.getElementById('export-filename');
-        if (!input) return;
-        const cleaned = input.value.replace(/^(CongVan_|HoSo_|BienBan_|ToTrinh_)/, '');
-        input.value = prefix + (cleaned || `BanQLDA_${getTimestamp()}`);
-        input.focus();
-    }
-
-    function selectDpi(dpi) {
-        state.exportDpi = dpi;
-        document.querySelectorAll('.dpi-btn').forEach(btn => {
-            const active = parseInt(btn.dataset.dpi, 10) === dpi;
-            btn.className = active
-                ? 'dpi-btn p-2.5 rounded-xl border text-left transition border-brand-600 bg-brand-50 ring-1 ring-brand-600'
-                : 'dpi-btn p-2.5 rounded-xl border text-left transition border-slate-200 bg-white';
-        });
-        updateEstimatedSize();
-    }
-
-    function updateEstimatedSize() {
-        const mbPerPage = { 150: 0.18, 200: 0.30, 300: 0.58, 600: 1.45 }[state.exportDpi] || 0.30;
-        const est = Math.max(0.1, state.pages.length * mbPerPage).toFixed(1);
-        const badge = document.getElementById('est-size-badge');
-        if (badge) badge.textContent = `Ước tính: ~${est} MB (${state.pages.length} trang)`;
-    }
-
-    function setExportRotation(deg) {
-        state.exportRotation = deg;
-        document.querySelectorAll('.exprot-btn').forEach(btn => {
-            const active = parseInt(btn.dataset.exprot, 10) === deg;
-            btn.className = active
-                ? 'exprot-btn py-2 px-1 rounded-xl text-[11px] font-bold border border-brand-600 bg-brand-50 text-brand-900'
-                : 'exprot-btn py-2 px-1 rounded-xl text-[11px] font-semibold border border-slate-200 bg-white text-slate-600';
-        });
-        renderExportPagesStrip();
-    }
-
-    function setExportOrientMode(mode) {
-        state.exportOrientMode = mode;
-        document.querySelectorAll('.exporient-btn').forEach(btn => {
-            const active = btn.dataset.orient === mode;
-            btn.className = active
-                ? 'exporient-btn py-2 px-1 rounded-xl text-[11px] font-bold border border-brand-600 bg-brand-50 text-brand-900'
-                : 'exporient-btn py-2 px-1 rounded-xl text-[11px] font-semibold border border-slate-200 bg-white text-slate-600';
-        });
-    }
-
-    function renderExportPagesStrip() {
-        const strip = document.getElementById('export-pages-strip');
-        if (!strip) return;
-        strip.innerHTML = state.pages.map((p, idx) => `
-            <div class="w-24 shrink-0 bg-slate-50 border border-slate-200 rounded-xl p-1.5 flex flex-col items-center gap-1">
-                <div class="w-20 h-24 bg-white rounded-lg overflow-hidden flex items-center justify-center relative border border-slate-100">
-                    <img src="${p.processedDataUrl}" alt="Tr.${idx + 1}" class="max-w-full max-h-full object-contain transition-transform"
-                        style="transform: rotate(${state.exportRotation}deg);">
-                    ${p.autoLocked === false ? '<span class="absolute top-0.5 right-0.5 w-2.5 h-2.5 rounded-full bg-amber-500 border border-white" title="Nên kiểm tra lại góc"></span>' : ''}
-                </div>
-                <span class="text-[10px] font-bold text-slate-700">Trang ${idx + 1}</span>
-                <div class="grid grid-cols-2 gap-1 w-full">
-                    <button type="button" onclick="rotateExportPage(${idx}, -90)" class="py-0.5 rounded bg-white border border-slate-200 text-[11px] font-bold text-slate-700 active:scale-90">↺</button>
-                    <button type="button" onclick="rotateExportPage(${idx}, 90)" class="py-0.5 rounded bg-white border border-slate-200 text-[11px] font-bold text-slate-700 active:scale-90">↻</button>
-                </div>
-            </div>
-        `).join('');
-    }
-
-    async function rotateExportPage(idx, deltaDeg) {
-        const p = state.pages[idx];
-        if (!p) return;
-        p.rotation = (((p.rotation || 0) + deltaDeg) % 360 + 360) % 360;
-        p.rectify = rotateRectifyParams(p.rectify, deltaDeg);
-        p.eraserStrokes = rotateNormalizedStrokes(p.eraserStrokes, deltaDeg);
-        const img = await loadImage(p.originalDataUrl);
-        p.processedDataUrl = await processPageImage(
-            img, p.corners, p.rotation, p.paperSize, p.filters, 1200, 0.93, p.cleanBorder, p.rectify, p.eraserStrokes
-        );
-        renderExportPagesStrip();
-        showToast(`Đã xoay Trang ${idx + 1}`);
-    }
-
-    async function autoFixSidewaysPages() {
-        if (!state.pages.length) return;
-        showToast('Đang kiểm tra hướng chữ các trang...', 4000);
-        let fixed = 0;
-        for (let i = 0; i < state.pages.length; i++) {
-            const p = state.pages[i];
-            const pImg = await loadImage(p.processedDataUrl);
-            const c = document.createElement('canvas');
-            c.width = pImg.width;
-            c.height = pImg.height;
-            c.getContext('2d').drawImage(pImg, 0, 0);
-            const geom = analyzeTextGeometryFromCanvas(c);
-            c.width = 0; c.height = 0;
-            if (geom.isSideways) {
-                await rotateExportPage(i, 90);
-                fixed++;
-            }
-        }
-        showToast(fixed > 0 ? `Đã tự động dựng đúng chiều ${fixed} trang ngang!` : 'Tất cả các trang đã đúng chiều chữ.');
-    }
-
-    function setSplitMode(mode) {
-        state.splitMode = mode;
-        const singleBtn = document.getElementById('split-mode-single');
-        const splitBtn = document.getElementById('split-mode-split');
-        const controls = document.getElementById('split-controls');
-        if (mode === 'single') {
-            singleBtn.className = 'py-2.5 px-2 rounded-xl text-xs font-bold border border-brand-600 bg-brand-50 text-brand-900';
-            splitBtn.className = 'py-2.5 px-2 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-600';
-            controls.classList.add('hidden');
-        } else {
-            splitBtn.className = 'py-2.5 px-2 rounded-xl text-xs font-bold border border-brand-600 bg-brand-50 text-brand-900';
-            singleBtn.className = 'py-2.5 px-2 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-600';
-            controls.classList.remove('hidden');
-            const inp = document.getElementById('split-ranges-input');
-            if (inp && !inp.value.trim()) {
-                inp.value = state.pages.length > 1 ? `1-${Math.ceil(state.pages.length / 2)}, ${Math.ceil(state.pages.length / 2) + 1}-${state.pages.length}` : '1-1';
-            }
-            updateSplitPreview();
-        }
-    }
-
-    function addRangeToInput() {
-        const fromVal = clamp(parseInt(document.getElementById('range-from').value, 10) || 1, 1, state.pages.length);
-        const toVal = clamp(parseInt(document.getElementById('range-to').value, 10) || fromVal, fromVal, state.pages.length);
-        const inp = document.getElementById('split-ranges-input');
-        const part = fromVal === toVal ? `${fromVal}` : `${fromVal}-${toVal}`;
-        inp.value = inp.value.trim() ? `${inp.value.trim()}, ${part}` : part;
-        updateSplitPreview();
-    }
-
-    function parseSplitRanges(raw, totalPages) {
-        const groups = [];
-        const tokens = (raw || '').split(',').map(s => s.trim()).filter(Boolean);
-        for (let i = 0; i < tokens.length; i++) {
-            const m = tokens[i].match(/^(\d+)(?:\s*-\s*(\d+))?$/);
-            if (!m) continue;
-            const a = clamp(parseInt(m[1], 10), 1, totalPages);
-            const b = clamp(m[2] ? parseInt(m[2], 10) : a, 1, totalPages);
-            const lo = Math.min(a, b), hi = Math.max(a, b);
-            const pages = [];
-            for (let p = lo; p <= hi; p++) pages.push(p - 1);
-            groups.push({ label: lo === hi ? `Tr${lo}` : `Tr${lo}-${hi}`, pages });
-        }
-        return groups;
-    }
-
-    function updateSplitPreview() {
-        const raw = document.getElementById('split-ranges-input').value;
-        const groups = parseSplitRanges(raw, state.pages.length);
-        const list = document.getElementById('split-preview-list');
-        if (!groups.length) {
-            list.innerHTML = '<p class="text-amber-700 font-semibold">Nhập khoảng trang hợp lệ (VD: 1-2, 3-5)</p>';
-            return;
-        }
-        const baseName = (document.getElementById('export-filename').value.trim() || 'Scan_BanQLDA').replace(/\.pdf$/i, '');
-        list.innerHTML = groups.map((g, i) =>
-            `<div class="flex justify-between text-slate-700"><span>File ${i + 1}: <b>${baseName}_${g.label}.pdf</b></span><span class="text-brand-700 font-bold">${g.pages.length} trang</span></div>`
-        ).join('');
-    }
-
-    async function executePdfExport() {
-        if (!state.pages.length) return;
-        if (!window.jspdf || !window.jspdf.jsPDF) {
-            showToast('Thư viện jsPDF chưa sẵn sàng, vui lòng tải lại trang', 3500);
-            return;
-        }
-
-        const btn = document.getElementById('btn-execute-export');
-        const originalLabel = btn.innerHTML;
-        btn.disabled = true;
-        btn.innerHTML = '<div class="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin"></div><span>Đang tạo file PDF chất lượng cao...</span>';
-
-        try {
-            const rawName = (document.getElementById('export-filename').value.trim() || `Scan_BanQLDA_${getTimestamp()}`).replace(/\.pdf$/i, '');
-            const paperFormat = document.getElementById('export-paper-format').value || 'a4';
-            const includeOcr = document.getElementById('toggle-include-ocr').checked;
-            const autoDrive = document.getElementById('toggle-auto-drive').checked;
-
-            const groups = state.splitMode === 'split'
-                ? parseSplitRanges(document.getElementById('split-ranges-input').value, state.pages.length)
-                : [{ label: '', pages: state.pages.map((_, i) => i) }];
-
-            if (!groups.length) {
-                showToast('Khoảng trang chia file chưa hợp lệ!', 3000);
-                return;
-            }
-
-            const dpiToMaxDim = { 150: 1240, 200: 1654, 300: 2350, 600: 3200 };
-            const dpiToQuality = { 150: 0.86, 200: 0.91, 300: 0.93, 600: 0.95 };
-            const maxDim = dpiToMaxDim[state.exportDpi] || 1654;
-            const jpegQ = dpiToQuality[state.exportDpi] || 0.91;
-
-            state.lastExportedBlobs = [];
-            const detailLines = [];
-            let driveUploadedCount = 0;
-
-            for (let gIdx = 0; gIdx < groups.length; gIdx++) {
-                const grp = groups[gIdx];
-                const fileName = grp.label ? `${rawName}_${grp.label}.pdf` : `${rawName}.pdf`;
-                const blob = await buildPdfBlobForRange(grp.pages, paperFormat, maxDim, jpegQ, includeOcr);
-                state.lastExportedBlobs.push({ fileName, blob });
-
-                // Trigger local download
-                const dlUrl = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = dlUrl;
-                a.download = fileName;
-                document.body.appendChild(a);
-                a.click();
-                a.remove();
-                setTimeout(() => URL.revokeObjectURL(dlUrl), 3000);
-
-                let driveNote = 'Đã tải về máy';
-                if (autoDrive && state.drive.accessToken && Date.now() < state.drive.tokenExpiry) {
-                    try {
-                        await uploadBlobToGoogleDrive(blob, fileName);
-                        driveUploadedCount++;
-                        driveNote = `Đã lưu Drive (${state.drive.folderName})`;
-                    } catch (e) {
-                        driveNote = 'Đã tải máy (lỗi upload Drive)';
-                    }
-                }
-
-                const sizeKb = Math.round(blob.size / 1024);
-                detailLines.push(`• <b>${fileName}</b> (${grp.pages.length} trang, ${sizeKb > 1024 ? (sizeKb / 1024).toFixed(2) + ' MB' : sizeKb + ' KB'}) — ${driveNote}`);
-                saveHistoryEntry({
-                    fileName,
-                    pages: grp.pages.length,
-                    dpi: state.exportDpi,
-                    time: new Date().toLocaleString('vi-VN'),
-                    driveSaved: driveNote.indexOf('Đã lưu Drive') === 0
-                });
-            }
-
-            const resultBox = document.getElementById('export-result-box');
-            document.getElementById('export-result-title').textContent =
-                driveUploadedCount > 0 ? `Đã xuất ${groups.length} file PDF & tự lưu Google Drive!` : `Đã xuất ${groups.length} file PDF thành công!`;
-            document.getElementById('export-result-details').innerHTML = detailLines.join('<br>');
-            resultBox.classList.remove('hidden');
-
-            const shareBtn = document.getElementById('btn-share-native');
-            const setupHintBtn = document.getElementById('btn-setup-drive-hint');
-            if (navigator.share) shareBtn.classList.remove('hidden');
-            else shareBtn.classList.add('hidden');
-            if (autoDrive && driveUploadedCount === 0) setupHintBtn.classList.remove('hidden');
-            else setupHintBtn.classList.add('hidden');
-
-            showToast('Xuất PDF hoàn tất!', 2800);
-        } catch (err) {
-            showToast('Lỗi xuất PDF: ' + (err && err.message ? err.message : 'Không xác định'), 4000);
-        } finally {
-            btn.disabled = false;
-            btn.innerHTML = originalLabel;
-        }
-    }
-
-    async function buildPdfBlobForRange(pageIndices, paperFormat, maxDim, jpegQ, includeOcr) {
-        const { jsPDF } = window.jspdf;
-        let pdf = null;
-        const ocrEntries = [];
-
-        for (let i = 0; i < pageIndices.length; i++) {
-            const p = state.pages[pageIndices[i]];
-            const img = await loadImage(p.originalDataUrl);
-            const totalRot = (((p.rotation || 0) + (state.exportRotation || 0)) % 360 + 360) % 360;
-            const rotRectify = rotateRectifyParams(p.rectify, state.exportRotation || 0);
-            const rotStrokes = rotateNormalizedStrokes(p.eraserStrokes, state.exportRotation || 0);
-
-            const hiResUrl = await processPageImage(
-                img, p.corners, totalRot, p.paperSize, p.filters, maxDim, jpegQ, p.cleanBorder, rotRectify, rotStrokes
-            );
-            const renderedImg = await loadImage(hiResUrl);
-            const isImgLandscape = renderedImg.width > renderedImg.height * 1.03;
-
-            let orient;
-            if (state.exportOrientMode === 'portrait') orient = 'portrait';
-            else if (state.exportOrientMode === 'landscape') orient = 'landscape';
-            else orient = isImgLandscape ? 'landscape' : 'portrait';
-
-            let pageFormatSpec = paperFormat;
-            if (paperFormat === 'auto') {
-                const mmW = (renderedImg.width / state.exportDpi) * 25.4;
-                const mmH = (renderedImg.height / state.exportDpi) * 25.4;
-                pageFormatSpec = [Math.max(50, mmW), Math.max(50, mmH)];
-            }
-
-            if (!pdf) {
-                pdf = new jsPDF({ orientation: orient, unit: 'mm', format: pageFormatSpec, compress: true });
-            } else {
-                pdf.addPage(pageFormatSpec, orient);
-            }
-
-            const pw = pdf.internal.pageSize.getWidth();
-            const ph = pdf.internal.pageSize.getHeight();
-            const scale = Math.min(pw / renderedImg.width, ph / renderedImg.height);
-            const drawW = renderedImg.width * scale;
-            const drawH = renderedImg.height * scale;
-            const offX = (pw - drawW) * 0.5;
-            const offY = (ph - drawH) * 0.5;
-
-            pdf.addImage(hiResUrl, 'JPEG', offX, offY, drawW, drawH, undefined, 'FAST');
-
-            if (includeOcr && p.ocrText && p.ocrText.trim()) {
-                ocrEntries.push({ pageNum: pageIndices[i] + 1, text: p.ocrText.trim() });
-            }
-        }
-
-        // Render Unicode Vietnamese OCR appendix as crisp raster pages (avoids Helvetica Vietnamese font garbling)
-        if (pdf && includeOcr && ocrEntries.length > 0) {
-            const appendixCanvases = renderVietnameseOcrAppendixCanvases(ocrEntries);
-            for (let k = 0; k < appendixCanvases.length; k++) {
-                pdf.addPage('a4', 'portrait');
-                const url = appendixCanvases[k].toDataURL('image/jpeg', 0.92);
-                pdf.addImage(url, 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
-                appendixCanvases[k].width = 0;
-                appendixCanvases[k].height = 0;
-            }
-        }
-
-        return pdf.output('blob');
-    }
-
-    function renderVietnameseOcrAppendixCanvases(entries) {
-        const canvases = [];
-        const cw = 1240, ch = 1754;
-        const marginX = 95, marginTop = 100, maxW = cw - marginX * 2, lineH = 34;
-
-        function newPage() {
-            const c = document.createElement('canvas');
-            c.width = cw;
-            c.height = ch;
-            const ctx = c.getContext('2d');
-            ctx.fillStyle = '#FFFFFF';
-            ctx.fillRect(0, 0, cw, ch);
-            ctx.fillStyle = '#0F4C81';
-            ctx.font = 'bold 28px Inter, Arial, sans-serif';
-            ctx.fillText('PHỤ LỤC VĂN BẢN OCR — BAN QLDA KHU VỰC BÌNH MINH', marginX, 68);
-            ctx.strokeStyle = '#CBD5E1';
-            ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.moveTo(marginX, 82); ctx.lineTo(cw - marginX, 82); ctx.stroke();
-            canvases.push(c);
-            return { c, ctx, y: marginTop + 26 };
-        }
-
-        let cur = newPage();
-        entries.forEach(entry => {
-            if (cur.y > ch - 130) cur = newPage();
-            cur.ctx.fillStyle = '#0F4C81';
-            cur.ctx.font = 'bold 24px Inter, Arial, sans-serif';
-            cur.ctx.fillText(`Trang ${entry.pageNum}:`, marginX, cur.y);
-            cur.y += 38;
-
-            cur.ctx.fillStyle = '#1E293B';
-            cur.ctx.font = '22px Inter, Arial, sans-serif';
-            const paragraphs = entry.text.split(/\r?\n/);
-            paragraphs.forEach(para => {
-                const words = para.split(/\s+/);
-                let line = '';
-                for (let wIdx = 0; wIdx < words.length; wIdx++) {
-                    const test = line ? `${line} ${words[wIdx]}` : words[wIdx];
-                    if (cur.ctx.measureText(test).width > maxW && line) {
-                        if (cur.y > ch - 90) {
-                            cur = newPage();
-                            cur.ctx.fillStyle = '#1E293B';
-                            cur.ctx.font = '22px Inter, Arial, sans-serif';
-                        }
-                        cur.ctx.fillText(line, marginX, cur.y);
-                        cur.y += lineH;
-                        line = words[wIdx];
-                    } else {
-                        line = test;
-                    }
-                }
-                if (line) {
-                    if (cur.y > ch - 90) {
-                        cur = newPage();
-                        cur.ctx.fillStyle = '#1E293B';
-                        cur.ctx.font = '22px Inter, Arial, sans-serif';
-                    }
-                    cur.ctx.fillText(line, marginX, cur.y);
-                    cur.y += lineH;
-                }
-            });
-            cur.y += 18;
-        });
-
-        return canvases;
-    }
-
-    async function shareLastExportedFiles() {
-        if (!state.lastExportedBlobs.length || !navigator.share) return;
-        try {
-            const files = state.lastExportedBlobs.map(item =>
-                new File([item.blob], item.fileName, { type: 'application/pdf' })
-            );
-            if (navigator.canShare && navigator.canShare({ files })) {
-                await navigator.share({
-                    title: 'Tài liệu Scan - Ban QLDA khu vực Bình Minh',
-                    files
-                });
-            } else {
-                showToast('Thiết bị không hỗ trợ chia sẻ trực tiếp file PDF', 3000);
-            }
-        } catch (err) {
-            if (err && err.name !== 'AbortError') {
-                showToast('Không thể mở hộp thoại chia sẻ', 2500);
-            }
-        }
-    }
-
-    // =========================================================================
-    // 12. GOOGLE DRIVE OAUTH & EXPORT HISTORY
-    // =========================================================================
-    function openDriveModal() {
-        document.getElementById('drive-folder-input').value = state.drive.folderName || 'Scan_BanQLDA_BinhMinh';
-        document.getElementById('drive-client-id-input').value = state.drive.clientId || '';
-        const connected = Boolean(state.drive.accessToken && Date.now() < state.drive.tokenExpiry);
-        document.getElementById('drive-connected-card').classList.toggle('hidden', !connected);
-        document.getElementById('drive-modal').classList.remove('hidden');
-    }
-
-    function closeDriveModal() {
-        document.getElementById('drive-modal').classList.add('hidden');
-    }
-
-    function saveDriveSettings() {
-        state.drive.folderName = (document.getElementById('drive-folder-input').value.trim() || 'Scan_BanQLDA_BinhMinh');
-        state.drive.clientId = document.getElementById('drive-client-id-input').value.trim();
-        try {
-            localStorage.setItem(STORAGE_KEYS.DRIVE_CFG, JSON.stringify({
-                folderName: state.drive.folderName,
-                clientId: state.drive.clientId
-            }));
-        } catch (_) {}
-        const sub = document.getElementById('export-drive-subtitle');
-        if (sub) sub.textContent = `Thư mục: ${state.drive.folderName}`;
-        updateDriveStatusUI();
-        showToast('Đã lưu cấu hình Google Drive');
-    }
-
-    function updateDriveStatusUI() {
-        const dot = document.getElementById('drive-status-dot');
-        const text = document.getElementById('drive-status-text');
-        const connected = Boolean(state.drive.accessToken && Date.now() < state.drive.tokenExpiry);
-        if (dot) dot.className = connected ? 'w-2 h-2 rounded-full bg-emerald-400' : 'w-2 h-2 rounded-full bg-amber-300';
-        if (text) text.textContent = connected ? 'Đã nối Drive' : 'Google Drive';
-    }
-
-    function connectGoogleDrive() {
-        saveDriveSettings();
-        if (!state.drive.clientId) {
-            showToast('Vui lòng nhập Google OAuth Client ID trước khi đăng nhập', 3500);
-            return;
-        }
-        if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
-            showToast('Đang tải thư viện Google Identity, vui lòng thử lại sau giây lát', 3500);
-            return;
-        }
-        try {
-            const client = window.google.accounts.oauth2.initTokenClient({
-                client_id: state.drive.clientId,
-                scope: 'https://www.googleapis.com/auth/drive.file',
-                callback: (resp) => {
-                    if (resp && resp.access_token) {
-                        state.drive.accessToken = resp.access_token;
-                        state.drive.tokenExpiry = Date.now() + ((resp.expires_in || 3500) * 1000);
-                        updateDriveStatusUI();
-                        document.getElementById('drive-connected-card').classList.remove('hidden');
-                        closeDriveModal();
-                        showToast('Kết nối Google Drive thành công!');
-                    } else {
-                        showToast('Đăng nhập Google Drive chưa hoàn tất', 3000);
-                    }
-                }
-            });
-            client.requestAccessToken();
-        } catch (err) {
-            showToast('Lỗi kết nối Google Drive: ' + err.message, 3500);
-        }
-    }
-
-    function disconnectGoogleDrive() {
-        state.drive.accessToken = null;
-        state.drive.tokenExpiry = 0;
-        updateDriveStatusUI();
-        document.getElementById('drive-connected-card').classList.add('hidden');
-        showToast('Đã ngắt kết nối Google Drive');
-    }
-
-    async function getOrCreateDriveFolder(folderName, token) {
-        const safeName = folderName.replace(/'/g, "\\'");
-        const q = encodeURIComponent(`mimeType='application/vnd.google-apps.folder' and name='${safeName}' and trashed=false`);
-        const searchResp = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)`, {
-            headers: { Authorization: `Bearer ${token}` }
-        });
-        if (!searchResp.ok) throw new Error('Không truy cập được Drive');
-        const data = await searchResp.json();
-        if (data.files && data.files.length > 0) return data.files[0].id;
-
-        const createResp = await fetch('https://www.googleapis.com/drive/v3/files', {
-            method: 'POST',
-            headers: {
-                Authorization: `Bearer ${token}`,
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ name: folderName, mimeType: 'application/vnd.google-apps.folder' })
-        });
-        if (!createResp.ok) throw new Error('Không tạo được thư mục trên Drive');
-        const created = await createResp.json();
-        return created.id;
-    }
-
-    async function uploadBlobToGoogleDrive(blob, fileName) {
-        const token = state.drive.accessToken;
-        const folderId = await getOrCreateDriveFolder(state.drive.folderName || 'Scan_BanQLDA_BinhMinh', token);
-        const metadata = { name: fileName, parents: [folderId], mimeType: 'application/pdf' };
-        const form = new FormData();
-        form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
-        form.append('file', blob);
-
-        const resp = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
-            method: 'POST',
-            headers: { Authorization: `Bearer ${token}` },
-            body: form
-        });
-        if (!resp.ok) throw new Error('Upload thất bại');
-        return resp.json();
-    }
-
-    function saveHistoryEntry(entry) {
-        try {
-            const raw = localStorage.getItem(STORAGE_KEYS.HISTORY);
-            const list = raw ? JSON.parse(raw) : [];
-            list.unshift(entry);
-            localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(list.slice(0, 12)));
-        } catch (_) {}
-    }
-
-    function renderHistory() {
-        const container = document.getElementById('history-list');
-        const clearBtn = document.getElementById('clear-history-btn');
-        if (!container) return;
-        let list = [];
-        try {
-            const raw = localStorage.getItem(STORAGE_KEYS.HISTORY);
-            list = raw ? JSON.parse(raw) : [];
-        } catch (_) {}
-
-        if (!list.length) {
-            if (clearBtn) clearBtn.classList.add('hidden');
-            container.innerHTML = '<div class="bg-white rounded-2xl p-4 border border-dashed border-slate-200 text-center text-xs text-slate-400">Chưa có tệp PDF nào được xuất gần đây</div>';
-            return;
-        }
-
-        if (clearBtn) clearBtn.classList.remove('hidden');
-        container.innerHTML = list.map(item => `
-            <div class="bg-white rounded-2xl p-3 border border-slate-200/80 flex items-center justify-between gap-3">
-                <div class="min-w-0">
-                    <p class="text-xs font-bold text-slate-800 truncate">${item.fileName}</p>
-                    <p class="text-[11px] text-slate-500">${item.pages} trang • ${item.dpi} DPI • ${item.time}</p>
-                </div>
-                <span class="px-2 py-1 rounded-lg text-[10px] font-bold shrink-0 ${item.driveSaved ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}">
-                    ${item.driveSaved ? 'Drive ✓' : 'Máy ✓'}
-                </span>
-            </div>
-        `).join('');
-    }
-
-    function clearHistory() {
-        try { localStorage.removeItem(STORAGE_KEYS.HISTORY); } catch (_) {}
-        renderHistory();
-        showToast('Đã xóa lịch sử xuất file');
-    }
-
-    // =========================================================================
-    // 13. INITIALIZATION & GLOBAL ERROR SAFETY
-    // =========================================================================
-    window.startCamera = startCamera;
-    window.stopCamera = stopCamera;
-    window.toggleStackMode = toggleStackMode;
-
-    window.addEventListener('error', (evt) => {
-        if (evt && evt.message) {
-            showToast('Cảnh báo hệ thống: ' + evt.message, 4000);
-        }
-    });
-
-    function initApp() {
-        initCropCanvasEvents();
-        initEraserCanvasEvents();
-        updateStackModeUI();
-        updateDriveStatusUI();
-        updateHomeBanner();
-        renderHistory();
-    }
-
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initApp);
-    } else {
-        initApp();
-    }
-</script>
-
-</body>
-</html>
+// ... existing code ... -->
