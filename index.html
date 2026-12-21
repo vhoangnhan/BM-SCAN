@@ -6,7 +6,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#0F4C81">
-    <title>BM Scan PDF v8.0 - Ban QLDA khu vực Bình Minh</title>
+    <title>BM Scan PDF v8.1 - Ban QLDA khu vực Bình Minh</title>
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -55,6 +55,7 @@
         }
         #app-shell {
             max-width: 520px;
+            min-height: 100vh;
             min-height: 100dvh;
             margin: 0 auto;
             background-color: #F4F7FA;
@@ -94,9 +95,12 @@
             animation: pulseRing 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
         }
         @keyframes pulseRing {
-            0% { transform: scale(0.99); box-shadow: 0 0 0 0 rgba(30, 107, 184, 0.45); }
-            70% { transform: scale(1); box-shadow: 0 0 0 12px rgba(30, 107, 184, 0); }
-            100% { transform: scale(0.99); box-shadow: 0 0 0 0 rgba(30, 107, 184, 0); }
+            0% { box-shadow: 0 0 0 0 rgba(30, 107, 184, 0.45); }
+            70% { box-shadow: 0 0 0 12px rgba(30, 107, 184, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(30, 107, 184, 0); }
+        }
+        .app-hidden {
+            display: none !important;
         }
         #crop-canvas, #eraser-canvas {
             touch-action: none;
@@ -122,7 +126,7 @@
                 </div>
                 <div class="truncate">
                     <h1 class="text-base font-extrabold tracking-tight leading-tight">
-                        BM Scan PDF <span class="text-[10px] font-bold bg-white/20 px-1.5 py-0.5 rounded-md align-middle ml-0.5">v8.0</span>
+                        BM Scan PDF <span class="text-[10px] font-bold bg-white/20 px-1.5 py-0.5 rounded-md align-middle ml-0.5">v8.1</span>
                     </h1>
                     <p class="text-[11px] text-blue-100 font-medium truncate">Ban QLDA khu vực Bình Minh</p>
                 </div>
@@ -160,12 +164,12 @@
             <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/80 space-y-3.5">
                 <div>
                     <h2 class="text-lg font-extrabold text-slate-800">Bắt đầu Scan tài liệu</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Bản chuẩn v8.0 • Khung chụp khớp 100% ảnh gốc • Chống méo chữ & giữ rõ dấu đỏ</p>
+                    <p class="text-xs text-slate-500 mt-0.5">Bản ổn định v8.1 • Khung chụp khớp 100% ảnh gốc • Chống méo chữ & giữ rõ dấu đỏ</p>
                 </div>
 
                 <!-- Big Primary Camera Button -->
-                <button type="button" onclick="startCamera()"
-                    class="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-brand-800 to-brand-600 text-white font-bold text-base shadow-lg shadow-brand-800/25 flex items-center justify-center gap-3 active:scale-[0.98] transition pulse-ring cursor-pointer">
+                <button type="button" id="btn-start-camera" onclick="startCamera()"
+                    class="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-brand-800 to-brand-600 text-white font-bold text-base shadow-lg shadow-brand-800/25 flex items-center justify-center gap-3 active:opacity-90 transition pulse-ring cursor-pointer">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -174,21 +178,30 @@
                 </button>
 
                 <!-- Secondary Actions Grid -->
-                <div class="grid grid-cols-2 gap-2.5">
+                <div class="grid grid-cols-3 gap-2">
+                    <button type="button" onclick="document.getElementById('native-camera-input').click()"
+                        class="py-3 px-2 rounded-2xl bg-brand-50 hover:bg-brand-100 text-brand-800 font-semibold text-xs flex flex-col items-center justify-center gap-1.5 active:opacity-80 transition border border-brand-200">
+                        <svg class="w-5 h-5 text-brand-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                        <span>Camera gốc</span>
+                    </button>
+
                     <button type="button" onclick="document.getElementById('gallery-input').click()"
-                        class="py-3 px-3 rounded-2xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 font-semibold text-xs flex flex-col items-center justify-center gap-1.5 active:scale-95 transition border border-slate-200">
+                        class="py-3 px-2 rounded-2xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 font-semibold text-xs flex flex-col items-center justify-center gap-1.5 active:opacity-80 transition border border-slate-200">
                         <svg class="w-5 h-5 text-brand-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                         </svg>
-                        <span>Chọn ảnh thư viện</span>
+                        <span>Thư viện ảnh</span>
                     </button>
 
                     <button type="button" onclick="loadSampleDocuments()"
-                        class="py-3 px-3 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-semibold text-xs flex flex-col items-center justify-center gap-1.5 active:scale-95 transition border border-amber-200">
+                        class="py-3 px-2 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-semibold text-xs flex flex-col items-center justify-center gap-1.5 active:opacity-80 transition border border-amber-200">
                         <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
                         </svg>
-                        <span>Dùng tài liệu mẫu</span>
+                        <span>Tài liệu mẫu</span>
                     </button>
                 </div>
 
@@ -652,7 +665,7 @@
 </div>
 
 <!-- ================= LIVE CAMERA OVERLAY ================= -->
-<div id="camera-overlay" class="hidden fixed inset-0 z-50 bg-black flex flex-col">
+<div id="camera-overlay" class="hidden app-hidden fixed inset-0 z-50 bg-black flex flex-col" style="display: none;">
     <!-- Top Camera Bar -->
     <div class="flex items-center justify-between px-4 py-3 bg-black/60 backdrop-blur text-white z-10">
         <button type="button" onclick="stopCamera()" class="p-2 rounded-full bg-white/15 active:scale-95">
@@ -696,8 +709,18 @@
             <div class="border-r border-white/20"></div><div class="border-r border-white/20"></div><div></div>
         </div>
 
+        <!-- Loading indicator while requesting camera permission -->
+        <div id="camera-loading-status" class="hidden app-hidden absolute inset-0 bg-slate-950/90 flex flex-col items-center justify-center p-6 text-center text-white space-y-3 z-10" style="display: none;">
+            <div class="w-9 h-9 border-4 border-white/25 border-t-brand-500 rounded-full animate-spin"></div>
+            <p class="text-sm font-bold">Đang mở Camera...</p>
+            <p class="text-xs text-slate-300 max-w-xs">Nếu trình duyệt hiện hộp thoại xin quyền Camera, vui lòng chọn <b>Cho phép (Allow)</b>.</p>
+            <button type="button" onclick="openNativeCameraFallback()" class="mt-2 px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold">
+                Chuyển nhanh sang Camera gốc điện thoại
+            </button>
+        </div>
+
         <!-- Fallback message if camera permission denied -->
-        <div id="camera-fallback" class="hidden absolute inset-0 bg-slate-900/95 flex flex-col items-center justify-center p-6 text-center text-white space-y-4">
+        <div id="camera-fallback" class="hidden app-hidden absolute inset-0 bg-slate-900/95 flex flex-col items-center justify-center p-6 text-center text-white space-y-4 z-20" style="display: none;">
             <div class="w-16 h-16 rounded-full bg-white/10 flex items-center justify-center">
                 <svg class="w-8 h-8 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/></svg>
             </div>
@@ -862,6 +885,7 @@
         cameraOrientation: 'auto', // 'auto' | 'portrait' | 'landscape'
         cameraGrid: true,
         cameraStream: null,
+        cameraOpen: false,
         cameraBatchCount: 0,
         liveDetectTimer: null,
         liveLastCorners: null,
@@ -988,7 +1012,9 @@
         } else if (view === 'workspace') {
             renderWorkspace();
         }
-        window.scrollTo({ top: 0, behavior: 'instant' });
+        try {
+            window.scrollTo(0, 0);
+        } catch (e) {}
     }
 
     function updateHomeBanner() {
@@ -1003,69 +1029,120 @@
         }
     }
 
-    // =========================================================================
-    // 3. LIVE CAMERA & IMAGE IMPORT
-    // =========================================================================
-    async function handleFilesSelected(event) {
-        const files = Array.from(event.target.files || []);
-        event.target.value = '';
-        if (!files.length) return;
+    function getUserMediaWithTimeout(constraints, timeoutMs) {
+        return new Promise((resolve, reject) => {
+            let settled = false;
+            const timer = setTimeout(() => {
+                if (!settled) {
+                    settled = true;
+                    reject(new Error('Camera phản hồi quá chậm'));
+                }
+            }, timeoutMs);
 
-        showToast(`Đang xử lý & căn thẳng ${files.length} ảnh...`, 4000);
-        try {
-            for (const file of files) {
-                const dataUrl = await readFileAsDataUrl(file);
-                await addImageToDocument(dataUrl);
-            }
-            updateHomeBanner();
-            if (files.length === 1 && state.pages.length === 1) {
-                openEditor(0, 'crop');
-                showToast('Đã tự bắt 4 góc — Kiểm tra hoặc bấm Lưu trang!');
-            } else {
-                navigateTo('workspace');
-                showToast(`Đã thêm ${files.length} trang thành công!`);
-            }
-        } catch (err) {
-            showToast('Lỗi xử lý ảnh: ' + err.message, 3000);
-        }
+            navigator.mediaDevices.getUserMedia(constraints).then((stream) => {
+                clearTimeout(timer);
+                if (settled) {
+                    stream.getTracks().forEach(t => t.stop());
+                    return;
+                }
+                settled = true;
+                resolve(stream);
+            }).catch((err) => {
+                clearTimeout(timer);
+                if (!settled) {
+                    settled = true;
+                    reject(err);
+                }
+            });
+        });
     }
 
     async function startCamera() {
+        if (state.cameraOpen) return;
         const overlay = document.getElementById('camera-overlay');
         const fallback = document.getElementById('camera-fallback');
+        const loading = document.getElementById('camera-loading-status');
         const video = document.getElementById('camera-video');
+        if (!overlay || !fallback || !video) return;
 
-        state.cameraBatchCount = 0;
-        state.liveLastCorners = null;
-        state.liveStableFrames = 0;
-        state.liveLocked = false;
-        updateBatchTrayUI();
-        updateCameraOrientationUI();
-        overlay.classList.remove('hidden');
-        fallback.classList.add('hidden');
-
+        state.cameraOpen = true;
         try {
+            state.cameraBatchCount = 0;
+            state.liveLastCorners = null;
+            state.liveStableFrames = 0;
+            state.liveLocked = false;
+            updateBatchTrayUI();
+            updateCameraOrientationUI();
+
+            // Explicitly show overlay without relying on Tailwind class specificity
+            overlay.classList.remove('hidden', 'app-hidden');
+            overlay.style.display = 'flex';
+            fallback.classList.add('hidden', 'app-hidden');
+            fallback.style.display = 'none';
+            if (loading) {
+                loading.classList.remove('hidden', 'app-hidden');
+                loading.style.display = 'flex';
+            }
+
             if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
                 throw new Error('Trình duyệt không hỗ trợ Camera trực tiếp');
             }
-            const stream = await navigator.mediaDevices.getUserMedia({
-                video: {
-                    facingMode: { ideal: 'environment' },
-                    width: { ideal: 1920 },
-                    height: { ideal: 1080 }
-                },
-                audio: false
-            });
+
+            // Progressive camera constraints for maximum iOS Safari & Android compatibility
+            const constraintList = [
+                { video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false },
+                { video: { facingMode: 'environment' }, audio: false },
+                { video: true, audio: false }
+            ];
+
+            let stream = null;
+            let lastErr = null;
+            for (let i = 0; i < constraintList.length; i++) {
+                try {
+                    stream = await getUserMediaWithTimeout(constraintList[i], 5500);
+                    if (stream) break;
+                } catch (e) {
+                    lastErr = e;
+                    if (e && (e.name === 'NotAllowedError' || e.name === 'PermissionDeniedError')) {
+                        break;
+                    }
+                }
+            }
+
+            if (!state.cameraOpen) {
+                if (stream) stream.getTracks().forEach(t => t.stop());
+                return;
+            }
+            if (!stream) {
+                throw lastErr || new Error('Không thể khởi động camera');
+            }
+
             state.cameraStream = stream;
+            video.setAttribute('playsinline', '');
+            video.setAttribute('webkit-playsinline', '');
+            video.muted = true;
             video.srcObject = stream;
             await video.play();
+
+            if (loading) {
+                loading.classList.add('hidden', 'app-hidden');
+                loading.style.display = 'none';
+            }
             startLiveCornerDetection();
         } catch (err) {
-            fallback.classList.remove('hidden');
+            if (loading) {
+                loading.classList.add('hidden', 'app-hidden');
+                loading.style.display = 'none';
+            }
+            if (state.cameraOpen) {
+                fallback.classList.remove('hidden', 'app-hidden');
+                fallback.style.display = 'flex';
+            }
         }
     }
 
     function stopCamera() {
+        state.cameraOpen = false;
         stopLiveCornerDetection();
         if (state.cameraStream) {
             state.cameraStream.getTracks().forEach(t => t.stop());
@@ -1073,8 +1150,21 @@
         }
         const video = document.getElementById('camera-video');
         if (video) video.srcObject = null;
+        const loading = document.getElementById('camera-loading-status');
+        if (loading) {
+            loading.classList.add('hidden', 'app-hidden');
+            loading.style.display = 'none';
+        }
+        const fallback = document.getElementById('camera-fallback');
+        if (fallback) {
+            fallback.classList.add('hidden', 'app-hidden');
+            fallback.style.display = 'none';
+        }
         const overlay = document.getElementById('camera-overlay');
-        if (overlay) overlay.classList.add('hidden');
+        if (overlay) {
+            overlay.classList.add('hidden', 'app-hidden');
+            overlay.style.display = 'none';
+        }
     }
 
     function setCameraMode(mode) {
@@ -2070,9 +2160,9 @@
         sCtx.drawImage(img, 0, 0, iw, ih);
         const srcPixels = sCtx.getImageData(0, 0, iw, ih).data;
         const inset = cleanBorder ? 0.01 : 0;
-        const skewRad = ((rectify?.skewAngle || 0) * Math.PI) / 180;
-        const kv = clamp(rectify?.keystoneV || 0, -0.25, 0.25);
-        const kh = clamp(rectify?.keystoneH || 0, -0.25, 0.25);
+        const skewRad = (((rectify && rectify.skewAngle) ? rectify.skewAngle : 0) * Math.PI) / 180;
+        const kv = clamp((rectify && rectify.keystoneV) ? rectify.keystoneV : 0, -0.25, 0.25);
+        const kh = clamp((rectify && rectify.keystoneH) ? rectify.keystoneH : 0, -0.25, 0.25);
 
         // FIXED V7.0: Correct perspective signs mapping Output Rect -> Source Quad
         // kv > 0 => bottom wider than top => pull top corners INWARD
@@ -2217,10 +2307,10 @@
 
     function applyDocumentFilter(data, w, h, filters) {
         const preset = filters.preset || 'stamp';
-        const shadowAmt = (filters.shadow ?? 70) / 100;
-        const textDark = (filters.textDark ?? 45) / 100;
-        const stampBoost = (filters.stampBoost ?? 65) / 100;
-        const sharpenAmt = (filters.sharpen ?? 45) / 100;
+        const shadowAmt = (filters.shadow != null ? filters.shadow : 70) / 100;
+        const textDark = (filters.textDark != null ? filters.textDark : 45) / 100;
+        const stampBoost = (filters.stampBoost != null ? filters.stampBoost : 65) / 100;
+        const sharpenAmt = (filters.sharpen != null ? filters.sharpen : 45) / 100;
 
         // Estimate local smooth paper illumination on a coarse 24x32 grid (removes shadows evenly)
         const gw = 24, gh = 32;
@@ -2567,9 +2657,9 @@
         editorState.paperSize = page.paperSize || 'a4';
         editorState.cleanBorder = page.cleanBorder !== false;
         editorState.rectify = {
-            skewAngle: page.rectify?.skewAngle || 0,
-            keystoneV: page.rectify?.keystoneV || 0,
-            keystoneH: page.rectify?.keystoneH || 0
+            skewAngle: (page.rectify && page.rectify.skewAngle) ? page.rectify.skewAngle : 0,
+            keystoneV: (page.rectify && page.rectify.keystoneV) ? page.rectify.keystoneV : 0,
+            keystoneH: (page.rectify && page.rectify.keystoneH) ? page.rectify.keystoneH : 0
         };
         editorState.filters = { ...DEFAULT_FILTERS, ...(page.filters || {}) };
         editorState.eraserStrokes = (page.eraserStrokes || []).map(s => ({
@@ -2677,7 +2767,7 @@
         // 4 Corner circles
         const r = Math.max(11, cw * 0.024);
         pts.forEach((pt, idx) => {
-            const isActive = editorState.activeHandle?.type === 'corner' && editorState.activeHandle.index === idx;
+            const isActive = Boolean(editorState.activeHandle && editorState.activeHandle.type === 'corner' && editorState.activeHandle.index === idx);
             ctx.beginPath();
             ctx.arc(pt.x, pt.y, isActive ? r * 1.25 : r, 0, Math.PI * 2);
             ctx.fillStyle = isActive ? '#10B981' : '#0EA5E9';
@@ -2688,7 +2778,7 @@
         });
 
         // Precision zoom magnifier loupe while dragging a corner
-        if (editorState.activeHandle?.type === 'corner') {
+        if (editorState.activeHandle && editorState.activeHandle.type === 'corner') {
             const idx = editorState.activeHandle.index;
             const cNorm = editorState.corners[idx];
             const loupeR = Math.max(46, Math.min(72, cw * 0.14));
@@ -3170,747 +3260,30 @@
     }
 
     // =========================================================================
-    // 9. VIETNAMESE OCR (TESSERACT.JS CLIENT-SIDE)
+    // 13. INITIALIZATION & GLOBAL ERROR SAFETY
     // =========================================================================
-    async function openOcrModal(target) {
-        if (!state.pages.length) {
-            showToast('Chưa có trang tài liệu để quét OCR');
-            return;
+    window.startCamera = startCamera;
+    window.stopCamera = stopCamera;
+
+    window.addEventListener('error', (evt) => {
+        if (evt && evt.message) {
+            showToast('Cảnh báo hệ thống: ' + evt.message, 4000);
         }
-        state.ocrTarget = target;
-        const modal = document.getElementById('ocr-modal');
-        const loading = document.getElementById('ocr-loading');
-        const loadingText = document.getElementById('ocr-loading-text');
-        const content = document.getElementById('ocr-content-area');
-        const textarea = document.getElementById('ocr-textarea');
+    });
 
-        modal.classList.remove('hidden');
-        loading.classList.remove('hidden');
-        content.classList.add('hidden');
-
-        try {
-            if (typeof Tesseract === 'undefined') {
-                throw new Error('Thư viện OCR đang tải, vui lòng thử lại sau 2 giây');
-            }
-
-            const indices = target === 'all'
-                ? state.pages.map((_, i) => i)
-                : [target];
-
-            const results = [];
-            for (let k = 0; k < indices.length; k++) {
-                const idx = indices[k];
-                const page = state.pages[idx];
-                loadingText.textContent = `Đang nhận diện Trang ${idx + 1}/${state.pages.length}...`;
-
-                const { data } = await Tesseract.recognize(page.processedDataUrl, 'vie', {
-                    logger: (m) => {
-                        if (m.status === 'recognizing text') {
-                            loadingText.textContent = `Đang đọc chữ Trang ${idx + 1} (${Math.round((m.progress || 0) * 100)}%)...`;
-                        }
-                    }
-                });
-                const cleanText = (data.text || '').trim();
-                page.ocrText = cleanText;
-                results.push(indices.length > 1 ? `--- TRANG ${idx + 1} ---\n${cleanText}` : cleanText);
-            }
-
-            textarea.value = results.join('\n\n');
-            loading.classList.add('hidden');
-            content.classList.remove('hidden');
-            renderWorkspace();
-        } catch (err) {
-            loading.classList.add('hidden');
-            content.classList.remove('hidden');
-            textarea.value = `Không thể chạy OCR tự động: ${err.message}\nBạn có thể nhập hoặc dán nội dung thủ công tại đây.`;
-        }
-    }
-
-    function closeOcrModal() {
-        document.getElementById('ocr-modal').classList.add('hidden');
-    }
-
-    async function copyOcrText() {
-        const text = document.getElementById('ocr-textarea').value;
-        try {
-            await navigator.clipboard.writeText(text);
-            showToast('Đã sao chép văn bản OCR!');
-        } catch (_) {
-            showToast('Không thể truy cập clipboard tự động');
-        }
-    }
-
-    function downloadOcrTxt() {
-        const text = document.getElementById('ocr-textarea').value;
-        const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
-        triggerBrowserDownload(blob, `OCR_BanQLDA_${getTimestamp()}.txt`);
-        showToast('Đã tải tệp văn bản .txt');
-    }
-
-    function saveOcrEdits() {
-        const text = document.getElementById('ocr-textarea').value;
-        if (typeof state.ocrTarget === 'number' && state.pages[state.ocrTarget]) {
-            state.pages[state.ocrTarget].ocrText = text;
-        } else if (state.pages.length > 0) {
-            state.pages[0].ocrText = text;
-        }
-        renderWorkspace();
-        closeOcrModal();
-        showToast('Đã lưu nội dung OCR');
-    }
-
-    // =========================================================================
-    // 10. EXPORT PDF (DPI, ROTATION, PAGE SPLIT, AUTO GOOGLE DRIVE)
-    // =========================================================================
-    function openExportView() {
-        if (!state.pages.length) {
-            showToast('Chưa có trang tài liệu nào để xuất PDF');
-            return;
-        }
-        const filenameInput = document.getElementById('export-filename');
-        if (!filenameInput.value.trim()) {
-            filenameInput.value = `Scan_BanQLDA_${getTimestamp()}`;
-        }
-        document.getElementById('range-from').max = state.pages.length;
-        document.getElementById('range-to').max = state.pages.length;
-        document.getElementById('range-to').value = state.pages.length;
-        document.getElementById('split-ranges-input').value = `1-${state.pages.length}`;
-        document.getElementById('export-result-box').classList.add('hidden');
-        document.getElementById('export-drive-subtitle').textContent = `Thư mục: ${state.drive.folderName}`;
-
-        selectDpi(state.exportDpi);
-        setExportRotation(state.exportRotation);
-        setExportOrientMode(state.exportOrientMode);
-        renderExportPagesStrip();
-        updateSplitPreview();
-        navigateTo('export');
-    }
-
-    function prependFilename(prefix) {
-        const input = document.getElementById('export-filename');
-        const cleaned = input.value.replace(/^(CongVan_|HoSo_|BienBan_|ToTrinh_)/, '');
-        input.value = prefix + cleaned;
-    }
-
-    function selectDpi(dpi) {
-        state.exportDpi = dpi;
-        document.querySelectorAll('.dpi-btn').forEach(btn => {
-            const active = parseInt(btn.dataset.dpi, 10) === dpi;
-            btn.className = active
-                ? 'dpi-btn p-2.5 rounded-xl border text-left transition border-brand-600 bg-brand-50 ring-1 ring-brand-600'
-                : 'dpi-btn p-2.5 rounded-xl border text-left transition border-slate-200 bg-white';
-        });
-        const mbPerPage = { 150: 0.25, 200: 0.45, 300: 0.85, 600: 2.1 }[dpi] || 0.45;
-        const est = Math.max(0.1, state.pages.length * mbPerPage).toFixed(1);
-        document.getElementById('est-size-badge').textContent = `Ước tính: ~${est} MB`;
-    }
-
-    function setExportRotation(deg) {
-        state.exportRotation = deg;
-        document.querySelectorAll('.exprot-btn').forEach(btn => {
-            const active = parseInt(btn.dataset.exprot, 10) === deg;
-            btn.className = active
-                ? 'exprot-btn py-2 px-1 rounded-xl text-[11px] font-bold border border-brand-600 bg-brand-50 text-brand-900'
-                : 'exprot-btn py-2 px-1 rounded-xl text-[11px] font-semibold border border-slate-200 bg-white text-slate-600';
-        });
-        renderExportPagesStrip();
-    }
-
-    function setExportOrientMode(mode) {
-        state.exportOrientMode = mode;
-        document.querySelectorAll('.exporient-btn').forEach(btn => {
-            const active = btn.dataset.orient === mode;
-            btn.className = active
-                ? 'exporient-btn py-2 px-1 rounded-xl text-[11px] font-bold border border-brand-600 bg-brand-50 text-brand-900'
-                : 'exporient-btn py-2 px-1 rounded-xl text-[11px] font-semibold border border-slate-200 bg-white text-slate-600';
-        });
-    }
-
-    function renderExportPagesStrip() {
-        const strip = document.getElementById('export-pages-strip');
-        if (!strip) return;
-        strip.innerHTML = state.pages.map((p, idx) => `
-            <div class="w-20 shrink-0 bg-slate-50 border ${p.autoLocked === false ? 'border-amber-400' : 'border-slate-200'} rounded-xl p-1.5 flex flex-col items-center gap-1">
-                <div class="w-full aspect-[3/4] bg-white rounded-lg overflow-hidden flex items-center justify-center border border-slate-100 relative">
-                    <img src="${p.processedDataUrl}" alt="Trang ${idx + 1}" class="max-w-full max-h-full object-contain transition-transform"
-                         style="transform: rotate(${state.exportRotation}deg)">
-                    ${p.autoLocked === false ? `<span class="absolute bottom-0 inset-x-0 bg-amber-500/90 text-white text-[8px] font-bold text-center py-0.5">Xem góc</span>` : ''}
-                </div>
-                <span class="text-[10px] font-bold text-slate-600">Tr. ${idx + 1}</span>
-                <div class="grid grid-cols-2 gap-1 w-full">
-                    <button type="button" onclick="rotateExportPage(${idx}, -90)" class="py-0.5 rounded bg-white border border-slate-200 text-[11px] font-bold text-slate-700 active:scale-90">↺</button>
-                    <button type="button" onclick="rotateExportPage(${idx}, 90)" class="py-0.5 rounded bg-white border border-slate-200 text-[11px] font-bold text-slate-700 active:scale-90">↻</button>
-                </div>
-            </div>
-        `).join('');
-    }
-
-    async function rotateExportPage(idx, deltaDeg) {
-        await rotatePageQuick(idx, deltaDeg);
-        renderExportPagesStrip();
-    }
-
-    async function autoFixSidewaysPages() {
-        showToast('Đang kiểm tra chiều chữ từng trang...', 3000);
-        let fixed = 0;
-        for (let i = 0; i < state.pages.length; i++) {
-            const p = state.pages[i];
-            const img = await loadImage(p.processedDataUrl);
-            const c = document.createElement('canvas');
-            const scale = Math.min(1, 480 / Math.max(img.width, img.height));
-            c.width = Math.round(img.width * scale);
-            c.height = Math.round(img.height * scale);
-            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-            const info = analyzeTextGeometryFromCanvas(c);
-            if (info.isSideways) {
-                await rotatePageQuick(i, 90);
-                fixed++;
-            }
-        }
-        renderExportPagesStrip();
-        showToast(fixed > 0 ? `Đã tự dựng lại ${fixed} trang bị xoay ngang!` : 'Tất cả trang đã đúng chiều chữ!');
-    }
-
-    function setSplitMode(mode) {
-        state.splitMode = mode;
-        const singleBtn = document.getElementById('split-mode-single');
-        const splitBtn = document.getElementById('split-mode-split');
-        const controls = document.getElementById('split-controls');
-
-        if (mode === 'single') {
-            singleBtn.className = 'py-2.5 px-2 rounded-xl text-xs font-bold border border-brand-600 bg-brand-50 text-brand-900';
-            splitBtn.className = 'py-2.5 px-2 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-600';
-            controls.classList.add('hidden');
-        } else {
-            splitBtn.className = 'py-2.5 px-2 rounded-xl text-xs font-bold border border-brand-600 bg-brand-50 text-brand-900';
-            singleBtn.className = 'py-2.5 px-2 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-600';
-            controls.classList.remove('hidden');
-            updateSplitPreview();
-        }
-    }
-
-    function addRangeToInput() {
-        const from = clamp(parseInt(document.getElementById('range-from').value, 10) || 1, 1, state.pages.length);
-        const to = clamp(parseInt(document.getElementById('range-to').value, 10) || from, from, state.pages.length);
-        const input = document.getElementById('split-ranges-input');
-        const token = from === to ? `${from}` : `${from}-${to}`;
-        input.value = input.value.trim() ? `${input.value.trim()}, ${token}` : token;
-        updateSplitPreview();
-    }
-
-    function parseSplitRanges(raw, maxPages) {
-        const chunks = raw.split(',').map(s => s.trim()).filter(Boolean);
-        const parsed = [];
-        chunks.forEach(chunk => {
-            const m = chunk.match(/^(\d+)\s*(?:-\s*(\d+))?$/);
-            if (!m) return;
-            let a = clamp(parseInt(m[1], 10), 1, maxPages);
-            let b = m[2] ? clamp(parseInt(m[2], 10), 1, maxPages) : a;
-            if (a > b) [a, b] = [b, a];
-            const idxs = [];
-            for (let p = a; p <= b; p++) idxs.push(p - 1);
-            parsed.push({ label: a === b ? `p${a}` : `p${a}-${b}`, pageIndices: idxs });
-        });
-        return parsed;
-    }
-
-    function updateSplitPreview() {
-        const list = document.getElementById('split-preview-list');
-        const baseName = (document.getElementById('export-filename').value.trim() || 'Scan_BanQLDA').replace(/\.pdf$/i, '');
-        const ranges = parseSplitRanges(document.getElementById('split-ranges-input').value, state.pages.length);
-        if (!ranges.length) {
-            list.innerHTML = `<p class="text-red-600 font-semibold">Khoảng trang chưa hợp lệ (tổng ${state.pages.length} trang)</p>`;
-            return;
-        }
-        list.innerHTML = ranges.map((r, i) => `
-            <div class="flex items-center justify-between text-slate-700">
-                <span class="font-bold truncate">${i + 1}. ${baseName}_${r.label}.pdf</span>
-                <span class="text-slate-500 shrink-0">${r.pageIndices.length} trang</span>
-            </div>
-        `).join('');
-    }
-
-    async function executePdfExport() {
-        if (!state.pages.length) return;
-        const btn = document.getElementById('btn-execute-export');
-        btn.disabled = true;
-        btn.innerHTML = `<div class="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin"></div><span>Đang tạo PDF (${state.exportDpi} DPI)...</span>`;
-
-        try {
-            const { jsPDF } = window.jspdf;
-            const baseName = (document.getElementById('export-filename').value.trim() || `Scan_BanQLDA_${getTimestamp()}`).replace(/\.pdf$/i, '');
-            const paperFormat = document.getElementById('export-paper-format').value;
-            const includeOcr = document.getElementById('toggle-include-ocr').checked;
-            const autoDrive = document.getElementById('toggle-auto-drive').checked;
-
-            const dpiPixels = { 150: 1240, 200: 1654, 300: 2480, 600: 3508 }[state.exportDpi] || 1654;
-            const jpegQuality = state.exportDpi >= 300 ? 0.94 : 0.90;
-
-            const groups = state.splitMode === 'split'
-                ? parseSplitRanges(document.getElementById('split-ranges-input').value, state.pages.length)
-                : [{ label: '', pageIndices: state.pages.map((_, i) => i) }];
-
-            if (!groups.length) {
-                showToast('Vui lòng nhập khoảng trang hợp lệ!');
-                return;
-            }
-
-            state.lastExportedBlobs = [];
-            const detailsLines = [];
-
-            for (const grp of groups) {
-                const filename = grp.label ? `${baseName}_${grp.label}.pdf` : `${baseName}.pdf`;
-                let doc = null;
-
-                for (let k = 0; k < grp.pageIndices.length; k++) {
-                    const p = state.pages[grp.pageIndices[k]];
-                    const origImg = await loadImage(p.originalDataUrl);
-                    const totalRot = (((p.rotation || 0) + state.exportRotation) % 360 + 360) % 360;
-                    const effRectify = rotateRectifyParams(p.rectify, state.exportRotation);
-                    const effStrokes = rotateNormalizedStrokes(p.eraserStrokes, state.exportRotation);
-
-                    const hiResUrl = await processPageImage(
-                        origImg, p.corners, totalRot, p.paperSize, p.filters,
-                        dpiPixels, jpegQuality, p.cleanBorder, effRectify, effStrokes
-                    );
-                    const hiImg = await loadImage(hiResUrl);
-                    const imgIsLandscape = hiImg.width > hiImg.height * 1.03;
-
-                    const orient = state.exportOrientMode === 'auto'
-                        ? (imgIsLandscape ? 'landscape' : 'portrait')
-                        : state.exportOrientMode;
-
-                    const fmt = paperFormat === 'auto'
-                        ? [hiImg.width * 0.264583, hiImg.height * 0.264583]
-                        : paperFormat;
-
-                    if (!doc) {
-                        doc = new jsPDF({ orientation: orient, unit: 'mm', format: fmt, compress: true });
-                    } else {
-                        doc.addPage(fmt, orient);
-                    }
-
-                    const pageW = doc.internal.pageSize.getWidth();
-                    const pageH = doc.internal.pageSize.getHeight();
-                    const scale = Math.min(pageW / hiImg.width, pageH / hiImg.height);
-                    const drawW = hiImg.width * scale;
-                    const drawH = hiImg.height * scale;
-                    const ox = (pageW - drawW) * 0.5;
-                    const oy = (pageH - drawH) * 0.5;
-
-                    doc.addImage(hiResUrl, 'JPEG', ox, oy, drawW, drawH, undefined, 'FAST');
-                }
-                // Optional OCR appendix page (rendered via Canvas for 100% crisp Vietnamese Unicode fonts)
-                if (includeOcr && doc) {
-                    const ocrLines = grp.pageIndices
-                        .map(idx => state.pages[idx].ocrText ? `--- TRANG ${idx + 1} ---\n${state.pages[idx].ocrText}` : '')
-                        .filter(Boolean);
-                    if (ocrLines.length) {
-                        const ocrPages = renderVietnameseOcrPages(ocrLines.join('\n\n'));
-                        ocrPages.forEach(ocrDataUrl => {
-                            doc.addPage('a4', 'portrait');
-                            doc.addImage(ocrDataUrl, 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
-                        });
-                    }
-                }
-
-                const pdfBlob = doc.output('blob');
-                state.lastExportedBlobs.push({ filename, blob: pdfBlob });
-                triggerBrowserDownload(pdfBlob, filename);
-
-                let driveStatus = 'Đã lưu về máy';
-                if (autoDrive && isDriveConnected()) {
-                    try {
-                        await uploadBlobToGoogleDrive(pdfBlob, filename);
-                        driveStatus = `Đã lưu máy & Google Drive (${state.drive.folderName})`;
-                    } catch (dErr) {
-                        driveStatus = `Đã lưu máy (Lỗi Drive: ${dErr.message})`;
-                    }
-                }
-                detailsLines.push(`• <b>${filename}</b> (${(pdfBlob.size / 1024 / 1024).toFixed(2)} MB) — ${driveStatus}`);
-                addHistoryEntry({
-                    filename,
-                    pages: grp.pageIndices.length,
-                    dpi: state.exportDpi,
-                    sizeMb: (pdfBlob.size / 1024 / 1024).toFixed(2),
-                    time: new Date().toLocaleString('vi-VN'),
-                    driveSaved: autoDrive && isDriveConnected()
-                });
-            }
-
-            // Show result card
-            document.getElementById('export-result-box').classList.remove('hidden');
-            document.getElementById('export-result-title').textContent = `Đã xuất ${state.lastExportedBlobs.length} file PDF thành công!`;
-            document.getElementById('export-result-details').innerHTML = detailsLines.join('<br>');
-
-            const shareBtn = document.getElementById('btn-share-native');
-            const hintBtn = document.getElementById('btn-setup-drive-hint');
-            if (navigator.share) shareBtn.classList.remove('hidden');
-            if (!isDriveConnected()) hintBtn.classList.remove('hidden');
-            else hintBtn.classList.add('hidden');
-
-            showToast('Xuất file PDF hoàn tất!');
-        } catch (err) {
-            showToast('Lỗi xuất PDF: ' + err.message, 3500);
-        } finally {
-            btn.disabled = false;
-            btn.innerHTML = `<span>Xuất file PDF ngay</span>`;
-        }
-    }
-
-    function renderVietnameseOcrPages(fullText) {
-        const pageW = 1240, pageH = 1754;
-        const marginX = 85, marginTop = 120, marginBottom = 90;
-        const maxWidth = pageW - marginX * 2;
-        const lineHeight = 34;
-
-        const c = document.createElement('canvas');
-        c.width = pageW;
-        c.height = pageH;
-        const ctx = c.getContext('2d');
-        ctx.font = '24px Inter, -apple-system, BlinkMacSystemFont, sans-serif';
-
-        // Word-wrap paragraphs cleanly for Vietnamese text
-        const wrappedLines = [];
-        fullText.split('\n').forEach(para => {
-            if (!para.trim()) {
-                wrappedLines.push('');
-                return;
-            }
-            const words = para.split(/\s+/);
-            let line = '';
-            words.forEach(word => {
-                const test = line ? `${line} ${word}` : word;
-                if (ctx.measureText(test).width > maxWidth && line) {
-                    wrappedLines.push(line);
-                    line = word;
-                } else {
-                    line = test;
-                }
-            });
-            if (line) wrappedLines.push(line);
-        });
-
-        const pages = [];
-        const linesPerPage = Math.floor((pageH - marginTop - marginBottom) / lineHeight);
-        for (let start = 0; start < wrappedLines.length; start += linesPerPage) {
-            ctx.fillStyle = '#FFFFFF';
-            ctx.fillRect(0, 0, pageW, pageH);
-
-            ctx.fillStyle = '#0F4C81';
-            ctx.font = 'bold 26px Inter, -apple-system, BlinkMacSystemFont, sans-serif';
-            ctx.fillText('VĂN BẢN NHẬN DIỆN OCR — BAN QLDA KHU VỰC BÌNH MINH', marginX, 72);
-            ctx.strokeStyle = '#CBD5E1';
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.moveTo(marginX, 90);
-            ctx.lineTo(pageW - marginX, 90);
-            ctx.stroke();
-
-            ctx.fillStyle = '#1E293B';
-            ctx.font = '24px Inter, -apple-system, BlinkMacSystemFont, sans-serif';
-            const chunk = wrappedLines.slice(start, start + linesPerPage);
-            chunk.forEach((txt, idx) => {
-                ctx.fillText(txt, marginX, marginTop + idx * lineHeight);
-            });
-            pages.push(c.toDataURL('image/jpeg', 0.90));
-        }
-
-        c.width = 0;
-        c.height = 0;
-        return pages;
-    }
-
-    function triggerBrowserDownload(blob, filename) {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 4000);
-    }
-
-    async function shareLastExportedFiles() {
-        if (!state.lastExportedBlobs.length || !navigator.share) return;
-        try {
-            const files = state.lastExportedBlobs.map(item => new File([item.blob], item.filename, { type: 'application/pdf' }));
-            if (navigator.canShare && navigator.canShare({ files })) {
-                await navigator.share({ files, title: 'Tài liệu scan - Ban QLDA khu vực Bình Minh' });
-            } else {
-                showToast('Trình duyệt không hỗ trợ chia sẻ tệp trực tiếp, file đã được tải về máy.');
-            }
-        } catch (_) {}
-    }
-
-    // =========================================================================
-    // 11. GOOGLE DRIVE PERSONAL INTEGRATION
-    // =========================================================================
-    function isDriveConnected() {
-        return Boolean(state.drive.accessToken && Date.now() < state.drive.tokenExpiry);
-    }
-
-    function updateDriveStatusUI() {
-        const dot = document.getElementById('drive-status-dot');
-        const txt = document.getElementById('drive-status-text');
-        const card = document.getElementById('drive-connected-card');
-        if (isDriveConnected()) {
-            dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-            txt.textContent = 'Drive: Đã bật';
-            if (card) card.classList.remove('hidden');
-        } else {
-            dot.className = 'w-2 h-2 rounded-full bg-amber-300';
-            txt.textContent = 'Google Drive';
-            if (card) card.classList.add('hidden');
-        }
-    }
-
-    function openDriveModal() {
-        document.getElementById('drive-folder-input').value = state.drive.folderName;
-        document.getElementById('drive-client-id-input').value = state.drive.clientId;
-        updateDriveStatusUI();
-        document.getElementById('drive-modal').classList.remove('hidden');
-    }
-
-    function closeDriveModal() {
-        document.getElementById('drive-modal').classList.add('hidden');
-    }
-
-    function saveDriveSettings() {
-        state.drive.folderName = document.getElementById('drive-folder-input').value.trim() || 'Scan_BanQLDA_BinhMinh';
-        state.drive.clientId = document.getElementById('drive-client-id-input').value.trim();
-        localStorage.setItem(STORAGE_KEYS.DRIVE_CFG, JSON.stringify({
-            clientId: state.drive.clientId,
-            folderName: state.drive.folderName
-        }));
-        document.getElementById('export-drive-subtitle').textContent = `Thư mục: ${state.drive.folderName}`;
-        showToast('Đã lưu cấu hình Google Drive');
-    }
-
-    function connectGoogleDrive() {
-        saveDriveSettings();
-        if (!state.drive.clientId) {
-            showToast('Vui lòng nhập Google OAuth Client ID trước khi đăng nhập', 3000);
-            return;
-        }
-        if (typeof google === 'undefined' || !google.accounts || !google.accounts.oauth2) {
-            showToast('Dịch vụ đăng nhập Google chưa sẵn sàng (cần kết nối mạng HTTPS)', 3000);
-            return;
-        }
-        const tokenClient = google.accounts.oauth2.initTokenClient({
-            client_id: state.drive.clientId,
-            scope: 'https://www.googleapis.com/auth/drive.file',
-            callback: (resp) => {
-                if (resp.error) {
-                    showToast('Đăng nhập Google thất bại: ' + resp.error, 3000);
-                    return;
-                }
-                state.drive.accessToken = resp.access_token;
-                state.drive.tokenExpiry = Date.now() + (resp.expires_in || 3500) * 1000;
-                updateDriveStatusUI();
-                closeDriveModal();
-                showToast('Đã kết nối Google Drive cá nhân thành công!');
-            }
-        });
-        tokenClient.requestAccessToken({ prompt: 'consent' });
-    }
-
-    function disconnectGoogleDrive() {
-        state.drive.accessToken = null;
-        state.drive.tokenExpiry = 0;
-        updateDriveStatusUI();
-        showToast('Đã ngắt kết nối Google Drive');
-    }
-
-    async function ensureDriveFolder(folderName) {
-        const q = encodeURIComponent(`mimeType='application/vnd.google-apps.folder' and name='${folderName.replace(/'/g, "\\'")}' and trashed=false`);
-        const listRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)`, {
-            headers: { Authorization: `Bearer ${state.drive.accessToken}` }
-        });
-        const listData = await listRes.json();
-        if (listData.files && listData.files.length > 0) return listData.files[0].id;
-
-        const createRes = await fetch('https://www.googleapis.com/drive/v3/files', {
-            method: 'POST',
-            headers: {
-                Authorization: `Bearer ${state.drive.accessToken}`,
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ name: folderName, mimeType: 'application/vnd.google-apps.folder' })
-        });
-        const created = await createRes.json();
-        return created.id;
-    }
-
-    async function uploadBlobToGoogleDrive(blob, filename) {
-        const folderId = await ensureDriveFolder(state.drive.folderName);
-        const metadata = { name: filename, mimeType: 'application/pdf', parents: [folderId] };
-        const form = new FormData();
-        form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
-        form.append('file', blob);
-
-        const res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
-            method: 'POST',
-            headers: { Authorization: `Bearer ${state.drive.accessToken}` },
-            body: form
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return await res.json();
-    }
-
-    // =========================================================================
-    // 12. HISTORY & SAMPLE DOCUMENT GENERATOR
-    // =========================================================================
-    function getHistory() {
-        try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY) || '[]'); }
-        catch (_) { return []; }
-    }
-
-    function addHistoryEntry(entry) {
-        const list = getHistory();
-        list.unshift(entry);
-        localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(list.slice(0, 15)));
-    }
-
-    function clearHistory() {
-        localStorage.removeItem(STORAGE_KEYS.HISTORY);
-        renderHistory();
-        showToast('Đã xóa lịch sử xuất PDF');
-    }
-
-    function renderHistory() {
-        const list = getHistory();
-        const container = document.getElementById('history-list');
-        const clearBtn = document.getElementById('clear-history-btn');
-        if (!list.length) {
-            clearBtn.classList.add('hidden');
-            container.innerHTML = `<div class="bg-white rounded-2xl p-4 text-center text-xs text-slate-400 border border-slate-200/70">Chưa có tệp PDF nào được xuất gần đây</div>`;
-            return;
-        }
-        clearBtn.classList.remove('hidden');
-        container.innerHTML = list.map(item => `
-            <div class="bg-white rounded-2xl p-3 border border-slate-200/80 flex items-center justify-between gap-2 shadow-xs">
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="w-9 h-9 rounded-xl bg-red-50 text-red-600 font-extrabold text-[10px] flex items-center justify-center shrink-0">PDF</div>
-                    <div class="min-w-0">
-                        <p class="text-xs font-bold text-slate-800 truncate">${item.filename}</p>
-                        <p class="text-[10px] text-slate-500">${item.pages} trang • ${item.dpi} DPI • ${item.sizeMb} MB • ${item.time}</p>
-                    </div>
-                </div>
-                ${item.driveSaved ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 shrink-0">Drive</span>` : ''}
-            </div>
-        `).join('');
-    }
-
-    async function loadSampleDocuments() {
-        showToast('Đang tạo tài liệu mẫu có dấu đỏ để kiểm thử...', 2500);
-
-        // Generate realistic slightly tilted A4 administrative document on dark wood desk
-        const c = document.createElement('canvas');
-        c.width = 900;
-        c.height = 1200;
-        const ctx = c.getContext('2d');
-
-        // Dark desk background
-        ctx.fillStyle = '#3B2F2F';
-        ctx.fillRect(0, 0, c.width, c.height);
-
-        // Slightly tilted paper sheet
-        ctx.save();
-        ctx.translate(450, 600);
-        ctx.rotate(-0.045);
-
-        // Soft paper shadow
-        ctx.shadowColor = 'rgba(0,0,0,0.45)';
-        ctx.shadowBlur = 22;
-        ctx.fillStyle = '#F7F6F1';
-        ctx.fillRect(-355, -500, 710, 1000);
-        ctx.shadowBlur = 0;
-
-        // Uneven lighting gradient to test shadow removal
-        const grad = ctx.createLinearGradient(-355, -500, 355, 500);
-        grad.addColorStop(0, 'rgba(0,0,0,0.12)');
-        grad.addColorStop(0.5, 'rgba(255,255,255,0)');
-        grad.addColorStop(1, 'rgba(0,0,0,0.16)');
-        ctx.fillStyle = grad;
-        ctx.fillRect(-355, -500, 710, 1000);
-
-        // Vietnamese administrative header
-        ctx.fillStyle = '#111827';
-        ctx.textAlign = 'center';
-        ctx.font = 'bold 17px serif';
-        ctx.fillText('UBND THỊ XÃ BÌNH MINH', -170, -430);
-        ctx.fillText('BAN QLDA KHU VỰC BÌNH MINH', -170, -406);
-        ctx.fillText('CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM', 150, -430);
-        ctx.font = 'bold 16px serif';
-        ctx.fillText('Độc lập - Tự do - Hạnh phúc', 150, -406);
-
-        ctx.font = 'bold 24px serif';
-        ctx.fillText('BIÊN BẢN NGHIỆM THU HỒ SƠ', 0, -320);
-
-        ctx.textAlign = 'left';
-        ctx.font = '17px serif';
-        const lines = [
-            'Công trình: Kè chống sạt lở bờ sông Rạch Vồn, thị xã Bình Minh.',
-            'Hôm nay, tại Ban Quản lý dự án khu vực Bình Minh, các bên gồm:',
-            '1. Đại diện Chủ đầu tư: Ban QLDA khu vực Bình Minh.',
-            '2. Đại diện Đơn vị tư vấn: Công ty TNHH Tư vấn Kỹ thuật.',
-            'Hai bên thống nhất nghiệm thu bàn giao đầy đủ 07 bộ hồ sơ đúng quy định.',
-            'Biên bản được lập thành 07 bản có giá trị pháp lý như nhau.'
-        ];
-        lines.forEach((line, i) => {
-            ctx.fillText(line, -305, -240 + i * 38);
-        });
-
-        // Official Red Stamp
-        ctx.save();
-        ctx.translate(-150, 210);
-        ctx.strokeStyle = '#C81E1E';
-        ctx.fillStyle = '#C81E1E';
-        ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.arc(0, 0, 82, 0, Math.PI * 2); ctx.stroke();
-        ctx.lineWidth = 1.8;
-        ctx.beginPath(); ctx.arc(0, 0, 74, 0, Math.PI * 2); ctx.stroke();
-        ctx.textAlign = 'center';
-        ctx.font = 'bold 14px sans-serif';
-        ctx.fillText('BAN QLDA', 0, -14);
-        ctx.fillText('KHU VỰC', 0, 6);
-        ctx.fillText('BÌNH MINH', 0, 26);
-        ctx.restore();
-
-        // Blue pen signature over stamp
-        ctx.strokeStyle = '#1D4ED8';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(-140, 215);
-        ctx.bezierCurveTo(-90, 150, -40, 260, 15, 190);
-        ctx.bezierCurveTo(30, 170, -60, 250, 30, 235);
-        ctx.stroke();
-
-        ctx.fillStyle = '#111827';
-        ctx.textAlign = 'center';
-        ctx.font = 'bold 18px serif';
-        ctx.fillText('ĐẠI DIỆN CHỦ ĐẦU TƯ', -120, 105);
-        ctx.fillText('ĐẠI DIỆN NHÀ THẦU', 175, 105);
-        ctx.restore();
-
-        await addImageToDocument(c.toDataURL('image/jpeg', 0.94));
-        updateHomeBanner();
-        navigateTo('workspace');
-        showToast('Đã tạo tài liệu mẫu — Đã tự fit 4 góc, kéo thẳng & giữ rõ dấu đỏ!');
-    }
-
-    // =========================================================================
-    // 13. INITIALIZATION
-    // =========================================================================
-    document.addEventListener('DOMContentLoaded', () => {
+    function initApp() {
         initCropCanvasEvents();
         initEraserCanvasEvents();
         updateDriveStatusUI();
         updateHomeBanner();
         renderHistory();
-    });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+        initApp();
+    }
 </script>
 
 </body>
