@@ -6,7 +6,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#0F4C81">
-    <title>BM Scan PDF v6.1 - Ban QLDA khu vực Bình Minh</title>
+    <title>BM Scan PDF v7.0 - Ban QLDA khu vực Bình Minh</title>
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -122,7 +122,7 @@
                 </div>
                 <div class="truncate">
                     <h1 class="text-base font-extrabold tracking-tight leading-tight">
-                        BM Scan PDF <span class="text-[10px] font-bold bg-white/20 px-1.5 py-0.5 rounded-md align-middle ml-0.5">v6.1</span>
+                        BM Scan PDF <span class="text-[10px] font-bold bg-white/20 px-1.5 py-0.5 rounded-md align-middle ml-0.5">v7.0</span>
                     </h1>
                     <p class="text-[11px] text-blue-100 font-medium truncate">Ban QLDA khu vực Bình Minh</p>
                 </div>
@@ -160,7 +160,7 @@
             <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/80 space-y-3.5">
                 <div>
                     <h2 class="text-lg font-extrabold text-slate-800">Bắt đầu Scan tài liệu</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Bắt 4 góc chuẩn v6.1 • Kéo thẳng chữ • Giữ dấu đỏ sắc nét</p>
+                    <p class="text-xs text-slate-500 mt-0.5">Đã sửa lỗi toán học kéo thẳng v7.0 • Đặt giấy trên nền sẫm để bắt góc chuẩn nhất</p>
                 </div>
 
                 <!-- Big Primary Camera Button -->
@@ -680,7 +680,7 @@
         <canvas id="camera-detect-canvas" class="pointer-events-none absolute inset-0 w-full h-full"></canvas>
 
         <div id="camera-detect-badge" class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full bg-black/70 backdrop-blur text-amber-300 text-[11px] font-bold border border-white/15 whitespace-nowrap">
-            Đưa trọn 4 mép tờ giấy vào khung...
+            Đặt riêng 1 tờ trên nền sẫm màu...
         </div>
 
         <div id="camera-guide-frame" class="pointer-events-none absolute inset-6 border border-white/25 rounded-2xl transition-all duration-200">
@@ -1283,9 +1283,14 @@
     // =========================================================================
     async function addImageToDocument(dataUrl, presetCorners = null) {
         const img = await loadImage(dataUrl);
-        const corners = presetCorners
-            ? presetCorners.map(p => ({ x: p.x, y: p.y }))
-            : detectDocumentCorners(img, state.cameraOrientation);
+        let corners, autoLocked = true;
+        if (presetCorners) {
+            corners = presetCorners.map(p => ({ x: p.x, y: p.y }));
+        } else {
+            const det = detectDocumentCornersWithMeta(img, state.cameraOrientation);
+            corners = det.corners;
+            autoLocked = det.isLocked;
+        }
 
         let paperSize = 'a4';
         if (state.cameraOrientation === 'portrait') paperSize = 'a4_portrait';
@@ -1308,6 +1313,7 @@
             originalDataUrl: dataUrl,
             processedDataUrl,
             corners,
+            autoLocked,
             rotation: 0,
             rectify,
             cleanBorder: true,
@@ -1425,18 +1431,20 @@
             let energy = 0;
             for (let i = 1; i < binCount - 1; i++) {
                 const sm = (bins[i - 1] + 2 * bins[i] + bins[i + 1]) * 0.25;
-                energy += sm * sm;
+                const smPrev = i > 1 ? (bins[i - 2] + 2 * bins[i - 1] + bins[i]) * 0.25 : sm;
+                const diff = sm - smPrev;
+                energy += diff * diff;
             }
             return energy;
         }
 
         const horizPeak = Math.max(scoreAngle(0, 0, h, 'h'), scoreAngle(2, 0, h, 'h'), scoreAngle(-2, 0, h, 'h'));
         const vertPeak = Math.max(scoreAngle(0, 0, h, 'v'), scoreAngle(2, 0, h, 'v'), scoreAngle(-2, 0, h, 'v'));
-        const isSideways = vertPeak > horizPeak * 1.45;
+        const isSideways = vertPeak > horizPeak * 1.8;
 
         let bestDeg = 0;
         let bestScore = -1;
-        for (let deg = -18; deg <= 18.01; deg += 0.75) {
+        for (let deg = -20; deg <= 20.01; deg += 0.75) {
             const sc = scoreAngle(deg, 0, h, 'h');
             if (sc > bestScore) {
                 bestScore = sc;
@@ -1453,18 +1461,19 @@
         }
         let skewAngle = Math.abs(bestDeg) < 0.2 ? 0 : Math.round(bestDeg * 10) / 10;
 
-        // Horizontal keystone: line angle difference between top half and bottom half
+        // Horizontal keystone: angle difference between top half and bottom half text lines
         let topBest = skewAngle, topMax = -1;
         let botBest = skewAngle, botMax = -1;
-        for (let deg = skewAngle - 6; deg <= skewAngle + 6.01; deg += 0.4) {
+        for (let deg = skewAngle - 6; deg <= skewAngle + 6.01; deg += 0.35) {
             const sTop = scoreAngle(deg, my, h * 0.5, 'h');
             if (sTop > topMax) { topMax = sTop; topBest = deg; }
             const sBot = scoreAngle(deg, h * 0.5, h - my, 'h');
             if (sBot > botMax) { botMax = sBot; botBest = deg; }
         }
-        const angleDiffRad = ((botBest - topBest) * Math.PI) / 180;
-        let keystoneH = Math.abs(botBest - topBest) > 0.6
-            ? clamp(angleDiffRad * 0.85, -0.14, 0.14)
+        const angleDiffRad = Math.tan((botBest * Math.PI) / 180) - Math.tan((topBest * Math.PI) / 180);
+        // Scale by aspect ratio (w/h) and approximate band separation (0.44 * h)
+        let keystoneH = Math.abs(botBest - topBest) >= 0.8
+            ? clamp((w / Math.max(1, h)) * (angleDiffRad / 0.44) * 0.65, -0.12, 0.12)
             : 0;
 
         // Vertical keystone: left/right margin convergence across bands
@@ -1511,8 +1520,8 @@
         const slopeL = robustSlope(leftEdges);
         const slopeR = robustSlope(rightEdges);
         const widthGrowth = slopeR - slopeL;
-        let keystoneV = Math.abs(widthGrowth) > 0.018
-            ? clamp(widthGrowth * 0.75, -0.14, 0.14)
+        let keystoneV = (leftEdges.length >= 5 && Math.abs(widthGrowth) > 0.022)
+            ? clamp(widthGrowth * 0.65, -0.12, 0.12)
             : 0;
 
         keystoneV = Math.round(keystoneV * 1000) / 1000;
@@ -1522,17 +1531,20 @@
     }
 
     // =========================================================================
-    // 5. V6.1 PRECISION 4-CORNER DETECTOR (NON-DILATING TEXT BRIDGE + RANSAC)
+    // 5. V7.0 PRECISION 4-CORNER DETECTOR (DESK CONTRAST + WHITE-ON-WHITE CREASE)
     // =========================================================================
     function detectDocumentCorners(img, orientationPref = 'auto') {
+        return detectDocumentCornersWithMeta(img, orientationPref).corners;
+    }
+
+    function detectDocumentCornersWithMeta(img, orientationPref = 'auto') {
         const c = document.createElement('canvas');
-        const maxSide = 260;
+        const maxSide = 360;
         const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
-        c.width = Math.max(80, Math.round(img.width * scale));
-        c.height = Math.max(80, Math.round(img.height * scale));
+        c.width = Math.max(90, Math.round(img.width * scale));
+        c.height = Math.max(90, Math.round(img.height * scale));
         c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        const res = detectDocumentCornersFromCanvas(c, orientationPref);
-        return res.corners;
+        return detectDocumentCornersFromCanvas(c, orientationPref);
     }
 
     function detectDocumentCornersFromCanvas(canvas, orientationPref = 'auto') {
@@ -1807,31 +1819,122 @@
 
         const corners = [tl, tr, br, bl];
 
+        // Directional crease-seam refinement when a white sheet sits on top of another white sheet
+        function sampleOutsideLum(p0, p1, nx, ny, distPx) {
+            let sum = 0, cnt = 0;
+            for (let k = 0; k < 15; k++) {
+                const t = 0.16 + (0.68 * k) / 14;
+                const x = (p0.x + (p1.x - p0.x) * t) * sw + nx * distPx;
+                const y = (p0.y + (p1.y - p0.y) * t) * sh + ny * distPx;
+                if (x < 0 || x >= sw || y < 0 || y >= sh) return 255; // Touching photo border
+                sum += gray[Math.round(y) * sw + Math.round(x)];
+                cnt++;
+            }
+            return cnt ? sum / cnt : 0;
+        }
+
+        function findSeamOffset(p0, p1, inX, inY, isHoriz) {
+            const outLum = sampleOutsideLum(p0, p1, -inX, -inY, 4);
+            // Already has clean dark desk contrast right outside this edge -> keep it as-is
+            if (outLum < paperFloor - 16) return 0;
+
+            const maxSearch = Math.round((isHoriz ? sh : sw) * 0.13);
+            let bestOff = 0;
+            let bestScore = 0;
+            for (let d = 2; d <= maxSearch; d++) {
+                let hit = 0, sumMag = 0, totalSamples = 21;
+                for (let k = 0; k < totalSamples; k++) {
+                    const t = 0.12 + (0.76 * k) / (totalSamples - 1);
+                    const x = clamp(Math.round((p0.x + (p1.x - p0.x) * t) * sw + inX * d), 1, sw - 2);
+                    const y = clamp(Math.round((p0.y + (p1.y - p0.y) * t) * sh + inY * d), 1, sh - 2);
+                    const idx = y * sw + x;
+                    const gx = Math.abs(gray[idx + 1] - gray[idx - 1]);
+                    const gy = Math.abs(gray[idx + sw] - gray[idx - sw]);
+                    const dirGrad = isHoriz ? gy : gx;
+                    const orthoGrad = isHoriz ? gx : gy;
+                    // Paper crease is a continuous directional edge, not scattered character strokes
+                    if (dirGrad >= 12 && dirGrad > orthoGrad * 1.15 && sat[idx] < 65) {
+                        hit++;
+                        sumMag += dirGrad;
+                    }
+                }
+                const support = hit / totalSamples;
+                const meanMag = sumMag / totalSamples;
+                if (support >= 0.48 && meanMag >= 10) {
+                    const score = support * meanMag;
+                    if (score > bestScore) {
+                        bestScore = score;
+                        bestOff = d;
+                    }
+                }
+            }
+            return bestOff;
+        }
+
+        const offTop = findSeamOffset(corners[0], corners[1], 0, 1, true);
+        const offBot = findSeamOffset(corners[3], corners[2], 0, -1, true);
+        const offLeft = findSeamOffset(corners[0], corners[3], 1, 0, false);
+        const offRight = findSeamOffset(corners[1], corners[2], -1, 0, false);
+
+        if (offTop > 0) {
+            corners[0].y = clamp(corners[0].y + offTop / sh, 0.005, 0.995);
+            corners[1].y = clamp(corners[1].y + offTop / sh, 0.005, 0.995);
+        }
+        if (offBot > 0) {
+            corners[2].y = clamp(corners[2].y - offBot / sh, 0.005, 0.995);
+            corners[3].y = clamp(corners[3].y - offBot / sh, 0.005, 0.995);
+        }
+        if (offLeft > 0) {
+            corners[0].x = clamp(corners[0].x + offLeft / sw, 0.005, 0.995);
+            corners[3].x = clamp(corners[3].x + offLeft / sw, 0.005, 0.995);
+        }
+        if (offRight > 0) {
+            corners[1].x = clamp(corners[1].x - offRight / sw, 0.005, 0.995);
+            corners[2].x = clamp(corners[2].x - offRight / sw, 0.005, 0.995);
+        }
+
         // Convexity & geometry sanity checks
         const cross = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
-        const c0 = cross(tl, tr, br);
-        const c1 = cross(tr, br, bl);
-        const c2 = cross(br, bl, tl);
-        const c3 = cross(bl, tl, tr);
+        const c0 = cross(corners[0], corners[1], corners[2]);
+        const c1 = cross(corners[1], corners[2], corners[3]);
+        const c2 = cross(corners[2], corners[3], corners[0]);
+        const c3 = cross(corners[3], corners[0], corners[1]);
         if (!(c0 > 0 && c1 > 0 && c2 > 0 && c3 > 0)) {
             return { corners: fallback, isLocked: false, hasCandidate: false };
         }
 
         const quadArea = 0.5 * Math.abs(
-            tl.x * tr.y + tr.x * br.y + br.x * bl.y + bl.x * tl.y -
-            (tl.y * tr.x + tr.y * br.x + br.y * bl.x + bl.y * tl.x)
+            corners[0].x * corners[1].y + corners[1].x * corners[2].y + corners[2].x * corners[3].y + corners[3].x * corners[0].y -
+            (corners[0].y * corners[1].x + corners[1].y * corners[2].x + corners[2].y * corners[3].x + corners[3].y * corners[0].x)
         );
         if (quadArea < 0.18 || quadArea > 0.96) {
             return { corners: fallback, isLocked: false, hasCandidate: false };
         }
 
-        // Inner-margin edge contrast & cleanliness check
+        // Orientation sanity check (slightly penalize lock confidence if opposite to user preference)
+        const estW = Math.hypot((corners[1].x - corners[0].x) * sw, (corners[1].y - corners[0].y) * sh);
+        const estH = Math.hypot((corners[3].x - corners[0].x) * sw, (corners[3].y - corners[0].y) * sh);
+        const orientMismatch =
+            (orientationPref === 'portrait' && estW > estH * 1.15) ||
+            (orientationPref === 'landscape' && estH > estW * 1.15);
+
+        // Stricter inner-margin edge contrast & cleanliness check (never falsely lock stacked white sheets)
         const minSupport = Math.min(lineT.support, lineB.support, lineL.support, lineR.support);
         const touchingBorderCount = [
             minY <= 2, maxY >= sh - 3, minX <= 2, maxX >= sw - 3
         ].filter(Boolean).length;
 
-        const isLocked = minSupport >= 0.58 && touchingBorderCount <= 2 && quadArea >= 0.22;
+        const hasOuterContrast = (
+            sampleOutsideLum(corners[0], corners[1], 0, -1, 5) < paperFloor - 16 ? 1 : 0
+        ) + (
+            sampleOutsideLum(corners[3], corners[2], 0, 1, 5) < paperFloor - 16 ? 1 : 0
+        ) + (
+            sampleOutsideLum(corners[0], corners[3], -1, 0, 5) < paperFloor - 16 ? 1 : 0
+        ) + (
+            sampleOutsideLum(corners[1], corners[2], 1, 0, 5) < paperFloor - 16 ? 1 : 0
+        );
+
+        const isLocked = !orientMismatch && minSupport >= 0.62 && touchingBorderCount <= 1 && hasOuterContrast >= 3 && quadArea >= 0.22;
         return { corners, isLocked, hasCandidate: true };
     }
 
@@ -1946,36 +2049,36 @@
         const sCtx = srcCanvas.getContext('2d', { willReadFrequently: true });
         sCtx.drawImage(img, 0, 0, iw, ih);
         const srcPixels = sCtx.getImageData(0, 0, iw, ih).data;
-
-        // Build single-pass combined homography: Output Pixel -> Normalized Rectified -> Source Pixel
-        const inset = cleanBorder ? 0.008 : 0;
-        const unitDst = [
-            { x: 0, y: 0 },
-            { x: outW, y: 0 },
-            { x: outW, y: outH },
-            { x: 0, y: outH }
-        ];
-
-        const skewRad = -((rectify?.skewAngle || 0) * Math.PI) / 180;
+        const skewRad = ((rectify?.skewAngle || 0) * Math.PI) / 180;
         const kv = clamp(rectify?.keystoneV || 0, -0.25, 0.25);
         const kh = clamp(rectify?.keystoneH || 0, -0.25, 0.25);
 
-        // Start with normalized corners [0..1], apply slight border trim, keystone stretch & fine deskew
+        // FIXED V7.0: Correct perspective signs mapping Output Rect -> Source Quad
+        // kv > 0 => bottom wider than top => pull top corners INWARD
+        // kh > 0 => right taller than left => pull left corners INWARD
+        const topIn = Math.max(0, kv * 0.5);
+        const botIn = Math.max(0, -kv * 0.5);
+        const leftIn = Math.max(0, kh * 0.5);
+        const rightIn = Math.max(0, -kh * 0.5);
+
         const baseNorm = [
-            { x: inset + Math.max(0, -kv * 0.5), y: inset + Math.max(0, -kh * 0.5) },
-            { x: 1 - inset - Math.max(0, -kv * 0.5), y: inset + Math.max(0, kh * 0.5) },
-            { x: 1 - inset - Math.max(0, kv * 0.5), y: 1 - inset - Math.max(0, kh * 0.5) },
-            { x: inset + Math.max(0, kv * 0.5), y: 1 - inset - Math.max(0, -kh * 0.5) }
+            { x: inset + topIn,     y: inset + leftIn },
+            { x: 1 - inset - topIn, y: inset + rightIn },
+            { x: 1 - inset - botIn, y: 1 - inset - rightIn },
+            { x: inset + botIn,     y: 1 - inset - leftIn }
         ];
 
+        // FIXED V7.0: Rotate in true aspect-ratio pixel space (outW x outH) to prevent shear distortion
         const cosS = Math.cos(skewRad);
         const sinS = Math.sin(skewRad);
+        const cxOut = outW * 0.5;
+        const cyOut = outH * 0.5;
         const rectNorm = baseNorm.map(pt => {
-            const dx = pt.x - 0.5;
-            const dy = pt.y - 0.5;
+            const dxPx = pt.x * outW - cxOut;
+            const dyPx = pt.y * outH - cyOut;
             return {
-                x: 0.5 + dx * cosS - dy * sinS,
-                y: 0.5 + dx * sinS + dy * cosS
+                x: (cxOut + dxPx * cosS - dyPx * sinS) / outW,
+                y: (cyOut + dxPx * sinS + dyPx * cosS) / outH
             };
         });
 
@@ -2344,7 +2447,7 @@
                     <span class="absolute top-2 left-2 px-2 py-0.5 rounded-lg bg-brand-800/90 text-white text-[11px] font-extrabold shadow">
                         Trang ${idx + 1}
                     </span>
-                    ${page.ocrText ? `<span class="absolute top-2 right-2 px-1.5 py-0.5 rounded-md bg-emerald-600 text-white text-[10px] font-bold">OCR</span>` : ''}
+                    ${page.ocrText ? `<span class="absolute top-2 right-2 px-1.5 py-0.5 rounded-md bg-emerald-600 text-white text-[10px] font-bold">OCR</span>` : (page.autoLocked === false ? `<span class="absolute top-2 right-2 px-1.5 py-0.5 rounded-md bg-amber-500 text-white text-[9px] font-bold shadow">Kiểm tra góc</span>` : '')}
                     <div class="absolute bottom-1.5 right-1.5 flex gap-1" onclick="event.stopPropagation()">
                         <button type="button" onclick="rotatePageQuick(${idx}, -90)" class="w-7 h-7 rounded-lg bg-slate-900/75 text-white text-xs font-bold flex items-center justify-center active:scale-90" title="Xoay trái 90°">↺</button>
                         <button type="button" onclick="rotatePageQuick(${idx}, 90)" class="w-7 h-7 rounded-lg bg-slate-900/75 text-white text-xs font-bold flex items-center justify-center active:scale-90" title="Xoay phải 90°">↻</button>
@@ -2399,7 +2502,9 @@
         for (let i = 0; i < state.pages.length; i++) {
             const p = state.pages[i];
             const img = await loadImage(p.originalDataUrl);
-            p.corners = detectDocumentCorners(img, state.cameraOrientation);
+            const det = detectDocumentCornersWithMeta(img, state.cameraOrientation);
+            p.corners = det.corners;
+            p.autoLocked = det.isLocked;
             const info = await computeTextRectification(img, p.corners, p.rotation, p.paperSize, p.filters, p.cleanBorder);
             p.rectify = { skewAngle: info.skewAngle, keystoneV: info.keystoneV, keystoneH: info.keystoneH };
             p.processedDataUrl = await processPageImage(
@@ -2407,7 +2512,10 @@
             );
         }
         renderWorkspace();
-        showToast('Đã tự fit 4 góc & kéo thẳng toàn bộ trang!');
+        const unverified = state.pages.filter(p => p.autoLocked === false).length;
+        showToast(unverified > 0
+            ? `Đã kéo thẳng chữ! ${unverified} trang có nhãn vàng nên chạm Sửa kiểm tra lại 4 góc.`
+            : 'Đã tự fit 4 góc & kéo thẳng toàn bộ trang!', 3500);
     }
 
     // =========================================================================
@@ -2992,6 +3100,7 @@
         proc.classList.remove('hidden');
         try {
             page.corners = editorState.corners.map(p => ({ x: p.x, y: p.y }));
+            page.autoLocked = true;
             page.rotation = editorState.rotation;
             page.paperSize = editorState.paperSize;
             page.cleanBorder = editorState.cleanBorder;
@@ -3175,10 +3284,11 @@
         const strip = document.getElementById('export-pages-strip');
         if (!strip) return;
         strip.innerHTML = state.pages.map((p, idx) => `
-            <div class="w-20 shrink-0 bg-slate-50 border border-slate-200 rounded-xl p-1.5 flex flex-col items-center gap-1">
-                <div class="w-full aspect-[3/4] bg-white rounded-lg overflow-hidden flex items-center justify-center border border-slate-100">
+            <div class="w-20 shrink-0 bg-slate-50 border ${p.autoLocked === false ? 'border-amber-400' : 'border-slate-200'} rounded-xl p-1.5 flex flex-col items-center gap-1">
+                <div class="w-full aspect-[3/4] bg-white rounded-lg overflow-hidden flex items-center justify-center border border-slate-100 relative">
                     <img src="${p.processedDataUrl}" alt="Trang ${idx + 1}" class="max-w-full max-h-full object-contain transition-transform"
                          style="transform: rotate(${state.exportRotation}deg)">
+                    ${p.autoLocked === false ? `<span class="absolute bottom-0 inset-x-0 bg-amber-500/90 text-white text-[8px] font-bold text-center py-0.5">Xem góc</span>` : ''}
                 </div>
                 <span class="text-[10px] font-bold text-slate-600">Tr. ${idx + 1}</span>
                 <div class="grid grid-cols-2 gap-1 w-full">
