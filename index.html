@@ -6,7 +6,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#0F4C81">
-    <title>BM Scan PDF v2.0 - Ban QLDA khu vực Bình Minh</title>
+    <title>BM Scan PDF v3.0 - Ban QLDA khu vực Bình Minh</title>
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -123,7 +123,7 @@
                     </svg>
                 </div>
                 <div class="truncate">
-                    <h1 class="text-base font-extrabold tracking-tight leading-tight">BM Scan PDF <span class="text-[10px] font-bold bg-white/20 px-1.5 py-0.5 rounded-md align-middle ml-0.5">v2.0</span></h1>
+                    <h1 class="text-base font-extrabold tracking-tight leading-tight">BM Scan PDF <span class="text-[10px] font-bold bg-white/20 px-1.5 py-0.5 rounded-md align-middle ml-0.5">v3.0</span></h1>
                     <p class="text-[11px] text-blue-100 font-medium truncate">Ban QLDA khu vực Bình Minh</p>
                 </div>
             </div>
@@ -161,7 +161,7 @@
                 <div class="flex items-center justify-between">
                     <div>
                         <h2 class="text-lg font-extrabold text-slate-800">Bắt đầu Scan tài liệu</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Chuẩn dấu đỏ • Kính lúp căn 4 góc • OCR • Lưu Drive</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Tự fit 4 góc A4 • Xóa rác ngoài khung • Chuẩn dấu đỏ</p>
                     </div>
                 </div>
 
@@ -247,7 +247,7 @@
             </div>
 
             <!-- Quick Toolbar -->
-            <div class="grid grid-cols-3 gap-2">
+            <div class="grid grid-cols-2 gap-2">
                 <button onclick="startCamera()" class="py-2.5 px-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition">
                     <svg class="w-4 h-4 text-brand-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
                     <span>Chụp thêm</span>
@@ -256,11 +256,19 @@
                     <svg class="w-4 h-4 text-brand-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14"/></svg>
                     <span>Thêm ảnh</span>
                 </button>
+                <button onclick="refitAllPages()" class="py-2.5 px-2 rounded-xl bg-brand-50 border border-brand-200 text-brand-800 text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition">
+                    <svg class="w-4 h-4 text-brand-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+                    <span>Tự fit 4 góc lại</span>
+                </button>
                 <button onclick="openOcrModal('all')" class="py-2.5 px-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition">
                     <svg class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                     <span>OCR toàn bộ</span>
                 </button>
             </div>
+
+            <p class="text-[11px] text-slate-500 text-center bg-white/80 py-1.5 px-3 rounded-xl border border-slate-200/70">
+                Đã tự động căn thẳng khổ A4 & xóa nền ngoài • Chạm vào từng trang nếu muốn kéo chỉnh 4 góc
+            </p>
 
             <!-- Pages Grid -->
             <div id="pages-grid" class="grid grid-cols-2 gap-3">
@@ -329,11 +337,25 @@
                 <div>
                     <label class="text-xs font-bold text-slate-700 block mb-1.5">Khổ giấy đầu ra</label>
                     <div class="grid grid-cols-4 gap-2" id="paper-size-btns">
-                        <button onclick="setEditorPaper('auto')" data-paper="auto" class="paper-btn py-2 rounded-xl text-xs font-bold border bg-brand-800 text-white border-brand-800">Tự động</button>
-                        <button onclick="setEditorPaper('a4')" data-paper="a4" class="paper-btn py-2 rounded-xl text-xs font-semibold border bg-white text-slate-600 border-slate-200">A4</button>
+                        <button onclick="setEditorPaper('a4')" data-paper="a4" class="paper-btn py-2 rounded-xl text-xs font-bold border bg-brand-800 text-white border-brand-800">A4 chuẩn</button>
+                        <button onclick="setEditorPaper('auto')" data-paper="auto" class="paper-btn py-2 rounded-xl text-xs font-semibold border bg-white text-slate-600 border-slate-200">Tự động</button>
                         <button onclick="setEditorPaper('a5')" data-paper="a5" class="paper-btn py-2 rounded-xl text-xs font-semibold border bg-white text-slate-600 border-slate-200">A5</button>
                         <button onclick="setEditorPaper('letter')" data-paper="letter" class="paper-btn py-2 rounded-xl text-xs font-semibold border bg-white text-slate-600 border-slate-200">Letter</button>
                     </div>
+                </div>
+
+                <!-- Fine Straighten & Clean Border Options -->
+                <div class="space-y-2 pt-1 border-t border-slate-100 text-xs">
+                    <div class="flex items-center gap-2">
+                        <span class="w-28 font-semibold text-slate-600 shrink-0">Căn nghiêng nhẹ</span>
+                        <input type="range" id="slider-fine-angle" min="-10" max="10" step="0.5" value="0" class="flex-1" oninput="onFineAngleChange()">
+                        <span id="val-fine-angle" class="w-10 text-right font-bold text-brand-800">0°</span>
+                        <button onclick="resetFineAngle()" class="px-2 py-1 rounded-lg bg-slate-100 text-[10px] font-bold text-slate-600">0°</button>
+                    </div>
+                    <label class="flex items-center justify-between cursor-pointer pt-0.5">
+                        <span class="font-semibold text-slate-700">Tự động xóa viền tối / rác sát mép giấy</span>
+                        <input type="checkbox" id="toggle-clean-border" class="w-4 h-4 accent-brand-700 rounded" checked onchange="onCleanBorderChange()">
+                    </label>
                 </div>
             </div>
 
@@ -570,12 +592,20 @@
     <div class="relative flex-1 overflow-hidden flex items-center justify-center bg-slate-950">
         <video id="camera-video" autoplay playsinline muted class="w-full h-full object-cover"></video>
 
-        <!-- Document Guide Frame -->
-        <div class="pointer-events-none absolute inset-6 border-2 border-brand-500/70 rounded-2xl">
-            <div class="absolute -top-0.5 -left-0.5 w-7 h-7 border-t-4 border-l-4 border-white rounded-tl-xl"></div>
-            <div class="absolute -top-0.5 -right-0.5 w-7 h-7 border-t-4 border-r-4 border-white rounded-tr-xl"></div>
-            <div class="absolute -bottom-0.5 -left-0.5 w-7 h-7 border-b-4 border-l-4 border-white rounded-bl-xl"></div>
-            <div class="absolute -bottom-0.5 -right-0.5 w-7 h-7 border-b-4 border-r-4 border-white rounded-br-xl"></div>
+        <!-- Live Real-time 4-Corner Detection Canvas -->
+        <canvas id="camera-detect-canvas" class="pointer-events-none absolute inset-0 w-full h-full"></canvas>
+
+        <!-- Live Detection Status Pill -->
+        <div id="camera-detect-badge" class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full bg-black/70 backdrop-blur text-amber-300 text-[11px] font-bold border border-white/15 whitespace-nowrap">
+            Đưa trọn 4 mép tờ giấy vào khung...
+        </div>
+
+        <!-- Subtle Document Guide Frame -->
+        <div class="pointer-events-none absolute inset-6 border border-white/25 rounded-2xl">
+            <div class="absolute -top-0.5 -left-0.5 w-6 h-6 border-t-3 border-l-3 border-white/60 rounded-tl-xl"></div>
+            <div class="absolute -top-0.5 -right-0.5 w-6 h-6 border-t-3 border-r-3 border-white/60 rounded-tr-xl"></div>
+            <div class="absolute -bottom-0.5 -left-0.5 w-6 h-6 border-b-3 border-l-3 border-white/60 rounded-bl-xl"></div>
+            <div class="absolute -bottom-0.5 -right-0.5 w-6 h-6 border-b-3 border-r-3 border-white/60 rounded-br-xl"></div>
         </div>
 
         <!-- 3x3 Alignment Grid -->
@@ -711,13 +741,16 @@
     // GLOBAL STATE & CONFIGURATION
     // =========================================================================
     const state = {
-        pages: [], // Array of { id, originalDataUrl, processedDataUrl, corners: [{x,y}x4], rotation: 0, paperSize: 'auto', filters: {...}, ocrText: '' }
+        pages: [], // Array of { id, originalDataUrl, processedDataUrl, corners: [{x,y}x4], rotation: 0, fineAngle: 0, cleanBorder: true, paperSize: 'a4', filters: {...}, ocrText: '' }
         currentView: 'home',
         editingPageIndex: -1,
         editorTab: 'crop',
         cameraStream: null,
         cameraMode: 'batch', // 'single' | 'batch'
         cameraGrid: true,
+        liveDetectTimer: null,
+        liveDetectedCorners: null,
+        liveDetectLocked: false,
         exportDpi: 200,
         splitMode: 'single', // 'single' | 'split'
         lastExportedBlobs: [], // For Web Share API
@@ -914,6 +947,8 @@
 
         overlay.classList.remove('hidden');
         fallback.classList.add('hidden');
+        state.liveDetectedCorners = null;
+        state.liveDetectLocked = false;
         updateBatchTrayUI();
 
         try {
@@ -926,17 +961,133 @@
             });
             state.cameraStream = stream;
             video.srcObject = stream;
+            startLiveCornerDetection();
         } catch (err) {
             fallback.classList.remove('hidden');
         }
     }
 
     function stopCamera() {
+        stopLiveCornerDetection();
         if (state.cameraStream) {
             state.cameraStream.getTracks().forEach(t => t.stop());
             state.cameraStream = null;
         }
         document.getElementById('camera-overlay').classList.add('hidden');
+    }
+
+    // Real-time 4-corner detection overlay on live camera feed
+    function startLiveCornerDetection() {
+        stopLiveCornerDetection();
+        const video = document.getElementById('camera-video');
+        const overlayCanvas = document.getElementById('camera-detect-canvas');
+        const badge = document.getElementById('camera-detect-badge');
+        const sampleCanvas = document.createElement('canvas');
+        const sampleCtx = sampleCanvas.getContext('2d', { willReadFrequently: true });
+
+        state.liveDetectTimer = setInterval(() => {
+            if (!video.videoWidth || !video.videoHeight) return;
+            const rect = overlayCanvas.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+
+            if (overlayCanvas.width !== Math.round(rect.width) || overlayCanvas.height !== Math.round(rect.height)) {
+                overlayCanvas.width = Math.round(rect.width);
+                overlayCanvas.height = Math.round(rect.height);
+            }
+
+            // Sample small frame for fast CV detection (~12ms)
+            const sw = 200;
+            const sh = Math.round((video.videoHeight / video.videoWidth) * sw);
+            sampleCanvas.width = sw;
+            sampleCanvas.height = sh;
+            sampleCtx.drawImage(video, 0, 0, sw, sh);
+
+            const res = detectDocumentCornersFromCanvas(sampleCanvas);
+            const ctx = overlayCanvas.getContext('2d');
+            ctx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+
+            if (res.isLocked) {
+                // Smooth temporal averaging so live green box does not jitter
+                if (state.liveDetectedCorners) {
+                    const alpha = 0.4;
+                    state.liveDetectedCorners = res.corners.map((p, i) => ({
+                        x: state.liveDetectedCorners[i].x * (1 - alpha) + p.x * alpha,
+                        y: state.liveDetectedCorners[i].y * (1 - alpha) + p.y * alpha
+                    }));
+                } else {
+                    state.liveDetectedCorners = res.corners;
+                }
+                state.liveDetectLocked = true;
+
+                // Map normalized video coordinates to object-cover canvas coordinates
+                const pts = state.liveDetectedCorners.map(p => mapVideoPointToCoverCanvas(
+                    p, video.videoWidth, video.videoHeight, overlayCanvas.width, overlayCanvas.height
+                ));
+
+                ctx.save();
+                ctx.fillStyle = 'rgba(16, 185, 129, 0.14)';
+                ctx.strokeStyle = '#34D399';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(pts[0].x, pts[0].y);
+                pts.slice(1).forEach(pt => ctx.lineTo(pt.x, pt.y));
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                pts.forEach(pt => {
+                    ctx.beginPath();
+                    ctx.arc(pt.x, pt.y, 6, 0, Math.PI * 2);
+                    ctx.fillStyle = '#10B981';
+                    ctx.fill();
+                    ctx.lineWidth = 2;
+                    ctx.strokeStyle = '#FFFFFF';
+                    ctx.stroke();
+                });
+                ctx.restore();
+
+                badge.textContent = '✓ Đã khóa 4 góc tài liệu — Chạm chụp';
+                badge.className = 'pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full bg-emerald-600/90 backdrop-blur text-white text-[11px] font-bold border border-emerald-300/40 whitespace-nowrap shadow';
+            } else {
+                state.liveDetectLocked = false;
+                state.liveDetectedCorners = null;
+                badge.textContent = 'Đưa trọn 4 mép giấy vào khung (tránh sát mép khác)';
+                badge.className = 'pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full bg-black/70 backdrop-blur text-amber-300 text-[11px] font-bold border border-white/15 whitespace-nowrap';
+            }
+        }, 220);
+    }
+
+    function stopLiveCornerDetection() {
+        if (state.liveDetectTimer) {
+            clearInterval(state.liveDetectTimer);
+            state.liveDetectTimer = null;
+        }
+        const overlayCanvas = document.getElementById('camera-detect-canvas');
+        if (overlayCanvas) {
+            const ctx = overlayCanvas.getContext('2d');
+            if (ctx) ctx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+        }
+    }
+
+    function mapVideoPointToCoverCanvas(pt, vidW, vidH, canW, canH) {
+        const vidRatio = vidW / vidH;
+        const canRatio = canW / canH;
+        let renderW, renderH, offsetX, offsetY;
+        if (vidRatio > canRatio) {
+            renderH = canH;
+            renderW = canH * vidRatio;
+            offsetX = (canW - renderW) / 2;
+            offsetY = 0;
+        } else {
+            renderW = canW;
+            renderH = canW / vidRatio;
+            offsetX = 0;
+            offsetY = (canH - renderH) / 2;
+        }
+        return {
+            x: offsetX + pt.x * renderW,
+            y: offsetY + pt.y * renderH
+        };
     }
 
     function setCameraMode(mode) {
@@ -982,29 +1133,33 @@
         c.getContext('2d').drawImage(video, 0, 0);
         const dataUrl = c.toDataURL('image/jpeg', 0.92);
 
-        await addImageToDocument(dataUrl);
+        const lockedCorners = state.liveDetectLocked && state.liveDetectedCorners
+            ? state.liveDetectedCorners.map(p => ({ ...p }))
+            : null;
+        await addImageToDocument(dataUrl, lockedCorners);
         updateBatchTrayUI();
 
         if (state.cameraMode === 'single') {
             stopCamera();
-            openPageEditor(state.pages.length - 1);
+            navigateTo('workspace');
+            showToast('Đã chụp & tự căn 4 góc tài liệu');
         } else {
-            showToast(`Đã thêm trang ${state.pages.length} vào tài liệu`, 1500);
+            showToast(`Đã chụp Trang ${state.pages.length} (tiếp tục chụp hoặc bấm Xong)`, 1500);
         }
     }
 
     function updateBatchTrayUI() {
+        const count = state.pages.length;
         const tray = document.getElementById('batch-tray');
         const doneBtn = document.getElementById('btn-batch-done');
         const smallNative = document.getElementById('btn-native-cam-small');
-        if (state.pages.length > 0) {
+        if (count > 0) {
             tray.classList.remove('hidden');
             doneBtn.classList.remove('hidden');
             smallNative.classList.add('hidden');
-            const last = state.pages[state.pages.length - 1];
-            document.getElementById('batch-last-thumb').src = last.processedDataUrl;
-            document.getElementById('batch-count-badge').textContent = state.pages.length;
-            document.getElementById('batch-done-count').textContent = state.pages.length;
+            document.getElementById('batch-last-thumb').src = state.pages[count - 1].processedDataUrl;
+            document.getElementById('batch-count-badge').textContent = count;
+            document.getElementById('batch-done-count').textContent = count;
         } else {
             tray.classList.add('hidden');
             doneBtn.classList.add('hidden');
@@ -1020,41 +1175,46 @@
     async function handleFilesSelected(event) {
         const files = Array.from(event.target.files || []);
         if (!files.length) return;
-        showToast(`Đang xử lý ${files.length} ảnh...`);
+        showToast(`Đang xử lý ${files.length} ảnh & tự fit 4 góc...`);
         for (const file of files) {
-            const dataUrl = await readFileAsDataUrl(file);
-            await addImageToDocument(dataUrl);
+            try {
+                const dataUrl = await readFileAsDataUrl(file);
+                await addImageToDocument(dataUrl);
+            } catch (err) {
+                showToast('Lỗi đọc ảnh: ' + err.message);
+            }
         }
         event.target.value = '';
         navigateTo('workspace');
+        showToast(`Đã thêm ${files.length} trang và tự động căn phẳng khổ A4!`);
     }
 
     function readFileAsDataUrl(file) {
         return new Promise((resolve, reject) => {
             const reader = new FileReader();
-            reader.onload = e => resolve(e.target.result);
-            reader.onerror = reject;
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = () => reject(new Error('Không đọc được tệp ảnh'));
             reader.readAsDataURL(file);
         });
     }
 
-    // =========================================================================
-    // IMAGE PROCESSING ENGINE (4-CORNER DETECT, HOMOGRAPHY, SHADOW REMOVAL)
-    // =========================================================================
     function loadImage(src) {
         return new Promise((resolve, reject) => {
             const img = new Image();
             img.onload = () => resolve(img);
-            img.onerror = reject;
+            img.onerror = () => reject(new Error('Không thể tải hình ảnh'));
             img.src = src;
         });
     }
 
-    async function addImageToDocument(originalDataUrl) {
+    async function addImageToDocument(originalDataUrl, presetCorners = null) {
         const img = await loadImage(originalDataUrl);
-        const corners = detectDocumentCorners(img);
+        const corners = presetCorners || detectDocumentCorners(img);
         const filters = { ...DEFAULT_FILTERS };
-        const processedDataUrl = await processPageImage(img, corners, 0, 'auto', filters, 1200);
+        const paperSize = 'a4';
+        const cleanBorder = true;
+        const fineAngle = 0;
+        const processedDataUrl = await processPageImage(img, corners, 0, paperSize, filters, 1200, 0.93, cleanBorder, fineAngle);
 
         state.pages.push({
             id: Date.now() + Math.random().toString(36).slice(2, 6),
@@ -1062,85 +1222,407 @@
             processedDataUrl,
             corners,
             rotation: 0,
-            paperSize: 'auto',
+            fineAngle,
+            cleanBorder,
+            paperSize,
             filters,
             ocrText: ''
         });
     }
 
-    // Auto-detect 4 corners focusing on the bright central document & ignoring dark desk/keyboard
+    // =========================================================================
+    // V3.0 COMPUTER VISION 4-CORNER DETECTOR (TEXT-SUPPRESSED BLOB + HOUGH LINES + QUAD OPTIMIZER)
+    // =========================================================================
     function detectDocumentCorners(img) {
-        const sw = 240;
-        const sh = Math.round((img.height / img.width) * sw);
+        const maxSide = 240;
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const sw = Math.max(80, Math.round(img.width * scale));
+        const sh = Math.max(80, Math.round(img.height * scale));
         const c = document.createElement('canvas');
         c.width = sw; c.height = sh;
-        const ctx = c.getContext('2d');
-        ctx.drawImage(img, 0, 0, sw, sh);
-        const data = ctx.getImageData(0, 0, sw, sh).data;
+        c.getContext('2d').drawImage(img, 0, 0, sw, sh);
+        return detectDocumentCornersFromCanvas(c).corners;
+    }
 
-        const lum = new Float32Array(sw * sh);
-        // Sample center 40% to estimate true paper brightness
-        let centerSum = 0, centerCount = 0;
+    function detectDocumentCornersFromCanvas(canvas) {
+        const sw = canvas.width;
+        const sh = canvas.height;
+        const n = sw * sh;
+        const data = canvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, sw, sh).data;
+
+        const lum = new Float32Array(n);
+        const sat = new Float32Array(n);
+        const rArr = new Uint8Array(n);
+        const gArr = new Uint8Array(n);
+        const bArr = new Uint8Array(n);
+
+        for (let i = 0; i < n; i++) {
+            const p = i * 4;
+            const r = data[p], g = data[p + 1], b = data[p + 2];
+            rArr[i] = r; gArr[i] = g; bArr[i] = b;
+            lum[i] = 0.299 * r + 0.587 * g + 0.114 * b;
+            sat[i] = Math.max(r, g, b) - Math.min(r, g, b);
+        }
+
+        // 1. Estimate true blank paper brightness & saturation from center 40% (75th percentile ignores black text)
+        const centerLums = [];
         const cx0 = Math.floor(sw * 0.3), cx1 = Math.floor(sw * 0.7);
         const cy0 = Math.floor(sh * 0.3), cy1 = Math.floor(sh * 0.7);
+        for (let y = cy0; y < cy1; y += 2) {
+            for (let x = cx0; x < cx1; x += 2) {
+                centerLums.push(lum[y * sw + x]);
+            }
+        }
+        centerLums.sort((a, b) => a - b);
+        const paperLum = Math.max(125, centerLums[Math.floor(centerLums.length * 0.75)] || 200);
+
+        // 2. Separable 1D Morphological Closing (Local Max Luminance & Min Saturation, radius 4px)
+        // Completely erases black text, table lines, stamps inside paper while preserving desk/keyboard/boxes outside
+        const rad = 4;
+        const tmpLum = new Float32Array(n);
+        const cleanLum = new Float32Array(n);
+        const tmpSat = new Float32Array(n);
+        const cleanSat = new Float32Array(n);
 
         for (let y = 0; y < sh; y++) {
+            const row = y * sw;
             for (let x = 0; x < sw; x++) {
+                let maxL = 0, minS = 255;
+                const xStart = Math.max(0, x - rad), xEnd = Math.min(sw - 1, x + rad);
+                for (let k = xStart; k <= xEnd; k++) {
+                    const idx = row + k;
+                    if (lum[idx] > maxL) maxL = lum[idx];
+                    if (sat[idx] < minS) minS = sat[idx];
+                }
+                tmpLum[row + x] = maxL;
+                tmpSat[row + x] = minS;
+            }
+        }
+        for (let x = 0; x < sw; x++) {
+            for (let y = 0; y < sh; y++) {
+                let maxL = 0, minS = 255;
+                const yStart = Math.max(0, y - rad), yEnd = Math.min(sh - 1, y + rad);
+                for (let k = yStart; k <= yEnd; k++) {
+                    const idx = k * sw + x;
+                    if (tmpLum[idx] > maxL) maxL = tmpLum[idx];
+                    if (tmpSat[idx] < minS) minS = tmpSat[idx];
+                }
+                cleanLum[y * sw + x] = maxL;
+                cleanSat[y * sw + x] = minS;
+            }
+        }
+
+        // 3. Center-Seeded Flood-Fill (BFS) to isolate ONLY the main paper sheet connected to center
+        // Eliminates disconnected bright keys ("Shift", "Ent"), clip boxes ("DOUBLE CLIP"), desk reflections
+        const lumFloor = Math.max(95, paperLum * 0.68);
+        const isPaperLike = new Uint8Array(n);
+        for (let i = 0; i < n; i++) {
+            if (cleanLum[i] >= lumFloor && cleanSat[i] <= 48) {
+                isPaperLike[i] = 1;
+            }
+        }
+
+        const blob = new Uint8Array(n);
+        const queue = new Int32Array(n);
+        let qHead = 0, qTail = 0;
+        for (let gy = 0.42; gy <= 0.58; gy += 0.04) {
+            for (let gx = 0.42; gx <= 0.58; gx += 0.04) {
+                const idx = Math.floor(gy * sh) * sw + Math.floor(gx * sw);
+                if (isPaperLike[idx] && !blob[idx]) {
+                    blob[idx] = 1;
+                    queue[qTail++] = idx;
+                }
+            }
+        }
+        while (qHead < qTail) {
+            const cur = queue[qHead++];
+            const cx = cur % sw, cy = (cur - cx) / sw;
+            if (cx > 0 && isPaperLike[cur - 1] && !blob[cur - 1]) { blob[cur - 1] = 1; queue[qTail++] = cur - 1; }
+            if (cx < sw - 1 && isPaperLike[cur + 1] && !blob[cur + 1]) { blob[cur + 1] = 1; queue[qTail++] = cur + 1; }
+            if (cy > 0 && isPaperLike[cur - sw] && !blob[cur - sw]) { blob[cur - sw] = 1; queue[qTail++] = cur - sw; }
+            if (cy < sh - 1 && isPaperLike[cur + sw] && !blob[cur + sw]) { blob[cur + sw] = 1; queue[qTail++] = cur + sw; }
+        }
+
+        // 4. Compute Smooth Color/Luminance Sobel Gradients (captures paper-on-desk AND paper-on-paper shadow seams)
+        const blur = new Float32Array(n);
+        for (let y = 1; y < sh - 1; y++) {
+            for (let x = 1; x < sw - 1; x++) {
                 const i = y * sw + x;
-                const l = 0.299 * data[i * 4] + 0.587 * data[i * 4 + 1] + 0.114 * data[i * 4 + 2];
-                lum[i] = l;
-                if (x >= cx0 && x <= cx1 && y >= cy0 && y <= cy1) {
-                    centerSum += l;
-                    centerCount++;
+                blur[i] = (
+                    lum[i - sw - 1] + 2 * lum[i - sw] + lum[i - sw + 1] +
+                    2 * lum[i - 1] + 4 * lum[i] + 2 * lum[i + 1] +
+                    lum[i + sw - 1] + 2 * lum[i + sw] + lum[i + sw + 1]
+                ) * 0.0625;
+            }
+        }
+
+        const edgeH = new Float32Array(n); // Horizontal edge strength (Top/Bottom paper edges)
+        const edgeV = new Float32Array(n); // Vertical edge strength (Left/Right paper edges)
+        const bndTop = new Float32Array(n);
+        const bndBot = new Float32Array(n);
+        const bndLeft = new Float32Array(n);
+        const bndRight = new Float32Array(n);
+
+        for (let y = 2; y < sh - 2; y++) {
+            for (let x = 2; x < sw - 2; x++) {
+                const i = y * sw + x;
+                const gx = (blur[i - sw + 1] + 2 * blur[i + 1] + blur[i + sw + 1]) -
+                           (blur[i - sw - 1] + 2 * blur[i - 1] + blur[i + sw - 1]);
+                const gy = (blur[i + sw - 1] + 2 * blur[i + sw] + blur[i + sw + 1]) -
+                           (blur[i - sw - 1] + 2 * blur[i - sw] + blur[i - sw + 1]);
+
+                // Max color gradient catches colored clip boxes with similar luminance
+                const cgx = Math.max(Math.abs(rArr[i + 1] - rArr[i - 1]), Math.abs(gArr[i + 1] - gArr[i - 1]), Math.abs(bArr[i + 1] - bArr[i - 1])) * 2;
+                const cgy = Math.max(Math.abs(rArr[i + sw] - rArr[i - sw]), Math.abs(gArr[i + sw] - gArr[i - sw]), Math.abs(bArr[i + sw] - bArr[i - sw])) * 2;
+
+                const magV = Math.max(Math.abs(gx), cgx);
+                const magH = Math.max(Math.abs(gy), cgy);
+
+                // Suppress isolated interior text edges when checking paper-on-paper seams:
+                // True paper edge has smooth paper margin on inward side
+                const topIn = blob[i + 2 * sw] && !blob[i - 2 * sw];
+                const botIn = blob[i - 2 * sw] && !blob[i + 2 * sw];
+                const leftIn = blob[i + 2] && !blob[i - 2];
+                const rightIn = blob[i - 2] && !blob[i + 2];
+
+                // Paper-on-paper shadow seam: thin dark trough inside blob
+                const seamH = (blob[i] && magH > 32 && Math.abs(gy) > Math.abs(gx) * 1.4 && (lum[i] < paperLum * 0.88)) ? Math.min(2.0, magH / 45) : 0;
+                const seamV = (blob[i] && magV > 32 && Math.abs(gx) > Math.abs(gy) * 1.4 && (lum[i] < paperLum * 0.88)) ? Math.min(2.0, magV / 45) : 0;
+
+                if (topIn) bndTop[i] = 4.0 + Math.min(3.0, magH / 40);
+                else if (y < sh * 0.32 && seamH > 0) bndTop[i] = seamH;
+
+                if (botIn) bndBot[i] = 4.0 + Math.min(3.0, magH / 40);
+                else if (y > sh * 0.68 && seamH > 0) bndBot[i] = seamH;
+
+                if (leftIn) bndLeft[i] = 4.0 + Math.min(3.0, magV / 40);
+                else if (x < sw * 0.32 && seamV > 0) bndLeft[i] = seamV;
+
+                if (rightIn) bndRight[i] = 4.0 + Math.min(3.0, magV / 40);
+                else if (x > sw * 0.68 && seamV > 0) bndRight[i] = seamV;
+
+                edgeH[i] = magH;
+                edgeV[i] = magV;
+            }
+        }
+
+        // 5. Oriented Hough Transform for each of the 4 sides (-24° to +24° in 1.5° steps)
+        const angles = [];
+        for (let deg = -24; deg <= 24; deg += 1.5) angles.push((deg * Math.PI) / 180);
+
+        function findTopLineCandidates(weightMap, isHorizontal, minPos, maxPos, fallbackPos) {
+            const numA = angles.length;
+            const span = Math.max(1, maxPos - minPos + 1);
+            const acc = new Float32Array(numA * span);
+            const midAxis = isHorizontal ? sw * 0.5 : sh * 0.5;
+
+            const y0 = isHorizontal ? Math.max(2, minPos - 15) : Math.floor(sh * 0.08);
+            const y1 = isHorizontal ? Math.min(sh - 3, maxPos + 15) : Math.floor(sh * 0.92);
+            const x0 = isHorizontal ? Math.floor(sw * 0.08) : Math.max(2, minPos - 15);
+            const x1 = isHorizontal ? Math.floor(sw * 0.92) : Math.min(sw - 3, maxPos + 15);
+
+            for (let y = y0; y <= y1; y++) {
+                const row = y * sw;
+                for (let x = x0; x <= x1; x++) {
+                    const w = weightMap[row + x];
+                    if (w <= 0) continue;
+                    for (let ai = 0; ai < numA; ai++) {
+                        const slope = Math.tan(angles[ai]);
+                        const pos = isHorizontal
+                            ? Math.round(y - slope * (x - midAxis))
+                            : Math.round(x - slope * (y - midAxis));
+                        if (pos >= minPos && pos <= maxPos) {
+                            acc[ai * span + (pos - minPos)] += w;
+                        }
+                    }
+                }
+            }
+
+            // Non-maximum suppression to collect top 6 distinct line candidates
+            const cands = [];
+            for (let k = 0; k < 6; k++) {
+                let bestVal = 0, bestAi = -1, bestPi = -1;
+                for (let ai = 0; ai < numA; ai++) {
+                    const base = ai * span;
+                    for (let pi = 0; pi < span; pi++) {
+                        if (acc[base + pi] > bestVal) {
+                            bestVal = acc[base + pi];
+                            bestAi = ai;
+                            bestPi = pi;
+                        }
+                    }
+                }
+                if (bestVal < 18) break;
+                const angle = angles[bestAi];
+                const pos = minPos + bestPi;
+                cands.push({ angle, slope: Math.tan(angle), pos, score: bestVal, isHorizontal, midAxis });
+
+                // Suppress neighborhood
+                for (let ai = Math.max(0, bestAi - 3); ai <= Math.min(numA - 1, bestAi + 3); ai++) {
+                    const base = ai * span;
+                    for (let pi = Math.max(0, bestPi - 7); pi <= Math.min(span - 1, bestPi + 7); pi++) {
+                        acc[base + pi] = 0;
+                    }
+                }
+            }
+
+            // Always include gentle frame-edge fallback in case one side extends to photo edge
+            cands.push({ angle: 0, slope: 0, pos: fallbackPos, score: 12, isHorizontal, midAxis, isFallback: true });
+            return cands;
+        }
+
+        const topCands = findTopLineCandidates(bndTop, true, 2, Math.floor(sh * 0.36), Math.round(sh * 0.02));
+        const botCands = findTopLineCandidates(bndBot, true, Math.floor(sh * 0.64), sh - 3, Math.round(sh * 0.98));
+        const leftCands = findTopLineCandidates(bndLeft, false, 2, Math.floor(sw * 0.36), Math.round(sw * 0.02));
+        const rightCands = findTopLineCandidates(bndRight, false, Math.floor(sw * 0.64), sw - 3, Math.round(sw * 0.98));
+
+        // Intersect horizontal line (y = mH*(x - cx) + pH) with vertical line (x = mV*(y - cy) + pV)
+        function intersectHV(hLine, vLine) {
+            const mH = hLine.slope, pH = hLine.pos, cx = hLine.midAxis;
+            const mV = vLine.slope, pV = vLine.pos, cy = vLine.midAxis;
+            const denom = 1 - mH * mV;
+            if (Math.abs(denom) < 0.05) return null;
+            const cH = pH - mH * cx;
+            const cV = pV - mV * cy;
+            const y = (mH * cV + cH) / denom;
+            const x = mV * y + cV;
+            return { x, y };
+        }
+
+        // Measure actual boundary/seam support strictly along segment A -> B
+        function scoreSegment(pA, pB, weightMap, isHorizontal, inwardSign) {
+            const steps = 28;
+            let hitSum = 0, paperIn = 0, paperOut = 0;
+            for (let s = 2; s <= steps - 2; s++) {
+                const t = s / steps;
+                const px = Math.round(pA.x + (pB.x - pA.x) * t);
+                const py = Math.round(pA.y + (pB.y - pA.y) * t);
+                if (px < 2 || px >= sw - 2 || py < 2 || py >= sh - 2) continue;
+                // Check +/-1px tolerance perpendicular to line
+                let localW = weightMap[py * sw + px];
+                if (isHorizontal) {
+                    localW = Math.max(localW, weightMap[(py - 1) * sw + px], weightMap[(py + 1) * sw + px]);
+                    const yIn = Math.max(0, Math.min(sh - 1, py + inwardSign * 5));
+                    const yOut = Math.max(0, Math.min(sh - 1, py - inwardSign * 5));
+                    if (blob[yIn * sw + px]) paperIn++;
+                    if (blob[yOut * sw + px]) paperOut++;
+                } else {
+                    localW = Math.max(localW, weightMap[py * sw + (px - 1)], weightMap[py * sw + (px + 1)]);
+                    const xIn = Math.max(0, Math.min(sw - 1, px + inwardSign * 5));
+                    const xOut = Math.max(0, Math.min(sw - 1, px - inwardSign * 5));
+                    if (blob[py * sw + xIn]) paperIn++;
+                    if (blob[py * sw + xOut]) paperOut++;
+                }
+                hitSum += Math.min(5.0, localW);
+            }
+            const samples = steps - 3;
+            const transitionBonus = (paperIn - paperOut) / samples;
+            return (hitSum / samples) + transitionBonus * 2.4;
+        }
+
+        // 6. Optimize over candidate quadrilaterals (T, B, L, R)
+        let bestQuad = null;
+        let bestScore = -Infinity;
+        let nonFallbackBest = 0;
+
+        for (const T of topCands) {
+            for (const B of botCands) {
+                if (Math.abs(T.angle - B.angle) > 0.24) continue; // ~14° max perspective convergence
+                for (const L of leftCands) {
+                    for (const R of rightCands) {
+                        if (Math.abs(L.angle - R.angle) > 0.24) continue;
+                        // Orthogonality check: horizontal tilt & vertical tilt should be close (near 90° corners)
+                        const avgH = (T.angle + B.angle) * 0.5;
+                        const avgV = -(L.angle + R.angle) * 0.5;
+                        if (Math.abs(avgH - avgV) > 0.26) continue;
+
+                        const tl = intersectHV(T, L);
+                        const tr = intersectHV(T, R);
+                        const br = intersectHV(B, R);
+                        const bl = intersectHV(B, L);
+                        if (!tl || !tr || !br || !bl) continue;
+
+                        // Bounds & minimum size check
+                        const margin = 0.06;
+                        const pts = [tl, tr, br, bl];
+                        if (pts.some(p => p.x < -sw * margin || p.x > sw * (1 + margin) || p.y < -sh * margin || p.y > sh * (1 + margin))) continue;
+
+                        const wTop = Math.hypot(tr.x - tl.x, tr.y - tl.y);
+                        const wBot = Math.hypot(br.x - bl.x, br.y - bl.y);
+                        const hLeft = Math.hypot(bl.x - tl.x, bl.y - tl.y);
+                        const hRight = Math.hypot(br.x - tr.x, br.y - tr.y);
+                        const avgW = (wTop + wBot) * 0.5;
+                        const avgHpx = (hLeft + hRight) * 0.5;
+                        if (avgW < sw * 0.36 || avgHpx < sh * 0.36) continue;
+                        if (Math.min(wTop, wBot) / Math.max(wTop, wBot) < 0.72) continue;
+                        if (Math.min(hLeft, hRight) / Math.max(hLeft, hRight) < 0.72) continue;
+
+                        // Segment support along all 4 sides
+                        const sTop = T.isFallback ? 0.4 : scoreSegment(tl, tr, bndTop, true, 1);
+                        const sBot = B.isFallback ? 0.4 : scoreSegment(bl, br, bndBot, true, -1);
+                        const sLeft = L.isFallback ? 0.4 : scoreSegment(tl, bl, bndLeft, false, 1);
+                        const sRight = R.isFallback ? 0.4 : scoreSegment(tr, br, bndRight, false, -1);
+
+                        // Sample interior purity (5x5 grid inside quad) to reject desk/keyboard leakage
+                        let insidePaper = 0;
+                        const gridN = 5;
+                        for (let gy = 0; gy < gridN; gy++) {
+                            const v = (gy + 0.5) / gridN;
+                            const lx = tl.x + (bl.x - tl.x) * v, ly = tl.y + (bl.y - tl.y) * v;
+                            const rx = tr.x + (br.x - tr.x) * v, ry = tr.y + (br.y - tr.y) * v;
+                            for (let gx = 0; gx < gridN; gx++) {
+                                const u = (gx + 0.5) / gridN;
+                                const px = Math.max(0, Math.min(sw - 1, Math.round(lx + (rx - lx) * u)));
+                                const py = Math.max(0, Math.min(sh - 1, Math.round(ly + (ry - ly) * u)));
+                                if (blob[py * sw + px]) insidePaper++;
+                            }
+                        }
+                        const purity = insidePaper / (gridN * gridN);
+                        if (purity < 0.76) continue;
+
+                        // Aspect ratio preference for A4 portrait (~0.707) or A4 landscape (~1.414)
+                        const aspect = avgW / avgHpx;
+                        const distPortrait = Math.abs(aspect - 0.707);
+                        const distLandscape = Math.abs(aspect - 1.414) / 2;
+                        const aspectDist = Math.min(distPortrait, distLandscape);
+                        const aspectBonus = aspectDist < 0.16 ? (1.6 - aspectDist * 8) : -aspectDist * 2.5;
+
+                        const areaFrac = (avgW * avgHpx) / (sw * sh);
+                        const fallbackCount = (T.isFallback ? 1 : 0) + (B.isFallback ? 1 : 0) + (L.isFallback ? 1 : 0) + (R.isFallback ? 1 : 0);
+                        const totalScore = (sTop + sBot + sLeft + sRight) + purity * 6.0 + aspectBonus + areaFrac * 1.4 - fallbackCount * 1.8;
+
+                        if (totalScore > bestScore) {
+                            bestScore = totalScore;
+                            bestQuad = pts;
+                            nonFallbackBest = 4 - fallbackCount;
+                        }
+                    }
                 }
             }
         }
-        const paperLum = centerSum / Math.max(1, centerCount);
-        const thresh = Math.max(110, paperLum * 0.78);
 
-        let tl = { x: sw * 0.05, y: sh * 0.05, v: Infinity };
-        let tr = { x: sw * 0.95, y: sh * 0.05, v: -Infinity };
-        let br = { x: sw * 0.95, y: sh * 0.95, v: -Infinity };
-        let bl = { x: sw * 0.05, y: sh * 0.95, v: Infinity };
-        let found = 0;
-
-        // Ignore outer 3% border noise
-        const mx = Math.max(4, Math.floor(sw * 0.03));
-        const my = Math.max(4, Math.floor(sh * 0.03));
-
-        for (let y = my; y < sh - my; y += 2) {
-            for (let x = mx; x < sw - mx; x += 2) {
-                if (lum[y * sw + x] > thresh) {
-                    found++;
-                    const s = x + y;
-                    const d = x - y;
-                    if (s < tl.v) tl = { x, y, v: s };
-                    if (d > tr.v) tr = { x, y, v: d };
-                    if (s > br.v) br = { x, y, v: s };
-                    if (d < bl.v) bl = { x, y, v: d };
-                }
-            }
+        if (bestQuad && nonFallbackBest >= 2) {
+            // Apply tiny 0.6% inward inset toward quad center so zero dark border pixels bleed in
+            const cx = (bestQuad[0].x + bestQuad[1].x + bestQuad[2].x + bestQuad[3].x) * 0.25;
+            const cy = (bestQuad[0].y + bestQuad[1].y + bestQuad[2].y + bestQuad[3].y) * 0.25;
+            const inset = 0.006;
+            const normCorners = bestQuad.map(p => ({
+                x: Math.max(0, Math.min(1, (p.x + (cx - p.x) * inset) / sw)),
+                y: Math.max(0, Math.min(1, (p.y + (cy - p.y) * inset) / sh))
+            }));
+            return { corners: normCorners, confidence: bestScore, isLocked: nonFallbackBest >= 3 && bestScore > 11 };
         }
 
-        if (found > sw * sh * 0.1) {
-            const areaW = (tr.x - tl.x + br.x - bl.x) / 2;
-            const areaH = (bl.y - tl.y + br.y - tr.y) / 2;
-            if (areaW > sw * 0.42 && areaH > sh * 0.42) {
-                return [
-                    { x: tl.x / sw, y: tl.y / sh },
-                    { x: tr.x / sw, y: tr.y / sh },
-                    { x: br.x / sw, y: br.y / sh },
-                    { x: bl.x / sw, y: bl.y / sh }
-                ];
-            }
-        }
-
-        return [
-            { x: 0.05, y: 0.05 },
-            { x: 0.95, y: 0.05 },
-            { x: 0.95, y: 0.95 },
-            { x: 0.05, y: 0.95 }
-        ];
+        return {
+            corners: [
+                { x: 0.04, y: 0.04 },
+                { x: 0.96, y: 0.04 },
+                { x: 0.96, y: 0.96 },
+                { x: 0.04, y: 0.96 }
+            ],
+            confidence: 0,
+            isLocked: false
+        };
     }
 
     // Solve 8x8 linear system for Homography matrix (dest -> src)
@@ -1178,8 +1660,8 @@
         return [b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7], 1];
     }
 
-    // Full pipeline: Perspective Warp -> Soft Shadow Removal & Stamp Protection -> Rotation
-    async function processPageImage(img, corners, rotation, paperSize, filters, maxDim = 1200, jpegQuality = 0.93) {
+    // Full pipeline: Perspective Warp -> Soft Shadow Removal & Stamp Protection -> Border Cleanup -> Rotation
+    async function processPageImage(img, corners, rotation, paperSize, filters, maxDim = 1200, jpegQuality = 0.93, cleanBorder = true, fineAngle = 0) {
         // 1. Source canvas
         const srcC = document.createElement('canvas');
         const scale = Math.min(1, 2200 / Math.max(img.width, img.height));
@@ -1191,7 +1673,7 @@
 
         const srcPts = corners.map(p => ({ x: p.x * srcC.width, y: p.y * srcC.height }));
 
-        // Determine output dimensions based on paper size or quad aspect
+        // Determine output dimensions based on paper size (auto-detect Portrait vs Landscape!)
         const wTop = Math.hypot(srcPts[1].x - srcPts[0].x, srcPts[1].y - srcPts[0].y);
         const wBot = Math.hypot(srcPts[2].x - srcPts[3].x, srcPts[2].y - srcPts[3].y);
         const hLeft = Math.hypot(srcPts[3].x - srcPts[0].x, srcPts[3].y - srcPts[0].y);
@@ -1199,12 +1681,20 @@
 
         let outW = Math.max(wTop, wBot, 200);
         let outH = Math.max(hLeft, hRight, 200);
+        const isQuadLandscape = outW > outH * 1.12;
 
         if (paperSize === 'a4' || paperSize === 'a5') {
-            const ratio = 1 / 1.4142;
-            outW = outH * ratio;
+            if (isQuadLandscape) {
+                outH = outW / 1.4142;
+            } else {
+                outW = outH / 1.4142;
+            }
         } else if (paperSize === 'letter') {
-            outW = outH * (8.5 / 11);
+            if (isQuadLandscape) {
+                outH = outW * (8.5 / 11);
+            } else {
+                outW = outH * (8.5 / 11);
+            }
         }
 
         const outScale = Math.min(1, maxDim / Math.max(outW, outH));
@@ -1263,22 +1753,89 @@
         if (filters.preset !== 'original') {
             applyPixelEnhancements(outImgData, outW, outH, filters);
         }
+
+        // 2b. Remove stray dark desk/shadow debris touching the extreme outer 3% border
+        if (cleanBorder && filters.preset !== 'original') {
+            cleanBorderDebris(outImgData, outW, outH);
+        }
         outCtx.putImageData(outImgData, 0, 0);
 
-        // 3. Apply Rotation if needed
-        if (rotation % 360 !== 0) {
+        // 3. Apply Fine Tilt Straighten & 90° Rotation if needed
+        const totalAngle = ((rotation || 0) + (fineAngle || 0)) % 360;
+        if (Math.abs(totalAngle) > 0.05) {
             const rotC = document.createElement('canvas');
-            const swap = (rotation % 180) !== 0;
+            const swap = Math.abs((rotation || 0) % 180) === 90;
             rotC.width = swap ? outH : outW;
             rotC.height = swap ? outW : outH;
             const rCtx = rotC.getContext('2d');
+            rCtx.fillStyle = '#FFFFFF';
+            rCtx.fillRect(0, 0, rotC.width, rotC.height);
             rCtx.translate(rotC.width / 2, rotC.height / 2);
-            rCtx.rotate((rotation * Math.PI) / 180);
+            rCtx.rotate((totalAngle * Math.PI) / 180);
             rCtx.drawImage(outC, -outW / 2, -outH / 2);
             return rotC.toDataURL('image/jpeg', jpegQuality);
         }
 
         return outC.toDataURL('image/jpeg', jpegQuality);
+    }
+
+    // Flood-clean dark/colored edge slivers touching the outermost 2.8% rim of the warped paper
+    function cleanBorderDebris(imgData, w, h) {
+        const d = imgData.data;
+        const maxBandX = Math.max(6, Math.round(w * 0.028));
+        const maxBandY = Math.max(6, Math.round(h * 0.028));
+        const visited = new Uint8Array(w * h);
+        const queue = [];
+
+        function isDebris(idx) {
+            const p = idx * 4;
+            const r = d[p], g = d[p + 1], b = d[p + 2];
+            const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+            // Clean dark/gray/colored rim artifacts while stopping at bright white paper
+            return lum < 228;
+        }
+
+        function seed(x, y) {
+            const idx = y * w + x;
+            if (!visited[idx] && isDebris(idx)) {
+                visited[idx] = 1;
+                queue.push(idx);
+            }
+        }
+
+        // Seed only from the outermost 2px frame edge
+        for (let x = 0; x < w; x++) {
+            seed(x, 0); seed(x, 1);
+            seed(x, h - 1); seed(x, h - 2);
+        }
+        for (let y = 0; y < h; y++) {
+            seed(0, y); seed(1, y);
+            seed(w - 1, y); seed(w - 2, y);
+        }
+
+        let head = 0;
+        while (head < queue.length) {
+            const cur = queue[head++];
+            const p = cur * 4;
+            d[p] = d[p + 1] = d[p + 2] = 255;
+
+            const x = cur % w;
+            const y = (cur - x) / w;
+            const neighbors = [
+                [x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]
+            ];
+            for (const [nx, ny] of neighbors) {
+                if (nx < 0 || nx >= w || ny < 0 || ny >= h) continue;
+                // Restrict strictly to outer margin band so internal text/stamps are never touched
+                const inBand = nx < maxBandX || nx >= w - maxBandX || ny < maxBandY || ny >= h - maxBandY;
+                if (!inBand) continue;
+                const nIdx = ny * w + nx;
+                if (!visited[nIdx] && isDebris(nIdx)) {
+                    visited[nIdx] = 1;
+                    queue.push(nIdx);
+                }
+            }
+        }
     }
 
     // V2.0 Enhancement Engine: Soft Illumination Normalization + Red Stamp & Blue Ink Protection
@@ -1456,9 +2013,24 @@
         if (!page) return;
         page.rotation = (page.rotation + delta + 360) % 360;
         const img = await loadImage(page.originalDataUrl);
-        page.processedDataUrl = await processPageImage(img, page.corners, page.rotation, page.paperSize, page.filters, 1200);
+        page.processedDataUrl = await processPageImage(img, page.corners, page.rotation, page.paperSize, page.filters, 1200, 0.93, page.cleanBorder !== false, page.fineAngle || 0);
         renderWorkspace();
         showToast(`Đã xoay trang ${index + 1} (${page.rotation}°)`, 1200);
+    }
+
+    async function refitAllPages() {
+        if (!state.pages.length) return;
+        showToast(`Đang tự động bắt 4 góc & căn thẳng ${state.pages.length} trang...`);
+        for (let i = 0; i < state.pages.length; i++) {
+            const page = state.pages[i];
+            const img = await loadImage(page.originalDataUrl);
+            page.corners = detectDocumentCorners(img);
+            page.paperSize = 'a4';
+            page.cleanBorder = true;
+            page.processedDataUrl = await processPageImage(img, page.corners, page.rotation, page.paperSize, page.filters, 1200, 0.93, true, page.fineAngle || 0);
+        }
+        renderWorkspace();
+        showToast('Đã tự fit 4 góc và căn thẳng tất cả trang!');
     }
 
     function movePage(index, dir) {
@@ -1480,7 +2052,9 @@
     let editorImg = null;
     let editorCorners = [];
     let editorRotation = 0;
-    let editorPaperSize = 'auto';
+    let editorFineAngle = 0;
+    let editorCleanBorder = true;
+    let editorPaperSize = 'a4';
     let editorFilters = { ...DEFAULT_FILTERS };
     let draggingCornerIdx = -1;
 
@@ -1490,10 +2064,15 @@
         editorImg = await loadImage(page.originalDataUrl);
         editorCorners = page.corners.map(c => ({ ...c }));
         editorRotation = page.rotation;
-        editorPaperSize = page.paperSize;
+        editorFineAngle = page.fineAngle || 0;
+        editorCleanBorder = page.cleanBorder !== false;
+        editorPaperSize = page.paperSize || 'a4';
         editorFilters = { ...page.filters };
 
         document.getElementById('editor-title').textContent = `Chỉnh sửa Trang ${index + 1}`;
+        document.getElementById('slider-fine-angle').value = editorFineAngle;
+        document.getElementById('val-fine-angle').textContent = `${editorFineAngle}°`;
+        document.getElementById('toggle-clean-border').checked = editorCleanBorder;
         syncEditorFilterControls();
         updatePaperButtonsUI();
         navigateTo('editor');
@@ -1677,6 +2256,24 @@
         updatePaperButtonsUI();
     }
 
+    function onFineAngleChange() {
+        editorFineAngle = parseFloat(document.getElementById('slider-fine-angle').value) || 0;
+        document.getElementById('val-fine-angle').textContent = `${editorFineAngle}°`;
+        if (state.editorTab === 'filter') debouncedUpdatePreview();
+    }
+
+    function resetFineAngle() {
+        editorFineAngle = 0;
+        document.getElementById('slider-fine-angle').value = 0;
+        document.getElementById('val-fine-angle').textContent = '0°';
+        if (state.editorTab === 'filter') updateFilterPreview();
+    }
+
+    function onCleanBorderChange() {
+        editorCleanBorder = document.getElementById('toggle-clean-border').checked;
+        if (state.editorTab === 'filter') updateFilterPreview();
+    }
+
     function updatePaperButtonsUI() {
         document.querySelectorAll('.paper-btn').forEach(btn => {
             const active = btn.dataset.paper === editorPaperSize;
@@ -1736,7 +2333,7 @@
         const spinner = document.getElementById('editor-processing');
         spinner.classList.remove('hidden');
         try {
-            const previewUrl = await processPageImage(editorImg, editorCorners, editorRotation, editorPaperSize, editorFilters, 900);
+            const previewUrl = await processPageImage(editorImg, editorCorners, editorRotation, editorPaperSize, editorFilters, 900, 0.92, editorCleanBorder, editorFineAngle);
             const previewImg = await loadImage(previewUrl);
             const canvas = document.getElementById('preview-canvas');
             canvas.width = previewImg.width;
@@ -1757,9 +2354,11 @@
         try {
             page.corners = editorCorners.map(c => ({ ...c }));
             page.rotation = editorRotation;
+            page.fineAngle = editorFineAngle;
+            page.cleanBorder = editorCleanBorder;
             page.paperSize = editorPaperSize;
             page.filters = { ...editorFilters };
-            page.processedDataUrl = await processPageImage(editorImg, page.corners, page.rotation, page.paperSize, page.filters, 1200);
+            page.processedDataUrl = await processPageImage(editorImg, page.corners, page.rotation, page.paperSize, page.filters, 1200, 0.93, page.cleanBorder, page.fineAngle);
             showToast(`Đã lưu chỉnh sửa Trang ${state.editingPageIndex + 1}`);
             navigateTo('workspace');
         } catch (err) {
@@ -1778,7 +2377,7 @@
                 const p = state.pages[i];
                 p.filters = { ...editorFilters };
                 const img = await loadImage(p.originalDataUrl);
-                p.processedDataUrl = await processPageImage(img, p.corners, p.rotation, p.paperSize, p.filters, 1200);
+                p.processedDataUrl = await processPageImage(img, p.corners, p.rotation, p.paperSize, p.filters, 1200, 0.93, p.cleanBorder !== false, p.fineAngle || 0);
             }
             showToast(`Đã áp dụng bộ lọc cho tất cả ${state.pages.length} trang!`);
         } catch (err) {
@@ -2059,7 +2658,7 @@
 
                     // Re-render at chosen DPI resolution & high JPEG quality
                     const origImg = await loadImage(page.originalDataUrl);
-                    const highResDataUrl = await processPageImage(origImg, page.corners, page.rotation, page.paperSize, page.filters, maxDimByDpi, qualityByDpi);
+                    const highResDataUrl = await processPageImage(origImg, page.corners, page.rotation, page.paperSize, page.filters, maxDimByDpi, qualityByDpi, page.cleanBorder !== false, page.fineAngle || 0);
                     const renderedImg = await loadImage(highResDataUrl);
 
                     const isLandscape = autoOrient && (renderedImg.width > renderedImg.height * 1.05);
