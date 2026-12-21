@@ -1413,52 +1413,6 @@
         }
     }
 
-    // Soft-binned Projection Profile + Margin Convergence Estimator
-    function analyzeTextGeometryFromCanvas(canvas) {
-        const w = canvas.width;
-        const h = canvas.height;
-        const data = canvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data;
-
-        const mx = Math.floor(w * 0.08);
-        const my = Math.floor(h * 0.08);
-        const inkPts = [];
-        const stride = Math.max(1, Math.round(Math.max(w, h) / 280));
-
-        for (let y = my; y < h - my; y += stride) {
-            const row = y * w;
-            for (let x = mx; x < w - mx; x += stride) {
-                const p = (row + x) * 4;
-                const lum = 0.299 * data[p] + 0.587 * data[p + 1] + 0.114 * data[p + 2];
-                if (lum < 175) {
-                    inkPts.push(x, y);
-                }
-            }
-        }
-
-        if (inkPts.length < 160) {
-            return { skewAngle: 0, keystoneV: 0, keystoneH: 0, isSideways: false };
-        }
-
-        const cx = w * 0.5;
-        const cy = h * 0.5;
-
-        function scoreAngle(deg, yMin, yMax, axis) {
-            const rad = (deg * Math.PI) / 180;
-            const cosA = Math.cos(rad);
-            const sinA = Math.sin(rad);
-            const binCount = axis === 'h' ? h : w;
-            const bins = new Float32Array(binCount);
-            const offset = binCount * 0.5;
-
-            for (let i = 0; i < inkPts.length; i += 2) {
-                const x = inkPts[i];
-                const y = inkPts[i + 1];
-                if (y < yMin || y > yMax) continue;
-                const dx = x - cx;
-                const dy = y - cy;
-                const proj = axis === 'h'
-                    ? (-dx * sinA + dy * cosA) + offset
-                    : (dx * cosA + dy * sinA) + offset;
     // Soft-binned Projection Profile Estimator (Stamp/Signature-Immune & Aspect-Invariant)
     function analyzeTextGeometryFromCanvas(canvas) {
         const w = canvas.width;
@@ -1570,8 +1524,6 @@
     // =========================================================================
     // 5. V8.0 PRECISION 4-CORNER DETECTOR (DESK CONTRAST + SOBEL EDGE SNAP)
     // =========================================================================
-    // 5. V7.0 PRECISION 4-CORNER DETECTOR (DESK CONTRAST + WHITE-ON-WHITE CREASE)
-    // =========================================================================
     function detectDocumentCorners(img, orientationPref = 'auto') {
         return detectDocumentCornersWithMeta(img, orientationPref).corners;
     }
@@ -1654,7 +1606,6 @@
         // Only fill a non-paper pixel if paper exists on BOTH opposite sides within radius r.
         const bridged = new Uint8Array(rawPaper);
         const rBridge = Math.max(5, Math.min(12, Math.round(Math.min(sw, sh) * 0.036)));
-        const rBridge = Math.max(4, Math.min(10, Math.round(Math.min(sw, sh) * 0.032)));
         for (let y = rBridge; y < sh - rBridge; y++) {
             const row = y * sw;
             for (let x = rBridge; x < sw - rBridge; x++) {
@@ -2599,12 +2550,6 @@
         showToast(unverified > 0
             ? `Đã căn thẳng chữ! ${unverified} trang có nhãn vàng nên chạm Sửa kiểm tra lại 4 góc.`
             : 'Đã tự fit 4 góc & căn thẳng chữ toàn bộ trang!', 3500);
-    }
-        renderWorkspace();
-        const unverified = state.pages.filter(p => p.autoLocked === false).length;
-        showToast(unverified > 0
-            ? `Đã kéo thẳng chữ! ${unverified} trang có nhãn vàng nên chạm Sửa kiểm tra lại 4 góc.`
-            : 'Đã tự fit 4 góc & kéo thẳng toàn bộ trang!', 3500);
     }
 
     // =========================================================================
