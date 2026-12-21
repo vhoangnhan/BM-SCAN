@@ -6,7 +6,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#0F4C81">
-    <title>BM Scan PDF v9.0 - Ban QLDA khu vực Bình Minh</title>
+    <title>BM Scan PDF v9.1 - Ban QLDA khu vực Bình Minh</title>
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -126,7 +126,7 @@
                 </div>
                 <div class="truncate">
                     <h1 class="text-base font-extrabold tracking-tight leading-tight">
-                        BM Scan PDF <span class="text-[10px] font-bold bg-white/20 px-1.5 py-0.5 rounded-md align-middle ml-0.5">v9.0</span>
+                        BM Scan PDF <span class="text-[10px] font-bold bg-white/20 px-1.5 py-0.5 rounded-md align-middle ml-0.5">v9.1</span>
                     </h1>
                     <p class="text-[11px] text-blue-100 font-medium truncate">Ban QLDA khu vực Bình Minh</p>
                 </div>
@@ -164,7 +164,7 @@
             <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/80 space-y-3.5">
                 <div>
                     <h2 class="text-lg font-extrabold text-slate-800">Bắt đầu Scan tài liệu</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Bản v9.0 • Chuẩn hóa tách tờ trên cùng khi đặt chồng giấy • Tự thẳng chữ & giữ rõ dấu đỏ</p>
+                    <p class="text-xs text-slate-500 mt-0.5">Bản v9.1 • Khóa 4 góc chính xác trên bàn & chồng giấy • Tự thẳng chữ & giữ rõ dấu đỏ</p>
                 </div>
 
                 <!-- Big Primary Camera Button -->
@@ -353,6 +353,14 @@
 
                 <div>
                     <label class="text-xs font-bold text-slate-700 block mb-1.5">Khổ giấy & Chiều trang</label>
+                    <div class="grid grid-cols-4 gap-1.5">
+                        <button type="button" onclick="setEditorPaper('a4')" data-paper="a4" class="paper-btn py-2 rounded-xl text-[11px] font-bold border bg-brand-800 text-white border-brand-800">A4 Tự động</button>
+                        <button type="button" onclick="setEditorPaper('a4_portrait')" data-paper="a4_portrait" class="paper-btn py-2 rounded-xl text-[11px] font-semibold border bg-white text-slate-600 border-slate-200">A4 Dọc</button>
+                        <button type="button" onclick="setEditorPaper('a4_landscape')" data-paper="a4_landscape" class="paper-btn py-2 rounded-xl text-[11px] font-semibold border bg-white text-slate-600 border-slate-200">A4 Ngang</button>
+                        <button type="button" onclick="setEditorPaper('free')" data-paper="free" class="paper-btn py-2 rounded-xl text-[11px] font-semibold border bg-white text-slate-600 border-slate-200">Tự do</button>
+                    </div>
+                </div>
+
                 <div class="pt-1 border-t border-slate-100 space-y-2 text-xs">
                     <div class="flex items-center justify-between gap-2">
                         <label class="flex items-center gap-2 cursor-pointer flex-1">
@@ -1265,33 +1273,34 @@
             if (!video || video.readyState < 2 || !video.videoWidth || !video.videoHeight) return;
             const vw = video.videoWidth;
             const vh = video.videoHeight;
-            const scale = Math.min(1, 200 / Math.max(vw, vh));
-            probe.width = Math.max(80, Math.round(vw * scale));
-            probe.height = Math.max(80, Math.round(vh * scale));
+            const scale = Math.min(1, 240 / Math.max(vw, vh));
+            probe.width = Math.max(96, Math.round(vw * scale));
+            probe.height = Math.max(96, Math.round(vh * scale));
             probe.getContext('2d').drawImage(video, 0, 0, probe.width, probe.height);
 
             const res = detectDocumentCornersFromCanvas(probe, state.cameraOrientation, state.stackMode);
 
-            // Require temporal stability across 2 consecutive frames before locking green
+            // Smooth corner tracking & fast lock when edges are clear
             let isStable = false;
-            if (res.isLocked && state.liveLastCorners) {
+            if (res.hasCandidate && state.liveLastCorners) {
                 const maxDelta = Math.max(...res.corners.map((p, idx) =>
                     Math.hypot(p.x - state.liveLastCorners[idx].x, p.y - state.liveLastCorners[idx].y)
                 ));
-                if (maxDelta < 0.045) {
-                    state.liveStableFrames = Math.min(5, state.liveStableFrames + 1);
+                if (maxDelta < 0.06) {
+                    state.liveStableFrames = Math.min(6, state.liveStableFrames + 1);
                     state.liveLastCorners = res.corners.map((p, idx) => ({
-                        x: state.liveLastCorners[idx].x * 0.4 + p.x * 0.6,
-                        y: state.liveLastCorners[idx].y * 0.4 + p.y * 0.6
+                        x: state.liveLastCorners[idx].x * 0.35 + p.x * 0.65,
+                        y: state.liveLastCorners[idx].y * 0.35 + p.y * 0.65
                     }));
                 } else {
                     state.liveStableFrames = 1;
                     state.liveLastCorners = res.corners;
                 }
-                isStable = state.liveStableFrames >= 2;
+                isStable = state.liveStableFrames >= (res.highConfidence ? 1 : 2);
             } else if (res.hasCandidate) {
-                state.liveStableFrames = 0;
+                state.liveStableFrames = res.highConfidence ? 1 : 0;
                 state.liveLastCorners = res.corners;
+                isStable = Boolean(res.highConfidence);
             } else {
                 state.liveStableFrames = 0;
                 state.liveLastCorners = null;
@@ -1324,9 +1333,9 @@
                     ctx.strokeStyle = '#10B981';
                     ctx.lineWidth = 3;
                 } else {
-                    ctx.fillStyle = 'rgba(245, 158, 11, 0.08)';
-                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.85)';
-                    ctx.lineWidth = 2;
+                    ctx.fillStyle = 'rgba(245, 158, 11, 0.10)';
+                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.90)';
+                    ctx.lineWidth = 2.2;
                     ctx.setLineDash([8, 5]);
                 }
                 ctx.beginPath();
@@ -1351,10 +1360,10 @@
                     : '✓ Đã khóa 4 góc tài liệu — Sẵn sàng chụp';
                 badge.className = 'pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full bg-emerald-600/90 backdrop-blur text-white text-[11px] font-bold border border-emerald-300/40 whitespace-nowrap';
             } else if (badge) {
-                badge.textContent = res.hasCandidate ? 'Giữ chắc tay để khóa đúng mép tờ trên cùng...' : 'Đưa tâm tờ cần scan vào giữa khung...';
+                badge.textContent = res.hasCandidate ? 'Đang bám 4 mép giấy — Giữ chắc tay...' : 'Đưa trọn 4 mép tờ giấy vào khung...';
                 badge.className = 'pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full bg-black/70 backdrop-blur text-amber-300 text-[11px] font-bold border border-white/15 whitespace-nowrap';
             }
-        }, 320);
+        }, 280);
     }
 
     function stopLiveCornerDetection() {
@@ -1441,19 +1450,16 @@
     }
 
     // =========================================================================
-    // 4. DOCUMENT INGESTION & PERSPECTIVE TEXT RECTIFICATION
+    // 4B. PAGE INGESTION, ROTATION HELPERS & AUTO-DESKEW TEXT GEOMETRY
     // =========================================================================
-    async function addImageToDocument(dataUrl, fallbackLiveCorners = null) {
-        // Safely downscale huge 12MP-48MP phone photos to prevent iOS Safari out-of-memory crashes
-        const prepared = await downscaleDataUrlIfNeeded(dataUrl, 2400);
-        const cleanUrl = prepared.dataUrl;
-        const img = prepared.img;
-
+    async function addImageToDocument(rawDataUrl, fallbackCorners = null) {
+        const { dataUrl, img } = await downscaleDataUrlIfNeeded(rawDataUrl, 2400);
         const det = detectDocumentCornersWithMeta(img, state.cameraOrientation, state.stackMode);
+
         let corners = det.corners;
         let autoLocked = det.isLocked;
-        if (!autoLocked && fallbackLiveCorners && isQuadConvex(fallbackLiveCorners)) {
-            corners = fallbackLiveCorners.map(p => ({ x: p.x, y: p.y }));
+        if (!det.hasCandidate && fallbackCorners && isQuadConvex(fallbackCorners)) {
+            corners = fallbackCorners.map(p => ({ x: p.x, y: p.y }));
             autoLocked = true;
         }
 
@@ -1462,10 +1468,9 @@
         else if (state.cameraOrientation === 'landscape') paperSize = 'a4_landscape';
 
         const filters = { ...DEFAULT_FILTERS };
-        const info = await computeTextRectification(img, corners, 0, paperSize, filters, true);
-        // Auto-apply verified text-line straightening only; keep keystone at 0 so centered headings are never warped
+        const rectInfo = await computeTextRectification(img, corners, 0, paperSize, filters, true);
         const rectify = {
-            skewAngle: info.skewAngle,
+            skewAngle: rectInfo.skewAngle,
             keystoneV: 0,
             keystoneH: 0
         };
@@ -1476,14 +1481,14 @@
 
         state.pages.push({
             id: Date.now() + Math.random(),
-            originalDataUrl: cleanUrl,
+            originalDataUrl: dataUrl,
             processedDataUrl,
             corners,
             autoLocked,
             rotation: 0,
-            rectify,
-            cleanBorder: true,
             paperSize,
+            cleanBorder: true,
+            rectify,
             filters,
             eraserStrokes: [],
             ocrText: ''
@@ -1491,165 +1496,183 @@
     }
 
     function rotateRectifyParams(rectify, deltaDeg) {
-        const base = rectify || { skewAngle: 0, keystoneV: 0, keystoneH: 0 };
-        const skewAngle = base.skewAngle || 0;
-        const kv = base.keystoneV || 0;
-        const kh = base.keystoneH || 0;
-        const norm = (((deltaDeg || 0) % 360) + 360) % 360;
-
-        if (norm === 90) return { skewAngle, keystoneV: kh, keystoneH: -kv };
-        if (norm === 180) return { skewAngle, keystoneV: -kv, keystoneH: -kh };
-        if (norm === 270) return { skewAngle, keystoneV: -kh, keystoneH: kv };
-        return { skewAngle, keystoneV: kv, keystoneH: kh };
+        const d = (((deltaDeg || 0) % 360) + 360) % 360;
+        const r = {
+            skewAngle: (rectify && rectify.skewAngle) ? rectify.skewAngle : 0,
+            keystoneV: (rectify && rectify.keystoneV) ? rectify.keystoneV : 0,
+            keystoneH: (rectify && rectify.keystoneH) ? rectify.keystoneH : 0
+        };
+        if (d === 90) return { skewAngle: r.skewAngle, keystoneV: -r.keystoneH, keystoneH: r.keystoneV };
+        if (d === 180) return { skewAngle: r.skewAngle, keystoneV: -r.keystoneV, keystoneH: -r.keystoneH };
+        if (d === 270) return { skewAngle: r.skewAngle, keystoneV: r.keystoneH, keystoneH: -r.keystoneV };
+        return r;
     }
 
     function rotateNormalizedStrokes(strokes, deltaDeg) {
-        if (!strokes || !strokes.length) return [];
-        const norm = (((deltaDeg || 0) % 360) + 360) % 360;
-        if (norm === 0) {
-            return strokes.map(s => ({
-                sizeNorm: s.sizeNorm,
-                points: s.points.map(pt => ({ x: pt.x, y: pt.y }))
-            }));
-        }
-        return strokes.map(s => ({
+        const list = strokes || [];
+        const d = (((deltaDeg || 0) % 360) + 360) % 360;
+        return list.map(s => ({
             sizeNorm: s.sizeNorm,
-            points: s.points.map(pt => {
-                if (norm === 90) return { x: 1 - pt.y, y: pt.x };
-                if (norm === 180) return { x: 1 - pt.x, y: 1 - pt.y };
-                if (norm === 270) return { x: pt.y, y: 1 - pt.x };
+            points: (s.points || []).map(pt => {
+                if (d === 90) return { x: 1 - pt.y, y: pt.x };
+                if (d === 180) return { x: 1 - pt.x, y: 1 - pt.y };
+                if (d === 270) return { x: pt.y, y: 1 - pt.x };
                 return { x: pt.x, y: pt.y };
             })
         }));
     }
 
-    async function computeTextRectification(img, corners, rotation, paperSize, filters, cleanBorder = true) {
+    async function computeTextRectification(img, corners, rotation, paperSize, filters, cleanBorder) {
         try {
-            const neutral = { skewAngle: 0, keystoneV: 0, keystoneH: 0 };
-            const previewUrl = await processPageImage(
-                img, corners, rotation, paperSize, filters, 520, 0.88, cleanBorder, neutral, []
+            const probeUrl = await processPageImage(
+                img, corners, rotation, paperSize, filters, 540, 0.88, cleanBorder,
+                { skewAngle: 0, keystoneV: 0, keystoneH: 0 }, []
             );
-            const pImg = await loadImage(previewUrl);
+            const probeImg = await loadImage(probeUrl);
             const c = document.createElement('canvas');
-            c.width = pImg.width;
-            c.height = pImg.height;
-            c.getContext('2d').drawImage(pImg, 0, 0);
-            return analyzeTextGeometryFromCanvas(c);
+            c.width = probeImg.width;
+            c.height = probeImg.height;
+            c.getContext('2d').drawImage(probeImg, 0, 0);
+            const res = analyzeTextGeometryFromCanvas(c);
+            c.width = 0;
+            c.height = 0;
+            return res;
         } catch (_) {
-            return { skewAngle: 0, keystoneV: 0, keystoneH: 0, isSideways: false };
+            return { skewAngle: 0, isSideways: false };
         }
     }
 
-    // Soft-binned Projection Profile Estimator (Stamp/Signature-Immune & Aspect-Invariant)
     function analyzeTextGeometryFromCanvas(canvas) {
-        const w = canvas.width;
-        const h = canvas.height;
-        const data = canvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data;
+        const sw = canvas.width;
+        const sh = canvas.height;
+        if (sw < 60 || sh < 60) return { skewAngle: 0, isSideways: false };
 
-        const mx = Math.floor(w * 0.08);
-        const my = Math.floor(h * 0.08);
-        const inkPts = [];
-        const stride = Math.max(1, Math.round(Math.max(w, h) / 280));
+        const scale = Math.min(1, 360 / Math.max(sw, sh));
+        const w = Math.max(60, Math.round(sw * scale));
+        const h = Math.max(60, Math.round(sh * scale));
 
-        for (let y = my; y < h - my; y += stride) {
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(canvas, 0, 0, w, h);
+        const rgba = ctx.getImageData(0, 0, w, h).data;
+        c.width = 0;
+        c.height = 0;
+
+        // Collect dark neutral printed-text pixels inside the safe inner region (ignoring stamps & signatures)
+        const x0 = Math.floor(w * 0.08), x1 = Math.floor(w * 0.92);
+        const y0 = Math.floor(h * 0.08), y1 = Math.floor(h * 0.92);
+        const ptsX = [];
+        const ptsY = [];
+        const rowHist = new Float32Array(h);
+        const colHist = new Float32Array(w);
+
+        for (let y = y0; y < y1; y++) {
             const row = y * w;
-            for (let x = mx; x < w - mx; x += stride) {
+            for (let x = x0; x < x1; x++) {
                 const p = (row + x) * 4;
-                const r = data[p], g = data[p + 1], b = data[p + 2];
+                const r = rgba[p], g = rgba[p + 1], b = rgba[p + 2];
+                // Skip red stamps & blue pen signatures so cursive strokes don't bias text angle
+                if (r - Math.max(g, b) > 18 || b - Math.max(r, g) > 18) continue;
                 const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-                // Exclude red official stamps & blue pen signatures so cursive strokes never skew line detection
-                const redExcess = r - Math.max(g, b);
-                const blueExcess = b - Math.max(r, g * 0.92);
-                if (lum < 170 && redExcess < 22 && blueExcess < 22) {
-                    inkPts.push(x, y);
+                if (lum < 155) {
+                    const weight = (155 - lum) / 155;
+                    rowHist[y] += weight;
+                    colHist[x] += weight;
+                    if (((x + y) & 1) === 0) {
+                        ptsX.push(x);
+                        ptsY.push(y);
+                    }
                 }
             }
         }
 
-        const ptCount = inkPts.length / 2;
-        if (ptCount < 90) {
-            return { skewAngle: 0, keystoneV: 0, keystoneH: 0, isSideways: false };
+        if (ptsX.length < 90) {
+            return { skewAngle: 0, isSideways: false };
         }
 
+        // Aspect-normalized projection derivative energy to detect 90-degree sideways text
+        let hEnergy = 0, vEnergy = 0;
+        for (let y = y0 + 1; y < y1; y++) {
+            const d = rowHist[y] - rowHist[y - 1];
+            hEnergy += d * d;
+        }
+        for (let x = x0 + 1; x < x1; x++) {
+            const d = colHist[x] - colHist[x - 1];
+            vEnergy += d * d;
+        }
+        const hNorm = hEnergy / Math.max(1, (y1 - y0) * (x1 - x0) * (x1 - x0));
+        const vNorm = vEnergy / Math.max(1, (x1 - x0) * (y1 - y0) * (y1 - y0));
+        const isSideways = vNorm > hNorm * 2.15 && hNorm > 0;
+
+        // Soft-binned projection derivative variance to measure fine text skew (-12° to +12°)
         const cx = w * 0.5;
         const cy = h * 0.5;
+        const maxSpan = Math.ceil(Math.hypot(w, h)) + 4;
+        const halfSpan = maxSpan >> 1;
+        const bins = new Float32Array(maxSpan);
 
-        function scoreAngle(deg, yMin, yMax, axis) {
+        function scoreAngle(deg) {
             const rad = (deg * Math.PI) / 180;
             const cosA = Math.cos(rad);
             const sinA = Math.sin(rad);
-            const binCount = axis === 'h' ? h : w;
-            const bins = new Float32Array(binCount);
-            const offset = binCount * 0.5;
-            let used = 0;
-
-            for (let i = 0; i < inkPts.length; i += 2) {
-                const x = inkPts[i];
-                const y = inkPts[i + 1];
-                if (y < yMin || y > yMax) continue;
-                const dx = x - cx;
-                const dy = y - cy;
-                const proj = axis === 'h'
-                    ? (-dx * sinA + dy * cosA) + offset
-                    : (dx * cosA + dy * sinA) + offset;
+            bins.fill(0);
+            const n = ptsX.length;
+            for (let i = 0; i < n; i++) {
+                const proj = (ptsY[i] - cy) * cosA - (ptsX[i] - cx) * sinA + halfSpan;
                 const b0 = Math.floor(proj);
-                const frac = proj - b0;
-                if (b0 >= 0 && b0 < binCount - 1) {
-                    bins[b0] += (1 - frac);
+                if (b0 >= 1 && b0 < maxSpan - 2) {
+                    const frac = proj - b0;
+                    bins[b0] += 1 - frac;
                     bins[b0 + 1] += frac;
-                    used++;
                 }
             }
-
-            if (used < 40) return 0;
-            let energy = 0;
-            for (let i = 1; i < binCount - 1; i++) {
-                const sm = (bins[i - 1] + 2 * bins[i] + bins[i + 1]) * 0.25;
-                const smPrev = i > 1 ? (bins[i - 2] + 2 * bins[i - 1] + bins[i]) * 0.25 : sm;
-                const diff = sm - smPrev;
-                energy += diff * diff;
+            let score = 0;
+            for (let i = 1; i < maxSpan - 1; i++) {
+                const d = bins[i] - bins[i - 1];
+                score += d * d;
             }
-            // Dimension-invariant normalization: independent of aspect ratio (w vs h) and total ink density
-            return (energy * binCount) / (used * used);
+            return score;
         }
-
-        const horizPeak = Math.max(scoreAngle(0, 0, h, 'h'), scoreAngle(2, 0, h, 'h'), scoreAngle(-2, 0, h, 'h'));
-        const vertPeak = Math.max(scoreAngle(0, 0, h, 'v'), scoreAngle(2, 0, h, 'v'), scoreAngle(-2, 0, h, 'v'));
-        const isSideways = vertPeak > horizPeak * 1.9 && vertPeak > 0.012;
 
         let bestDeg = 0;
-        let bestScore = -1;
-        const coarseScores = [];
-        for (let deg = -16; deg <= 16.01; deg += 0.8) {
-            const sc = scoreAngle(deg, 0, h, 'h');
-            coarseScores.push(sc);
+        let bestScore = scoreAngle(0);
+        const zeroScore = bestScore;
+
+        // Coarse search (-12° .. +12° step 0.8°)
+        for (let deg = -12; deg <= 12.01; deg += 0.8) {
+            const sc = scoreAngle(deg);
             if (sc > bestScore) {
                 bestScore = sc;
                 bestDeg = deg;
             }
         }
-        coarseScores.sort((a, b) => a - b);
-        const medianScore = coarseScores[Math.floor(coarseScores.length * 0.5)] || 1e-6;
-        // Require a genuine sharp line peak (avoid rotating blank/signature-only pages randomly)
-        if (bestScore < medianScore * 1.45) {
-            return { skewAngle: 0, keystoneV: 0, keystoneH: 0, isSideways };
-        }
 
-        const coarseDeg = bestDeg;
-        for (let deg = coarseDeg - 0.9; deg <= coarseDeg + 0.91; deg += 0.1) {
-            const sc = scoreAngle(deg, 0, h, 'h');
+        // Fine search around peak (step 0.1°)
+        const refineMin = bestDeg - 0.9;
+        const refineMax = bestDeg + 0.9;
+        for (let deg = refineMin; deg <= refineMax + 0.001; deg += 0.1) {
+            const sc = scoreAngle(deg);
             if (sc > bestScore) {
                 bestScore = sc;
                 bestDeg = deg;
             }
         }
-        const skewAngle = Math.abs(bestDeg) < 0.25 ? 0 : Math.round(bestDeg * 10) / 10;
 
-        return { skewAngle, keystoneV: 0, keystoneH: 0, isSideways };
+        const improvement = zeroScore > 0 ? bestScore / zeroScore : 1;
+        let finalAngle = Math.round(bestDeg * 10) / 10;
+        if (Math.abs(finalAngle) < 0.35 || improvement < 1.04) {
+            finalAngle = 0;
+        }
+        return {
+            skewAngle: clamp(finalAngle, -14, 14),
+            isSideways
+        };
     }
 
     // =========================================================================
-    // 5. V9.0 TOP-SHEET ISOLATION DETECTOR (STACKED PAPER + DESK CONTRAST)
+    // 5. V9.1 DUAL-PIPELINE 4-CORNER DETECTOR (TEXT-ERASED CONTOUR + TOP-SHEET SEAM)
     // =========================================================================
     function detectDocumentCorners(img, orientationPref = 'auto', stackMode = state.stackMode) {
         return detectDocumentCornersWithMeta(img, orientationPref, stackMode).corners;
@@ -1657,10 +1680,10 @@
 
     function detectDocumentCornersWithMeta(img, orientationPref = 'auto', stackMode = state.stackMode) {
         const c = document.createElement('canvas');
-        const maxSide = 320;
+        const maxSide = 280;
         const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
-        c.width = Math.max(90, Math.round(img.width * scale));
-        c.height = Math.max(90, Math.round(img.height * scale));
+        c.width = Math.max(96, Math.round(img.width * scale));
+        c.height = Math.max(96, Math.round(img.height * scale));
         c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
         const res = detectDocumentCornersFromCanvas(c, orientationPref, stackMode);
         c.width = 0;
@@ -1693,609 +1716,735 @@
             sat[i] = mx > 0 ? Math.round(((mx - mn) * 255) / mx) : 0;
         }
 
-        // 1. Sample brightness strictly from the central 36% core (guaranteed to lie on the TOP sheet)
-        const centerSamples = [];
-        const cx0 = Math.floor(sw * 0.32), cx1 = Math.floor(sw * 0.68);
-        const cy0 = Math.floor(sh * 0.32), cy1 = Math.floor(sh * 0.68);
-        for (let y = cy0; y < cy1; y += 2) {
-            for (let x = cx0; x < cx1; x += 2) {
-                const idx = y * sw + x;
-                if (sat[idx] < 62) centerSamples.push(gray[idx]);
+        // 1. Light 3x3 Gaussian blur to suppress sensor grain while preserving paper edges
+        const blur = new Uint8Array(total);
+        for (let y = 0; y < sh; y++) {
+            const y0 = y > 0 ? y - 1 : 0;
+            const y2 = y < sh - 1 ? y + 1 : sh - 1;
+            const r0 = y0 * sw, r1 = y * sw, r2 = y2 * sw;
+            for (let x = 0; x < sw; x++) {
+                const x0 = x > 0 ? x - 1 : 0;
+                const x2 = x < sw - 1 ? x + 1 : sw - 1;
+                blur[r1 + x] = (
+                    gray[r0 + x0] + 2 * gray[r0 + x] + gray[r0 + x2] +
+                    2 * gray[r1 + x0] + 4 * gray[r1 + x] + 2 * gray[r1 + x2] +
+                    gray[r2 + x0] + 2 * gray[r2 + x] + gray[r2 + x2]
+                ) >> 4;
             }
         }
-        if (centerSamples.length < 25) {
-            return { corners: fallback, isLocked: false, hasCandidate: false, stackIsolated: false };
+
+        // 2. Separable Morphological Closing (Dilate -> Erode) erases ALL printed text & stamps
+        // while keeping the physical sheet boundaries crisp at ANY tilt angle!
+        const morphR = Math.max(3, Math.min(5, Math.round(Math.min(sw, sh) * 0.02)));
+        const tmpA = new Uint8Array(total);
+        const tmpB = new Uint8Array(total);
+        const paperSurface = new Uint8Array(total);
+
+        // Dilate Horizontal
+        for (let y = 0; y < sh; y++) {
+            const row = y * sw;
+            for (let x = 0; x < sw; x++) {
+                let mx = 0;
+                const xMin = x > morphR ? x - morphR : 0;
+                const xMax = x + morphR < sw ? x + morphR : sw - 1;
+                for (let k = xMin; k <= xMax; k++) {
+                    const v = blur[row + k];
+                    if (v > mx) mx = v;
+                }
+                tmpA[row + x] = mx;
+            }
+        }
+        // Dilate Vertical
+        for (let y = 0; y < sh; y++) {
+            const yMin = y > morphR ? y - morphR : 0;
+            const yMax = y + morphR < sh ? y + morphR : sh - 1;
+            const row = y * sw;
+            for (let x = 0; x < sw; x++) {
+                let mx = 0;
+                for (let k = yMin; k <= yMax; k++) {
+                    const v = tmpA[k * sw + x];
+                    if (v > mx) mx = v;
+                }
+                tmpB[row + x] = mx;
+            }
+        }
+        // Erode Horizontal
+        for (let y = 0; y < sh; y++) {
+            const row = y * sw;
+            for (let x = 0; x < sw; x++) {
+                let mn = 255;
+                const xMin = x > morphR ? x - morphR : 0;
+                const xMax = x + morphR < sw ? x + morphR : sw - 1;
+                for (let k = xMin; k <= xMax; k++) {
+                    const v = tmpB[row + k];
+                    if (v < mn) mn = v;
+                }
+                tmpA[row + x] = mn;
+            }
+        }
+        // Erode Vertical -> paperSurface
+        for (let y = 0; y < sh; y++) {
+            const yMin = y > morphR ? y - morphR : 0;
+            const yMax = y + morphR < sh ? y + morphR : sh - 1;
+            const row = y * sw;
+            for (let x = 0; x < sw; x++) {
+                let mn = 255;
+                for (let k = yMin; k <= yMax; k++) {
+                    const v = tmpA[k * sw + x];
+                    if (v < mn) mn = v;
+                }
+                paperSurface[row + x] = mn;
+            }
+        }
+
+        // 3. Estimate Top-Sheet Brightness (from text-free center core) & Outer Border Brightness
+        const cx0 = Math.floor(sw * 0.30), cx1 = Math.floor(sw * 0.70);
+        const cy0 = Math.floor(sh * 0.30), cy1 = Math.floor(sh * 0.70);
+        const centerSamples = [];
+        for (let y = cy0; y < cy1; y += 2) {
+            const row = y * sw;
+            for (let x = cx0; x < cx1; x += 2) {
+                const idx = row + x;
+                if (sat[idx] < 80) centerSamples.push(paperSurface[idx]);
+            }
+        }
+        if (centerSamples.length < 20) {
+            return { corners: fallback, isLocked: false, hasCandidate: false, highConfidence: false, stackIsolated: false };
         }
         centerSamples.sort((a, b) => a - b);
-        const paperLum = centerSamples[Math.floor(centerSamples.length * 0.78)];
-        const paperFloor = Math.max(84, paperLum - Math.max(38, Math.round(paperLum * 0.24)));
+        const centerLum = centerSamples[Math.floor(centerSamples.length * 0.55)];
+        const centerLow = centerSamples[Math.floor(centerSamples.length * 0.12)];
 
-        // 2. Build Text-Suppressed Multi-Scale Directional Edge & Shadow-Crease Maps (edgeH, edgeV)
-        // A real sheet boundary (desk edge OR paper-on-paper shadow crease) has strong perpendicular step/valley
-        // AND smooth low-noise tangent, whereas printed text lines have very high tangent variance!
-        const edgeH = new Uint8Array(total);
-        const edgeV = new Uint8Array(total);
-        const gradMag = new Uint8Array(total);
+        const borderSamples = [];
+        const bRimX = Math.max(3, Math.floor(sw * 0.05));
+        const bRimY = Math.max(3, Math.floor(sh * 0.05));
+        for (let y = 0; y < sh; y += 3) {
+            const row = y * sw;
+            for (let x = 0; x < sw; x += 3) {
+                if (x < bRimX || x >= sw - bRimX || y < bRimY || y >= sh - bRimY) {
+                    borderSamples.push(paperSurface[row + x]);
+                }
+            }
+        }
+        borderSamples.sort((a, b) => a - b);
+        const borderLum = borderSamples.length ? borderSamples[Math.floor(borderSamples.length * 0.35)] : Math.max(40, centerLum - 55);
+
+        // 4. Compute Text-Free Sobel Gradients on paperSurface + Thin Shadow-Crease Map on blur
+        const surfGx = new Int16Array(total);
+        const surfGy = new Int16Array(total);
+        const creaseH = new Uint8Array(total);
+        const creaseV = new Uint8Array(total);
 
         for (let y = 3; y < sh - 3; y++) {
             const row = y * sw;
+            const rUp = row - sw;
+            const rDn = row + sw;
             for (let x = 3; x < sw - 3; x++) {
                 const idx = row + x;
-                const sVal = sat[idx];
+                const gx = (
+                    -paperSurface[rUp + x - 1] + paperSurface[rUp + x + 1] -
+                    2 * paperSurface[row + x - 1] + 2 * paperSurface[row + x + 1] -
+                    paperSurface[rDn + x - 1] + paperSurface[rDn + x + 1]
+                ) >> 2;
+                const gy = (
+                    -paperSurface[rUp + x - 1] - 2 * paperSurface[rUp + x] - paperSurface[rUp + x + 1] +
+                    paperSurface[rDn + x - 1] + 2 * paperSurface[rDn + x] + paperSurface[rDn + x + 1]
+                ) >> 2;
+                surfGx[idx] = gx;
+                surfGy[idx] = gy;
 
-                // Horizontal edge response (for Top & Bottom sheet boundaries)
-                const above = (gray[idx - 3 * sw] + gray[idx - 2 * sw]) * 0.5;
-                const below = (gray[idx + 2 * sw] + gray[idx + 3 * sw]) * 0.5;
-                const midY = (gray[idx - sw] + 2 * gray[idx] + gray[idx + sw]) * 0.25;
-                const stepY = Math.abs(above - below);
-                const valleyY = Math.max(0, Math.min(above, below) - midY);
-                const perpY = Math.max(stepY, valleyY * 2.25);
-                const tanX = (
-                    Math.abs(gray[idx + 1] - gray[idx - 1]) +
-                    Math.abs(gray[idx + 2] - gray[idx - 2])
-                ) * 0.5;
+                // Shadow crease between stacked white papers (works even when both sheets are bright white)
+                const isColoredInk = sat[idx] > 72 && paperSurface[idx] >= centerLow - 18;
+                if (!isColoredInk) {
+                    const above = (blur[idx - 2 * sw] + blur[idx - 3 * sw]) * 0.5;
+                    const below = (blur[idx + 2 * sw] + blur[idx + 3 * sw]) * 0.5;
+                    const valleyH = Math.max(0, Math.min(above, below) - blur[idx]);
+                    const tanX = Math.abs(blur[idx + 2] - blur[idx - 2]) * 0.42;
+                    const ch = Math.max(Math.abs(above - below) * 0.85, valleyH * 2.3) - tanX;
+                    if (ch > 3) creaseH[idx] = ch > 255 ? 255 : Math.round(ch);
 
-                // Ignore colored red stamps / blue signatures sitting on white paper
-                const isInkOnPaperY = sVal > 68 && Math.min(above, below) >= paperFloor;
-                const rawH = isInkOnPaperY ? 0 : (perpY - tanX * 0.82);
-                if (rawH > 2) edgeH[idx] = rawH > 255 ? 255 : Math.round(rawH);
-
-                // Vertical edge response (for Left & Right sheet boundaries)
-                const left = (gray[idx - 3] + gray[idx - 2]) * 0.5;
-                const right = (gray[idx + 2] + gray[idx + 3]) * 0.5;
-                const midX = (gray[idx - 1] + 2 * gray[idx] + gray[idx + 1]) * 0.25;
-                const stepX = Math.abs(left - right);
-                const valleyX = Math.max(0, Math.min(left, right) - midX);
-                const perpX = Math.max(stepX, valleyX * 2.25);
-                const tanY = (
-                    Math.abs(gray[idx + sw] - gray[idx - sw]) +
-                    Math.abs(gray[idx + 2 * sw] - gray[idx - 2 * sw])
-                ) * 0.5;
-
-                const isInkOnPaperX = sVal > 68 && Math.min(left, right) >= paperFloor;
-                const rawV = isInkOnPaperX ? 0 : (perpX - tanY * 0.82);
-                if (rawV > 2) edgeV[idx] = rawV > 255 ? 255 : Math.round(rawV);
-
-                gradMag[idx] = Math.min(255, Math.round(Math.hypot(stepX, stepY)));
+                    const left = (blur[idx - 2] + blur[idx - 3]) * 0.5;
+                    const right = (blur[idx + 2] + blur[idx + 3]) * 0.5;
+                    const valleyV = Math.max(0, Math.min(left, right) - blur[idx]);
+                    const tanY = Math.abs(blur[idx + 2 * sw] - blur[idx - 2 * sw]) * 0.42;
+                    const cv = Math.max(Math.abs(left - right) * 0.85, valleyV * 2.3) - tanY;
+                    if (cv > 3) creaseV[idx] = cv > 255 ? 255 : Math.round(cv);
+                }
             }
         }
 
-        // 3. Helper: Evaluate a single candidate boundary line on edgeH / edgeV
-        // Horizontal line: y(x) = pos + slope * (x - sw * 0.5)
-        // Vertical line:   x(y) = pos + slope * (y - sh * 0.5)
-        const halfW = sw * 0.5;
-        const halfH = sh * 0.5;
-
-        function evalBoundaryLine(side, pos, slope) {
-            const isHoriz = (side === 'T' || side === 'B');
-            const inDir = (side === 'T' || side === 'L') ? 1 : -1;
-            const eMap = isHoriz ? edgeH : edgeV;
-            const spanLen = isHoriz ? sw : sh;
-            const samples = 28;
-            let hitA = 0, hitB = 0;
-            let strongA = 0, strongB = 0;
-            let clampedSum = 0;
-            let innerPaper = 0;
-            let outerDark = 0;
-            let stepDown = 0;
-            let innerText = 0;
-            let validCount = 0;
-
-            for (let k = 0; k < samples; k++) {
-                const t = 0.14 + (0.72 * k) / (samples - 1);
-                const u = t * spanLen;
-                const v = pos + slope * (u - (isHoriz ? halfW : halfH));
-                const px = Math.round(isHoriz ? u : v);
-                const py = Math.round(isHoriz ? v : u);
-                if (px < 3 || px >= sw - 3 || py < 3 || py >= sh - 3) continue;
-                validCount++;
-
-                // Peak directional edge within +/-1px along normal
-                let peakE = 0;
-                for (let d = -1; d <= 1; d++) {
-                    const ex = isHoriz ? px : clamp(px + d, 3, sw - 4);
-                    const ey = isHoriz ? clamp(py + d, 3, sh - 4) : py;
-                    const ev = eMap[ey * sw + ex];
-                    if (ev > peakE) peakE = ev;
-                }
-
-                if (peakE >= 6) {
-                    if (k < samples / 2) hitA++; else hitB++;
-                }
-                if (peakE >= 11) {
-                    if (k < samples / 2) strongA++; else strongB++;
-                }
-                clampedSum += peakE > 26 ? 26 : peakE;
-
-                // Inner margin sample (5px inside toward sheet center)
-                const ix = clamp(isHoriz ? px : px + inDir * 5, 0, sw - 1);
-                const iy = clamp(isHoriz ? py + inDir * 5 : py, 0, sh - 1);
-                const iIdx = iy * sw + ix;
-                const iLum = gray[iIdx];
-                if (iLum >= paperFloor - 12 && sat[iIdx] < 74) innerPaper++;
-
-                // Check 2px inside for dark ink (avoid locking onto a printed text line)
-                const tx = clamp(isHoriz ? px : px + inDir * 2, 0, sw - 1);
-                const ty = clamp(isHoriz ? py + inDir * 2 : py, 0, sh - 1);
-                if (gray[ty * sw + tx] < paperFloor - 38) innerText++;
-
-                // Outer sample (6px outside away from sheet center)
-                const ox = clamp(isHoriz ? px : px - inDir * 6, 0, sw - 1);
-                const oy = clamp(isHoriz ? py - inDir * 6 : py, 0, sh - 1);
-                const oIdx = oy * sw + ox;
-                const oLum = gray[oIdx];
-                if (oLum < paperFloor - 18 || sat[oIdx] >= 74) outerDark++;
-                if (iLum > oLum + 3) stepDown++;
-            }
-
-            if (validCount < 18) return null;
-            const halfN = samples / 2;
-            const supA = hitA / halfN;
-            const supB = hitB / halfN;
-            const support = (hitA + hitB) / validCount;
-            const strongSupport = (strongA + strongB) / validCount;
-            const innerPaperRatio = innerPaper / validCount;
-            const outerDarkRatio = outerDark / validCount;
-            const stepDownRatio = stepDown / validCount;
-            const innerTextRatio = innerText / validCount;
-            const meanClamped = clampedSum / (validCount * 26);
-
-            // Hard filter: real page edge must have bright paper inside AND span both halves
-            if (innerPaperRatio < 0.58 || Math.min(supA, supB) < 0.32 || support < 0.46) {
-                return null;
-            }
-
-            const score =
-                meanClamped * 0.44 +
-                support * 0.34 +
-                strongSupport * 0.14 +
-                innerPaperRatio * 0.22 +
-                outerDarkRatio * 0.18 +
-                stepDownRatio * 0.14 -
-                innerTextRatio * 0.42;
-
-            return {
-                side,
-                pos,
-                slope,
-                isHoriz,
-                score,
-                support,
-                minHalfSup: Math.min(supA, supB),
-                meanClamped,
-                innerPaperRatio,
-                outerDarkRatio,
-                stepDownRatio
-            };
+        // --- Geometry Helpers ---
+        function cornerAngleDeg(prev, curr, next) {
+            const v1x = (prev.x - curr.x) * sw, v1y = (prev.y - curr.y) * sh;
+            const v2x = (next.x - curr.x) * sw, v2y = (next.y - curr.y) * sh;
+            const m1 = Math.hypot(v1x, v1y), m2 = Math.hypot(v2x, v2y);
+            if (m1 < 1 || m2 < 1) return 0;
+            return (Math.acos(clamp((v1x * v2x + v1y * v2y) / (m1 * m2), -1, 1)) * 180) / Math.PI;
         }
 
-        // 4. Multi-Peak Radon Search on each of the 4 sides (finds BOTH desk edges AND stacked-paper creases!)
-        function findSideCandidates(side) {
-            const isHoriz = (side === 'T' || side === 'B');
-            const dim = isHoriz ? sh : sw;
-            const minPos = (side === 'T' || side === 'L') ? Math.round(dim * 0.015) : Math.round(dim * 0.63);
-            const maxPos = (side === 'T' || side === 'L') ? Math.round(dim * 0.37) : Math.round(dim * 0.985);
-            const posStep = Math.max(2, Math.round(dim * 0.012));
-
-            // Coarse scan across position & slope (-13.5 deg to +13.5 deg)
-            const rawCands = [];
-            for (let pos = minPos; pos <= maxPos; pos += posStep) {
-                let bestAtPos = null;
-                for (let slope = -0.24; slope <= 0.241; slope += 0.04) {
-                    const res = evalBoundaryLine(side, pos, slope);
-                    if (res && (!bestAtPos || res.score > bestAtPos.score)) {
-                        bestAtPos = res;
-                    }
-                }
-                if (bestAtPos) rawCands.push(bestAtPos);
+        function orderQuadClockwise(rawPts) {
+            const cx = (rawPts[0].x + rawPts[1].x + rawPts[2].x + rawPts[3].x) * 0.25;
+            const cy = (rawPts[0].y + rawPts[1].y + rawPts[2].y + rawPts[3].y) * 0.25;
+            const sorted = rawPts.slice().sort((a, b) => Math.atan2(a.y - cy, a.x - cx) - Math.atan2(b.y - cy, b.x - cx));
+            // Rotate so Top-Left (smallest x + y) is index 0
+            let tlIdx = 0, bestSum = Infinity;
+            for (let i = 0; i < 4; i++) {
+                const s = sorted[i].x / sw + sorted[i].y / sh;
+                if (s < bestSum) { bestSum = s; tlIdx = i; }
             }
-
-            // Sort by score & apply Non-Maximum Suppression to keep up to 4 distinct boundary layers
-            rawCands.sort((a, b) => b.score - a.score);
-            const sepMin = Math.max(7, dim * 0.038);
-            const peaks = [];
-            for (let i = 0; i < rawCands.length && peaks.length < 4; i++) {
-                const c = rawCands[i];
-                let tooClose = false;
-                for (let j = 0; j < peaks.length; j++) {
-                    if (Math.abs(c.pos - peaks[j].pos) < sepMin) {
-                        tooClose = true;
-                        break;
-                    }
-                }
-                if (!tooClose) peaks.push(c);
-            }
-
-            // Local fine refinement (+/-2px in pos, +/-0.03 in slope)
-            return peaks.map(pk => {
-                let best = pk;
-                for (let dp = -2; dp <= 2; dp++) {
-                    for (let ds = -0.03; ds <= 0.031; ds += 0.01) {
-                        const r = evalBoundaryLine(side, pk.pos + dp, pk.slope + ds);
-                        if (r && r.score > best.score) best = r;
-                    }
-                }
-                return best;
-            });
+            const ordered = [
+                sorted[tlIdx],
+                sorted[(tlIdx + 1) % 4],
+                sorted[(tlIdx + 2) % 4],
+                sorted[(tlIdx + 3) % 4]
+            ];
+            return ordered;
         }
 
-        // 5. Also add Desk-Contour RANSAC anchor lines (great when paper sits on dark desk with strong tilt)
-        function findDeskAnchorLines() {
-            const rawPaper = new Uint8Array(total);
+        function computeConvexHull(pts) {
+            if (pts.length < 4) return pts;
+            const s = pts.slice().sort((a, b) => a.x !== b.x ? a.x - b.x : a.y - b.y);
+            const cross = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+            const lower = [];
+            for (let i = 0; i < s.length; i++) {
+                while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], s[i]) <= 0) {
+                    lower.pop();
+                }
+                lower.push(s[i]);
+            }
+            const upper = [];
+            for (let i = s.length - 1; i >= 0; i--) {
+                while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], s[i]) <= 0) {
+                    upper.pop();
+                }
+                upper.push(s[i]);
+            }
+            lower.pop();
+            upper.pop();
+            return lower.concat(upper);
+        }
+
+        function hullToInitialQuad(hull) {
+            if (!hull || hull.length < 4) return null;
+            let poly = hull.slice();
+            // Simplify convex hull to <= 14 vertices by removing smallest-area bump triangles
+            while (poly.length > 14) {
+                let minArea = Infinity, dropIdx = 0;
+                const n = poly.length;
+                for (let i = 0; i < n; i++) {
+                    const prev = poly[(i + n - 1) % n];
+                    const cur = poly[i];
+                    const next = poly[(i + 1) % n];
+                    const area = Math.abs((cur.x - prev.x) * (next.y - prev.y) - (cur.y - prev.y) * (next.x - prev.x));
+                    if (area < minArea) {
+                        minArea = area;
+                        dropIdx = i;
+                    }
+                }
+                poly.splice(dropIdx, 1);
+            }
+
+            const k = poly.length;
+            let bestQuad = null, bestArea = 0;
+            for (let a = 0; a < k - 3; a++) {
+                for (let b = a + 1; b < k - 2; b++) {
+                    for (let c = b + 1; c < k - 1; c++) {
+                        for (let d = c + 1; d < k; d++) {
+                            const p0 = poly[a], p1 = poly[b], p2 = poly[c], p3 = poly[d];
+                            const area = 0.5 * Math.abs(
+                                p0.x * p1.y + p1.x * p2.y + p2.x * p3.y + p3.x * p0.y -
+                                (p0.y * p1.x + p1.y * p2.x + p2.y * p3.x + p3.y * p0.x)
+                            );
+                            if (area <= bestArea) continue;
+                            const angOk = (pPrev, pCur, pNext) => {
+                                const v1x = pPrev.x - pCur.x, v1y = pPrev.y - pCur.y;
+                                const v2x = pNext.x - pCur.x, v2y = pNext.y - pCur.y;
+                                const m = Math.hypot(v1x, v1y) * Math.hypot(v2x, v2y);
+                                if (m < 1) return false;
+                                const deg = (Math.acos(clamp((v1x * v2x + v1y * v2y) / m, -1, 1)) * 180) / Math.PI;
+                                return deg >= 50 && deg <= 130;
+                            };
+                            if (angOk(p3, p0, p1) && angOk(p0, p1, p2) && angOk(p1, p2, p3) && angOk(p2, p3, p0)) {
+                                bestArea = area;
+                                bestQuad = [p0, p1, p2, p3];
+                            }
+                        }
+                    }
+                }
+            }
+            return bestQuad ? orderQuadClockwise(bestQuad) : null;
+        }
+
+        function lineFromPoints(p0, p1) {
+            const dx = p1.x - p0.x, dy = p1.y - p0.y;
+            const len = Math.hypot(dx, dy);
+            if (len < 1e-4) return null;
+            // For clockwise edge p0 -> p1 in Y-down coords, inward normal is (-dy/len, dx/len)
+            const nx = -dy / len;
+            const ny = dx / len;
+            const c = -(nx * p0.x + ny * p0.y);
+            return { nx, ny, c };
+        }
+
+        function fitLineTLS(pts, refLine) {
+            if (!pts || pts.length < 5) return refLine;
+            function solveOnce(arr) {
+                let mx = 0, my = 0;
+                for (let i = 0; i < arr.length; i++) { mx += arr[i].x; my += arr[i].y; }
+                mx /= arr.length; my /= arr.length;
+                let sxx = 0, syy = 0, sxy = 0;
+                for (let i = 0; i < arr.length; i++) {
+                    const dx = arr[i].x - mx, dy = arr[i].y - my;
+                    sxx += dx * dx; syy += dy * dy; sxy += dx * dy;
+                }
+                const theta = 0.5 * Math.atan2(2 * sxy, sxx - syy);
+                let nx = -Math.sin(theta);
+                let ny = Math.cos(theta);
+                // Keep normal pointing inward consistent with refLine
+                if (refLine && (nx * refLine.nx + ny * refLine.ny) < 0) {
+                    nx = -nx; ny = -ny;
+                }
+                return { nx, ny, c: -(nx * mx + ny * my) };
+            }
+            const first = solveOnce(pts);
+            const inliers = pts.filter(p => Math.abs(first.nx * p.x + first.ny * p.y + first.c) <= 2.6);
+            return inliers.length >= 5 ? solveOnce(inliers) : first;
+        }
+
+        function intersectNormalLines(l1, l2) {
+            if (!l1 || !l2) return null;
+            const det = l1.nx * l2.ny - l2.nx * l1.ny;
+            if (Math.abs(det) < 1e-4) return null;
+            const x = (l1.ny * l2.c - l2.ny * l1.c) / det;
+            const y = (l2.nx * l1.c - l1.nx * l2.c) / det;
+            if (x < -sw * 0.08 || x > sw * 1.08 || y < -sh * 0.08 || y > sh * 1.08) return null;
+            return { x: clamp(x, 1, sw - 2), y: clamp(y, 1, sh - 2) };
+        }
+
+        // Measure directional edge strength at pixel (px, py) for an edge with inward normal (nx, ny)
+        function sampleEdgeSignal(px, py, nx, ny) {
+            const x = clamp(Math.round(px), 3, sw - 4);
+            const y = clamp(Math.round(py), 3, sh - 4);
+            const idx = y * sw + x;
+            const dirGrad = Math.abs(surfGx[idx] * nx + surfGy[idx] * ny);
+            const cVal = Math.abs(ny) >= Math.abs(nx) ? creaseH[idx] : creaseV[idx];
+            return dirGrad > cVal ? dirGrad : cVal;
+        }
+
+        // Snap a fitted line +/-3px along its normal to lock onto the exact Sobel/crease peak
+        function snapLineToGradient(line, p0, p1) {
+            let bestC = line.c;
+            let bestScore = -1;
+            const samples = 20;
+            for (let d = -3; d <= 3; d++) {
+                let sum = 0;
+                for (let k = 0; k < samples; k++) {
+                    const t = 0.10 + (0.80 * k) / (samples - 1);
+                    const px = p0.x + (p1.x - p0.x) * t + line.nx * d;
+                    const py = p0.y + (p1.y - p0.y) * t + line.ny * d;
+                    sum += Math.min(40, sampleEdgeSignal(px, py, line.nx, line.ny));
+                }
+                if (sum > bestScore) {
+                    bestScore = sum;
+                    bestC = line.c - d;
+                }
+            }
+            return { nx: line.nx, ny: line.ny, c: bestC };
+        }
+
+        // 5. PIPELINE A: Connected Component + Convex Hull + IRLS Exact Line Fit
+        function runContourCandidate(lumThresh, creaseBarrier) {
+            const mask = new Uint8Array(total);
             for (let i = 0; i < total; i++) {
-                if (gray[i] >= paperFloor && sat[i] < 74) rawPaper[i] = 1;
-            }
-            const bridged = new Uint8Array(rawPaper);
-            const rB = Math.max(4, Math.min(10, Math.round(Math.min(sw, sh) * 0.032)));
-            for (let y = rB; y < sh - rB; y++) {
-                const row = y * sw;
-                for (let x = rB; x < sw - rB; x++) {
-                    const idx = row + x;
-                    if (rawPaper[idx]) continue;
-                    let hL = false, hR = false;
-                    for (let d = 1; d <= rB; d++) { if (rawPaper[idx - d]) { hL = true; break; } }
-                    if (hL) { for (let d = 1; d <= rB; d++) { if (rawPaper[idx + d]) { hR = true; break; } } }
-                    if (hL && hR) { bridged[idx] = 1; continue; }
-                    let hT = false, hB = false;
-                    for (let d = 1; d <= rB; d++) { if (rawPaper[idx - d * sw]) { hT = true; break; } }
-                    if (hT) { for (let d = 1; d <= rB; d++) { if (rawPaper[idx + d * sw]) { hB = true; break; } } }
-                    if (hT && hB) bridged[idx] = 1;
-                }
-            }
-
-            let seedIdx = -1, bestSeed = -1;
-            for (let y = cy0; y < cy1; y += 2) {
-                for (let x = cx0; x < cx1; x += 2) {
-                    const idx = y * sw + x;
-                    if (bridged[idx] && rawPaper[idx]) {
-                        const sc = gray[idx] - Math.hypot((x - halfW) / sw, (y - halfH) / sh) * 100;
-                        if (sc > bestSeed) { bestSeed = sc; seedIdx = idx; }
+                if (paperSurface[i] >= lumThresh && sat[i] < 86) {
+                    if (creaseBarrier > 0 && (creaseH[i] >= creaseBarrier || creaseV[i] >= creaseBarrier)) {
+                        mask[i] = 0;
+                    } else {
+                        mask[i] = 1;
                     }
                 }
             }
-            if (seedIdx < 0) return {};
+
+            // Pick seed strictly inside center core (top sheet)
+            let seedIdx = -1, bestSeed = -1e9;
+            for (let y = cy0; y < cy1; y += 2) {
+                const row = y * sw;
+                for (let x = cx0; x < cx1; x += 2) {
+                    const idx = row + x;
+                    if (!mask[idx]) continue;
+                    const distCenter = Math.hypot((x - sw * 0.5) / sw, (y - sh * 0.5) / sh);
+                    const sc = paperSurface[idx] - distCenter * 120;
+                    if (sc > bestSeed) { bestSeed = sc; seedIdx = idx; }
+                }
+            }
+            if (seedIdx < 0) return null;
 
             const comp = new Uint8Array(total);
             const q = new Int32Array(total);
             let qH = 0, qT = 0;
             comp[seedIdx] = 1;
             q[qT++] = seedIdx;
-            let minX = sw, maxX = 0, minY = sh, maxY = 0;
             while (qH < qT) {
                 const cur = q[qH++];
-                const x = cur % sw, y = (cur - x) / sw;
-                if (x < minX) minX = x; if (x > maxX) maxX = x;
-                if (y < minY) minY = y; if (y > maxY) maxY = y;
-                const nbs = [cur - 1, cur + 1, cur - sw, cur + sw];
-                for (let k = 0; k < 4; k++) {
-                    const nxt = nbs[k];
-                    if (nxt < 0 || nxt >= total || comp[nxt] || !bridged[nxt]) continue;
-                    if (Math.abs((nxt % sw) - x) > 1) continue;
-                    comp[nxt] = 1;
-                    q[qT++] = nxt;
+                const x = cur % sw;
+                if (x > 0 && !comp[cur - 1] && mask[cur - 1]) { comp[cur - 1] = 1; q[qT++] = cur - 1; }
+                if (x < sw - 1 && !comp[cur + 1] && mask[cur + 1]) { comp[cur + 1] = 1; q[qT++] = cur + 1; }
+                if (cur >= sw && !comp[cur - sw] && mask[cur - sw]) { comp[cur - sw] = 1; q[qT++] = cur - sw; }
+                if (cur + sw < total && !comp[cur + sw] && mask[cur + sw]) { comp[cur + sw] = 1; q[qT++] = cur + sw; }
+            }
+
+            const areaRatio = qT / total;
+            if (areaRatio < 0.12 || areaRatio > 0.985) return null;
+
+            // Extract boundary pixels of the connected component
+            const boundary = [];
+            for (let i = 0; i < qT; i++) {
+                const idx = q[i];
+                const x = idx % sw;
+                const y = (idx - x) / sw;
+                if (x === 0 || x === sw - 1 || y === 0 || y === sh - 1 ||
+                    !comp[idx - 1] || !comp[idx + 1] || !comp[idx - sw] || !comp[idx + sw]) {
+                    boundary.push({ x, y });
                 }
             }
-            const areaR = qT / total;
-            if (areaR < 0.15 || areaR > 0.985) return {};
+            if (boundary.length < 24) return null;
 
-            const padX = Math.max(2, Math.round((maxX - minX) * 0.1));
-            const padY = Math.max(2, Math.round((maxY - minY) * 0.1));
-            const topPts = [], botPts = [], leftPts = [], rightPts = [];
-            for (let x = minX + padX; x <= maxX - padX; x += 2) {
-                for (let y = minY; y <= maxY; y++) { if (comp[y * sw + x]) { topPts.push({ x, y }); break; } }
-                for (let y = maxY; y >= minY; y--) { if (comp[y * sw + x]) { botPts.push({ x, y }); break; } }
-            }
-            for (let y = minY + padY; y <= maxY - padY; y += 2) {
-                for (let x = minX; x <= maxX; x++) { if (comp[y * sw + x]) { leftPts.push({ x, y }); break; } }
-                for (let x = maxX; x >= minX; x--) { if (comp[y * sw + x]) { rightPts.push({ x, y }); break; } }
-            }
+            const hull = computeConvexHull(boundary);
+            const initQuad = hullToInitialQuad(hull);
+            if (!initQuad) return null;
 
-            function fitAnchor(pts, side) {
-                if (pts.length < 8) return null;
-                const isHoriz = (side === 'T' || side === 'B');
-                const tol = Math.max(2, Math.min(sw, sh) * 0.016);
-                let bestIn = [];
-                const n = pts.length;
-                for (let s = 0; s < Math.min(40, n); s++) {
-                    const i1 = Math.floor((s * 0.618 * n) % n);
-                    const i2 = (i1 + Math.max(2, Math.floor(n * 0.45))) % n;
-                    const u1 = isHoriz ? pts[i1].x : pts[i1].y;
-                    const v1 = isHoriz ? pts[i1].y : pts[i1].x;
-                    const u2 = isHoriz ? pts[i2].x : pts[i2].y;
-                    const v2 = isHoriz ? pts[i2].y : pts[i2].x;
-                    if (Math.abs(u2 - u1) < 4) continue;
-                    const sl = (v2 - v1) / (u2 - u1);
-                    if (Math.abs(sl) > 0.38) continue;
-                    const b0 = v1 - sl * u1;
-                    const inl = [];
-                    for (let i = 0; i < n; i++) {
-                        const u = isHoriz ? pts[i].x : pts[i].y;
-                        const v = isHoriz ? pts[i].y : pts[i].x;
-                        if (Math.abs(v - (sl * u + b0)) <= tol) inl.push(pts[i]);
-                    }
-                    if (inl.length > bestIn.length) bestIn = inl;
+            // Fit exact IRLS straight lines to boundary pixels belonging to each of the 4 sides
+            const fittedLines = [];
+            for (let e = 0; e < 4; e++) {
+                const p0 = initQuad[e];
+                const p1 = initQuad[(e + 1) % 4];
+                const refLine = lineFromPoints(p0, p1);
+                if (!refLine) return null;
+                const edgeLen = Math.hypot(p1.x - p0.x, p1.y - p0.y);
+                const tx = (p1.x - p0.x) / edgeLen;
+                const ty = (p1.y - p0.y) / edgeLen;
+                const distTol = Math.max(4, edgeLen * 0.035);
+
+                const sidePts = [];
+                for (let i = 0; i < boundary.length; i++) {
+                    const bp = boundary[i];
+                    const dist = Math.abs(refLine.nx * bp.x + refLine.ny * bp.y + refLine.c);
+                    if (dist > distTol) continue;
+                    const proj = ((bp.x - p0.x) * tx + (bp.y - p0.y) * ty) / edgeLen;
+                    if (proj >= 0.08 && proj <= 0.92) sidePts.push(bp);
                 }
-                if (bestIn.length < Math.max(6, n * 0.35)) return null;
-                let su = 0, sv = 0, suu = 0, suv = 0;
-                for (let i = 0; i < bestIn.length; i++) {
-                    const u = isHoriz ? bestIn[i].x : bestIn[i].y;
-                    const v = isHoriz ? bestIn[i].y : bestIn[i].x;
-                    su += u; sv += v; suu += u * u; suv += u * v;
-                }
-                const m = bestIn.length;
-                const den = m * suu - su * su;
-                const sl = Math.abs(den) > 1e-5 ? (m * suv - su * sv) / den : 0;
-                const b = (sv - sl * su) / m;
-                const posAtMid = sl * (isHoriz ? halfW : halfH) + b;
-                const dim = isHoriz ? sh : sw;
-                if (posAtMid <= 2 || posAtMid >= dim - 3) return null;
-                return evalBoundaryLine(side, posAtMid, sl) || {
-                    side, pos: posAtMid, slope: sl, isHoriz,
-                    score: 0.45, support: bestIn.length / n, minHalfSup: 0.4,
-                    meanClamped: 0.5, innerPaperRatio: 0.75, outerDarkRatio: 0.7, stepDownRatio: 0.6
-                };
+                const tlsLine = fitLineTLS(sidePts, refLine);
+                fittedLines.push(snapLineToGradient(tlsLine, p0, p1));
             }
 
-            return {
-                T: fitAnchor(topPts, 'T'),
-                B: fitAnchor(botPts, 'B'),
-                L: fitAnchor(leftPts, 'L'),
-                R: fitAnchor(rightPts, 'R')
-            };
+            const c0 = intersectNormalLines(fittedLines[3], fittedLines[0]);
+            const c1 = intersectNormalLines(fittedLines[0], fittedLines[1]);
+            const c2 = intersectNormalLines(fittedLines[1], fittedLines[2]);
+            const c3 = intersectNormalLines(fittedLines[2], fittedLines[3]);
+            if (!c0 || !c1 || !c2 || !c3) return null;
+
+            return [c0, c1, c2, c3].map(p => ({
+                x: clamp(p.x / sw, 0.005, 0.995),
+                y: clamp(p.y / sh, 0.005, 0.995)
+            }));
         }
 
-        const anchors = findDeskAnchorLines();
-        function mergeCandidates(side) {
-            const list = findSideCandidates(side);
-            const anc = anchors[side];
-            if (anc) {
-                const isHoriz = (side === 'T' || side === 'B');
-                const dim = isHoriz ? sh : sw;
-                const dup = list.some(c => Math.abs(c.pos - anc.pos) < dim * 0.032 && Math.abs(c.slope - anc.slope) < 0.06);
-                if (!dup) list.push(anc);
-            }
-            return list;
-        }
+        // 6. PIPELINE B: Top-Sheet Multi-Seam Refiner (scans strictly along document span!)
+        function buildStackedSeamCandidates(baseQuadNorm) {
+            const basePx = baseQuadNorm.map(p => ({ x: p.x * sw, y: p.y * sh }));
+            const sideCandLines = [[], [], [], []];
 
-        const candT = mergeCandidates('T');
-        const candB = mergeCandidates('B');
-        const candL = mergeCandidates('L');
-        const candR = mergeCandidates('R');
+            for (let e = 0; e < 4; e++) {
+                const p0 = basePx[e];
+                const p1 = basePx[(e + 1) % 4];
+                const ref = lineFromPoints(p0, p1);
+                if (!ref) continue;
+                const edgeLen = Math.hypot(p1.x - p0.x, p1.y - p0.y);
+                const oppP0 = basePx[(e + 3) % 4];
+                const oppP1 = basePx[(e + 2) % 4];
+                const spanPerp = 0.5 * (
+                    Math.abs(ref.nx * oppP0.x + ref.ny * oppP0.y + ref.c) +
+                    Math.abs(ref.nx * oppP1.x + ref.ny * oppP1.y + ref.c)
+                );
+                const mx = (p0.x + p1.x) * 0.5;
+                const my = (p0.y + p1.y) * 0.5;
+                const tx = (p1.x - p0.x) / edgeLen;
+                const ty = (p1.y - p0.y) / edgeLen;
 
-        if (!candT.length || !candB.length || !candL.length || !candR.length) {
-            return { corners: fallback, isLocked: false, hasCandidate: false, stackIsolated: false };
-        }
+                // Always keep the base edge itself
+                sideCandLines[e].push({ nx: ref.nx, ny: ref.ny, c: ref.c, shift: 0, isInnerSeam: false, score: 0.5 });
 
-        // 6. Intersect horizontal & vertical candidate lines
-        function intersectLines(hL, vL) {
-            // y = hL.pos + hL.slope * (x - halfW)
-            // x = vL.pos + vL.slope * (y - halfH)
-            const bh = hL.pos - hL.slope * halfW;
-            const bv = vL.pos - vL.slope * halfH;
-            const det = 1 - hL.slope * vL.slope;
-            if (Math.abs(det) < 1e-5) return null;
-            const x = (vL.slope * bh + bv) / det;
-            const y = hL.slope * x + bh;
-            if (x < -sw * 0.04 || x > sw * 1.04 || y < -sh * 0.04 || y > sh * 1.04) return null;
-            return { x: clamp(x / sw, 0.004, 0.996), y: clamp(y / sh, 0.004, 0.996) };
-        }
+                // Scan inward up to 26% of perpendicular span for paper-on-paper shadow seams
+                const maxShift = Math.min(Math.round(spanPerp * 0.26), Math.round(Math.min(sw, sh) * 0.28));
+                const rawPeaks = [];
+                const samples = 24;
+                for (let shift = 5; shift <= maxShift; shift += 2) {
+                    let bestAtShift = null;
+                    for (let dAng = -0.09; dAng <= 0.091; dAng += 0.03) {
+                        const cosA = Math.cos(dAng), sinA = Math.sin(dAng);
+                        const nx = ref.nx * cosA - ref.ny * sinA;
+                        const ny = ref.nx * sinA + ref.ny * cosA;
+                        const ltx = tx * cosA - ty * sinA;
+                        const lty = tx * sinA + ty * cosA;
+                        const baseX = mx + ref.nx * shift;
+                        const baseY = my + ref.ny * shift;
 
-        // Verify edge continuity STRICTLY BETWEEN two quad corners
-        function verifySegment(p0, p1, side) {
-            const isHoriz = (side === 'T' || side === 'B');
-            const inDir = (side === 'T' || side === 'L') ? 1 : -1;
-            const eMap = isHoriz ? edgeH : edgeV;
-            const n = 22;
-            let hitA = 0, hitB = 0, clamped = 0, innerP = 0, outerD = 0, stepD = 0;
+                        let hitA = 0, hitB = 0, strSum = 0, innerOk = 0, stepDown = 0, valid = 0;
+                        for (let k = 0; k < samples; k++) {
+                            const frac = -0.40 + (0.80 * k) / (samples - 1);
+                            const px = baseX + ltx * (frac * edgeLen);
+                            const py = baseY + lty * (frac * edgeLen);
+                            if (px < 4 || px >= sw - 4 || py < 4 || py >= sh - 4) continue;
+                            valid++;
 
-            for (let k = 0; k < n; k++) {
-                const t = 0.08 + (0.84 * k) / (n - 1);
-                const px = clamp(Math.round((p0.x + (p1.x - p0.x) * t) * sw), 3, sw - 4);
-                const py = clamp(Math.round((p0.y + (p1.y - p0.y) * t) * sh), 3, sh - 4);
-
-                let peakE = 0;
-                for (let d = -1; d <= 1; d++) {
-                    const ex = isHoriz ? px : clamp(px + d, 3, sw - 4);
-                    const ey = isHoriz ? clamp(py + d, 3, sh - 4) : py;
-                    const ev = eMap[ey * sw + ex];
-                    if (ev > peakE) peakE = ev;
-                }
-                if (peakE >= 6) {
-                    if (k < n / 2) hitA++; else hitB++;
-                }
-                clamped += peakE > 26 ? 26 : peakE;
-
-                const ix = clamp(isHoriz ? px : px + inDir * 5, 0, sw - 1);
-                const iy = clamp(isHoriz ? py + inDir * 5 : py, 0, sh - 1);
-                const iIdx = iy * sw + ix;
-                const iLum = gray[iIdx];
-                if (iLum >= paperFloor - 12 && sat[iIdx] < 74) innerP++;
-
-                const ox = clamp(isHoriz ? px : px - inDir * 6, 0, sw - 1);
-                const oy = clamp(isHoriz ? py - inDir * 6 : py, 0, sh - 1);
-                const oIdx = oy * sw + ox;
-                const oLum = gray[oIdx];
-                if (oLum < paperFloor - 18 || sat[oIdx] >= 74) outerD++;
-                if (iLum > oLum + 3) stepD++;
-            }
-
-            const supA = hitA / (n / 2);
-            const supB = hitB / (n / 2);
-            return {
-                support: (hitA + hitB) / n,
-                minHalf: Math.min(supA, supB),
-                strength: clamped / (n * 26),
-                innerPaper: innerP / n,
-                outerDark: outerD / n,
-                stepDown: stepD / n
-            };
-        }
-
-        function cornerAngleDeg(prev, curr, next) {
-            const v1x = (prev.x - curr.x) * sw, v1y = (prev.y - curr.y) * sh;
-            const v2x = (next.x - curr.x) * sw, v2y = (next.y - curr.y) * sh;
-            const m1 = Math.hypot(v1x, v1y), m2 = Math.hypot(v2x, v2y);
-            if (m1 < 1 || m2 < 1) return 0;
-            const cosT = clamp((v1x * v2x + v1y * v2y) / (m1 * m2), -1, 1);
-            return (Math.acos(cosT) * 180) / Math.PI;
-        }
-
-        // 7. Combinatorial Top-Sheet Quad Solver with Swallowed-Stack Penalty & A4 Geometry Prior
-        let bestResult = null;
-
-        for (let it = 0; it < candT.length; it++) {
-            const lT = candT[it];
-            for (let ib = 0; ib < candB.length; ib++) {
-                const lB = candB[ib];
-                if (lB.pos - lT.pos < sh * 0.30) continue;
-
-                for (let il = 0; il < candL.length; il++) {
-                    const lL = candL[il];
-                    for (let ir = 0; ir < candR.length; ir++) {
-                        const lR = candR[ir];
-                        if (lR.pos - lL.pos < sw * 0.30) continue;
-
-                        const tl = intersectLines(lT, lL);
-                        const tr = intersectLines(lT, lR);
-                        const br = intersectLines(lB, lR);
-                        const bl = intersectLines(lB, lL);
-                        if (!tl || !tr || !br || !bl) continue;
-
-                        const pts = [tl, tr, br, bl];
-                        if (!isQuadConvex(pts)) continue;
-
-                        // Interior angle & perspective symmetry sanity checks
-                        const angs = [
-                            cornerAngleDeg(bl, tl, tr),
-                            cornerAngleDeg(tl, tr, br),
-                            cornerAngleDeg(tr, br, bl),
-                            cornerAngleDeg(br, bl, tl)
-                        ];
-                        if (angs.some(a => a < 68 || a > 112)) continue;
-
-                        const wTop = Math.hypot((tr.x - tl.x) * sw, (tr.y - tl.y) * sh);
-                        const wBot = Math.hypot((br.x - bl.x) * sw, (br.y - bl.y) * sh);
-                        const hLeft = Math.hypot((bl.x - tl.x) * sw, (bl.y - tl.y) * sh);
-                        const hRight = Math.hypot((br.x - tr.x) * sw, (br.y - tr.y) * sh);
-                        if (Math.min(wTop, wBot) / Math.max(wTop, wBot) < 0.72) continue;
-                        if (Math.min(hLeft, hRight) / Math.max(hLeft, hRight) < 0.72) continue;
-
-                        const quadArea = 0.5 * Math.abs(
-                            tl.x * tr.y + tr.x * br.y + br.x * bl.y + bl.x * tl.y -
-                            (tl.y * tr.x + tr.y * br.x + br.y * bl.x + bl.y * tl.x)
-                        );
-                        if (quadArea < 0.16 || quadArea > 0.96) continue;
-
-                        // Ensure the center of the camera (where user aimed) lies safely inside the top sheet
-                        const centerInside = (
-                            (tl.x + bl.x) * 0.5 < 0.44 && (tr.x + br.x) * 0.5 > 0.56 &&
-                            (tl.y + tr.y) * 0.5 < 0.44 && (bl.y + br.y) * 0.5 > 0.56
-                        );
-                        if (!centerInside) continue;
-
-                        // Verify all 4 segments strictly between corners
-                        const sT = verifySegment(tl, tr, 'T');
-                        const sB = verifySegment(bl, br, 'B');
-                        const sL = verifySegment(tl, bl, 'L');
-                        const sR = verifySegment(tr, br, 'R');
-                        const segs = [sT, sB, sL, sR];
-
-                        const minSup = Math.min(sT.support, sB.support, sL.support, sR.support);
-                        const minHalf = Math.min(sT.minHalf, sB.minHalf, sL.minHalf, sR.minHalf);
-                        const minInnerP = Math.min(sT.innerPaper, sB.innerPaper, sL.innerPaper, sR.innerPaper);
-                        if (minSup < 0.45 || minHalf < 0.30 || minInnerP < 0.56) continue;
-
-                        // Require high directional crease continuity on white-on-white sides (prevents cutting text)
-                        let weakStackedSide = false;
-                        for (let k = 0; k < 4; k++) {
-                            if (segs[k].outerDark < 0.25 && (segs[k].support < 0.56 || segs[k].minHalf < 0.42)) {
-                                weakStackedSide = true;
-                                break;
+                            let peak = 0;
+                            for (let dd = -1; dd <= 1; dd++) {
+                                const sig = sampleEdgeSignal(px + nx * dd, py + ny * dd, nx, ny);
+                                if (sig > peak) peak = sig;
                             }
+                            if (peak >= 7) {
+                                if (k < samples / 2) hitA++; else hitB++;
+                            }
+                            strSum += peak > 30 ? 30 : peak;
+
+                            const ix = clamp(Math.round(px + nx * 5), 0, sw - 1);
+                            const iy = clamp(Math.round(py + ny * 5), 0, sh - 1);
+                            const ox = clamp(Math.round(px - nx * 5), 0, sw - 1);
+                            const oy = clamp(Math.round(py - ny * 5), 0, sh - 1);
+                            const iLum = paperSurface[iy * sw + ix];
+                            const oLum = paperSurface[oy * sw + ox];
+                            if (iLum >= centerLow - 24 && sat[iy * sw + ix] < 80) innerOk++;
+                            if (iLum > oLum + 3) stepDown++;
                         }
-                        if (weakStackedSide) continue;
+                        if (valid < 14) continue;
+                        const sup = (hitA + hitB) / valid;
+                        const minHalf = Math.min(hitA, hitB) / (samples / 2);
+                        const innerR = innerOk / valid;
+                        if (sup < 0.55 || minHalf < 0.42 || innerR < 0.68) continue;
 
-                        // A4 aspect ratio match score (crucial to reject merged multi-sheet rectangles!)
-                        const ar = ((wTop + wBot) * 0.5) / ((hLeft + hRight) * 0.5);
-                        let targetAr;
-                        if (orientationPref === 'portrait') targetAr = 0.7071;
-                        else if (orientationPref === 'landscape') targetAr = 1.4142;
-                        else targetAr = Math.abs(Math.log(ar / 0.7071)) <= Math.abs(Math.log(ar / 1.4142)) ? 0.7071 : 1.4142;
-                        const arErr = Math.abs(Math.log(ar / targetAr));
-                        const arScore = Math.max(0, 1 - arErr * 2.7);
-
-                        // Opposite-edge parallelism score (sheets under normal view have near-parallel slopes)
-                        const slopeDiffH = Math.abs(lT.slope - lB.slope);
-                        const slopeDiffV = Math.abs(lL.slope - lR.slope);
-                        const parallelScore = Math.max(0, 1 - (slopeDiffH + slopeDiffV) * 2.5);
-
-                        // TOP-SHEET ISOLATION PENALTY:
-                        // If stackMode is ON and another strong verified full-span seam sits strictly INSIDE
-                        // one of this quad's sides (meaning this quad swallowed an underlying sheet), penalize it!
-                        let swallowedSides = 0;
-                        if (stackMode) {
-                            const hasInnerStrong = (cands, curLine, dirSign, dim) => {
-                                for (let cIdx = 0; cIdx < cands.length; cIdx++) {
-                                    const alt = cands[cIdx];
-                                    const shift = (alt.pos - curLine.pos) * dirSign;
-                                    if (shift > dim * 0.025 && shift < dim * 0.24) {
-                                        if (alt.support >= 0.62 && alt.minHalfSup >= 0.48 && alt.innerPaperRatio >= 0.68 &&
-                                            (alt.stepDownRatio >= 0.42 || alt.meanClamped >= 0.52)) {
-                                            return true;
-                                        }
-                                    }
-                                }
-                                return false;
+                        const sc = (strSum / (valid * 30)) * 0.42 + sup * 0.38 + (stepDown / valid) * 0.20;
+                        if (!bestAtShift || sc > bestAtShift.score) {
+                            bestAtShift = {
+                                nx, ny,
+                                c: -(nx * baseX + ny * baseY),
+                                shift,
+                                isInnerSeam: true,
+                                score: sc
                             };
-                            if (hasInnerStrong(candT, lT, 1, sh)) swallowedSides++;
-                            if (hasInnerStrong(candB, lB, -1, sh)) swallowedSides++;
-                            if (hasInnerStrong(candL, lL, 1, sw)) swallowedSides++;
-                            if (hasInnerStrong(candR, lR, -1, sw)) swallowedSides++;
                         }
+                    }
+                    if (bestAtShift) rawPeaks.push(bestAtShift);
+                }
 
-                        const meanSup = (sT.support + sB.support + sL.support + sR.support) * 0.25;
-                        const meanStr = (sT.strength + sB.strength + sL.strength + sR.strength) * 0.25;
-                        const meanInnerP = (sT.innerPaper + sB.innerPaper + sL.innerPaper + sR.innerPaper) * 0.25;
-                        const stackedSidesCount = segs.filter(s => s.outerDark < 0.35 && s.support >= 0.60).length;
-                        const deskSidesCount = segs.filter(s => s.outerDark >= 0.45).length;
+                // Keep up to 2 strongest distinct inner seam candidates
+                rawPeaks.sort((a, b) => b.score - a.score);
+                for (let i = 0; i < rawPeaks.length && sideCandLines[e].length < 3; i++) {
+                    const cand = rawPeaks[i];
+                    if (sideCandLines[e].every(ex => Math.abs(ex.shift - cand.shift) >= 7)) {
+                        sideCandLines[e].push(cand);
+                    }
+                }
+            }
 
-                        const totalScore =
-                            minSup * 0.42 +
-                            meanSup * 0.32 +
-                            meanStr * 0.26 +
-                            meanInnerP * 0.22 +
-                            arScore * 0.44 +
-                            parallelScore * 0.14 +
-                            (deskSidesCount * 0.04) -
-                            (swallowedSides * 0.42);
-
-                        if (!bestResult || totalScore > bestResult.score) {
-                            bestResult = {
-                                corners: pts,
-                                score: totalScore,
-                                minSup,
-                                arErr,
-                                quadArea,
-                                stackedSidesCount,
-                                deskSidesCount
-                            };
+            const quads = [];
+            for (let i0 = 0; i0 < sideCandLines[0].length; i0++) {
+                for (let i1 = 0; i1 < sideCandLines[1].length; i1++) {
+                    for (let i2 = 0; i2 < sideCandLines[2].length; i2++) {
+                        for (let i3 = 0; i3 < sideCandLines[3].length; i3++) {
+                            if (i0 === 0 && i1 === 0 && i2 === 0 && i3 === 0) continue;
+                            const l0 = sideCandLines[0][i0];
+                            const l1 = sideCandLines[1][i1];
+                            const l2 = sideCandLines[2][i2];
+                            const l3 = sideCandLines[3][i3];
+                            const p0 = intersectNormalLines(l3, l0);
+                            const p1 = intersectNormalLines(l0, l1);
+                            const p2 = intersectNormalLines(l1, l2);
+                            const p3 = intersectNormalLines(l2, l3);
+                            if (!p0 || !p1 || !p2 || !p3) continue;
+                            const normPts = [p0, p1, p2, p3].map(p => ({
+                                x: clamp(p.x / sw, 0.005, 0.995),
+                                y: clamp(p.y / sh, 0.005, 0.995)
+                            }));
+                            quads.push({ pts: normPts, usedInnerSeam: true });
                         }
                     }
                 }
             }
+            return quads;
         }
 
-        if (!bestResult) {
-            return { corners: fallback, isLocked: false, hasCandidate: false, stackIsolated: false };
+        // 7. Unified Quad Verification & Scoring
+        function evaluateQuad(pts, usedInnerSeam) {
+            if (!pts || pts.length !== 4 || !isQuadConvex(pts)) return null;
+
+            // Check interior angles & opposite side symmetry
+            const angs = [
+                cornerAngleDeg(pts[3], pts[0], pts[1]),
+                cornerAngleDeg(pts[0], pts[1], pts[2]),
+                cornerAngleDeg(pts[1], pts[2], pts[3]),
+                cornerAngleDeg(pts[2], pts[3], pts[0])
+            ];
+            if (angs.some(a => a < 54 || a > 126)) return null;
+
+            const wTop = Math.hypot((pts[1].x - pts[0].x) * sw, (pts[1].y - pts[0].y) * sh);
+            const wBot = Math.hypot((pts[2].x - pts[3].x) * sw, (pts[2].y - pts[3].y) * sh);
+            const hLeft = Math.hypot((pts[3].x - pts[0].x) * sw, (pts[3].y - pts[0].y) * sh);
+            const hRight = Math.hypot((pts[2].x - pts[1].x) * sw, (pts[2].y - pts[1].y) * sh);
+            if (Math.min(wTop, wBot) < sw * 0.22 || Math.min(hLeft, hRight) < sh * 0.22) return null;
+            if (Math.min(wTop, wBot) / Math.max(wTop, wBot) < 0.62) return null;
+            if (Math.min(hLeft, hRight) / Math.max(hLeft, hRight) < 0.62) return null;
+
+            const quadArea = 0.5 * Math.abs(
+                pts[0].x * pts[1].y + pts[1].x * pts[2].y + pts[2].x * pts[3].y + pts[3].x * pts[0].y -
+                (pts[0].y * pts[1].x + pts[1].y * pts[2].x + pts[2].y * pts[3].x + pts[3].y * pts[0].x)
+            );
+            if (quadArea < 0.13 || quadArea > 0.98) return null;
+
+            // Image center (0.5, 0.5) must lie inside the target top sheet
+            for (let e = 0; e < 4; e++) {
+                const a = pts[e], b = pts[(e + 1) % 4];
+                const cross = (b.x - a.x) * (0.5 - a.y) - (b.y - a.y) * (0.5 - a.x);
+                if (cross <= 0) return null;
+            }
+
+            // Sample edge support, inner paper cleanliness, and outer contrast on all 4 sides
+            const segs = [];
+            let frameEdgeSides = 0;
+            for (let e = 0; e < 4; e++) {
+                const p0 = { x: pts[e].x * sw, y: pts[e].y * sh };
+                const p1 = { x: pts[(e + 1) % 4].x * sw, y: pts[(e + 1) % 4].y * sh };
+                const line = lineFromPoints(p0, p1);
+                if (!line) return null;
+
+                const n = 24;
+                let hits = 0, strSum = 0, innerP = 0, outerC = 0, onFrame = 0;
+                for (let k = 0; k < n; k++) {
+                    const t = 0.08 + (0.84 * k) / (n - 1);
+                    const px = p0.x + (p1.x - p0.x) * t;
+                    const py = p0.y + (p1.y - p0.y) * t;
+                    if (px < 4 || px > sw - 5 || py < 4 || py > sh - 5) onFrame++;
+
+                    let bestSig = 0;
+                    for (let dd = -2; dd <= 2; dd++) {
+                        const sig = sampleEdgeSignal(px + line.nx * dd, py + line.ny * dd, line.nx, line.ny);
+                        if (sig > bestSig) bestSig = sig;
+                    }
+                    if (bestSig >= 6) hits++;
+                    strSum += bestSig > 32 ? 32 : bestSig;
+
+                    const ix = clamp(Math.round(px + line.nx * 5), 0, sw - 1);
+                    const iy = clamp(Math.round(py + line.ny * 5), 0, sh - 1);
+                    const ox = clamp(Math.round(px - line.nx * 6), 0, sw - 1);
+                    const oy = clamp(Math.round(py - line.ny * 6), 0, sh - 1);
+                    const iLum = paperSurface[iy * sw + ix];
+                    const oLum = paperSurface[oy * sw + ox];
+                    if (iLum >= centerLow - 28 && sat[iy * sw + ix] < 84) innerP++;
+                    if (iLum > oLum + 6 || sat[oy * sw + ox] >= 84) outerC++;
+                }
+                if (onFrame > n * 0.65) frameEdgeSides++;
+                segs.push({
+                    support: hits / n,
+                    strength: strSum / (n * 32),
+                    innerPaper: innerP / n,
+                    outerContrast: outerC / n
+                });
+            }
+
+            const minSup = Math.min(segs[0].support, segs[1].support, segs[2].support, segs[3].support);
+            const meanSup = (segs[0].support + segs[1].support + segs[2].support + segs[3].support) * 0.25;
+            const meanStr = (segs[0].strength + segs[1].strength + segs[2].strength + segs[3].strength) * 0.25;
+            const meanInner = (segs[0].innerPaper + segs[1].innerPaper + segs[2].innerPaper + segs[3].innerPaper) * 0.25;
+            const meanOuter = (segs[0].outerContrast + segs[1].outerContrast + segs[2].outerContrast + segs[3].outerContrast) * 0.25;
+
+            if (meanInner < 0.55 || meanSup < 0.30) return null;
+
+            // A4 Aspect Ratio Prior
+            const ar = ((wTop + wBot) * 0.5) / ((hLeft + hRight) * 0.5);
+            let targetAr;
+            if (orientationPref === 'portrait') targetAr = 0.7071;
+            else if (orientationPref === 'landscape') targetAr = 1.4142;
+            else targetAr = Math.abs(Math.log(ar / 0.7071)) <= Math.abs(Math.log(ar / 1.4142)) ? 0.7071 : 1.4142;
+            const arErr = Math.abs(Math.log(ar / targetAr));
+            const arScore = Math.max(0, 1 - arErr * 2.5);
+
+            const stackBonus = (stackMode && usedInnerSeam && minSup >= 0.52 && arErr < 0.24) ? 0.14 : 0;
+            const totalScore =
+                minSup * 0.42 +
+                meanSup * 0.34 +
+                meanStr * 0.26 +
+                meanInner * 0.26 +
+                meanOuter * 0.20 +
+                arScore * 0.36 +
+                stackBonus -
+                frameEdgeSides * 0.14;
+
+            return {
+                corners: pts,
+                score: totalScore,
+                minSup,
+                meanSup,
+                meanInner,
+                arErr,
+                quadArea,
+                stackIsolated: Boolean(stackMode && usedInnerSeam)
+            };
         }
 
-        const isLocked = bestResult.minSup >= 0.58 && bestResult.arErr < 0.30 && bestResult.quadArea >= 0.19;
-        const stackIsolated = stackMode && bestResult.stackedSidesCount >= 1;
+        // 8. Generate Candidates from Both Pipelines & Pick Best Valid Quad
+        const rawCandidates = [];
+        const contrastGap = centerLum - borderLum;
+        const thDesk = contrastGap >= 16
+            ? clamp(Math.round(borderLum + contrastGap * 0.52), 55, centerLum - 12)
+            : clamp(centerLum - 30, 58, 222);
+
+        const qDesk = runContourCandidate(thDesk, 0);
+        if (qDesk) rawCandidates.push({ pts: qDesk, usedInnerSeam: false });
+
+        // Also test a slightly lower threshold for uneven shadow lighting across the page
+        const qShadow = runContourCandidate(Math.max(50, thDesk - 18), 0);
+        if (qShadow) rawCandidates.push({ pts: qShadow, usedInnerSeam: false });
+
+        // Tighter top-sheet flood-fill (stops at thin paper-on-paper shadow creases)
+        if (stackMode) {
+            const thTop = clamp(Math.round(centerLow - 12), 68, centerLum - 10);
+            const qTop = runContourCandidate(thTop, 16);
+            if (qTop) rawCandidates.push({ pts: qTop, usedInnerSeam: true });
+        }
+
+        // Run Pipeline B (inward multi-seam refiner) starting from best desk quad or full frame
+        const seamBase = qDesk || qShadow || [
+            { x: 0.02, y: 0.02 },
+            { x: 0.98, y: 0.02 },
+            { x: 0.98, y: 0.98 },
+            { x: 0.02, y: 0.98 }
+        ];
+        if (stackMode || !qDesk) {
+            const seamQuads = buildStackedSeamCandidates(seamBase);
+            for (let i = 0; i < seamQuads.length; i++) {
+                rawCandidates.push(seamQuads[i]);
+            }
+        }
+
+        let best = null;
+        for (let i = 0; i < rawCandidates.length; i++) {
+            const ev = evaluateQuad(rawCandidates[i].pts, rawCandidates[i].usedInnerSeam);
+            if (ev && (!best || ev.score > best.score)) {
+                best = ev;
+            }
+        }
+
+        if (!best) {
+            return { corners: fallback, isLocked: false, hasCandidate: false, highConfidence: false, stackIsolated: false };
+        }
+
+        const isLocked = best.minSup >= 0.44 && best.meanSup >= 0.56 && best.meanInner >= 0.62 && best.quadArea >= 0.14;
+        const highConfidence = best.minSup >= 0.62 && best.meanSup >= 0.72 && best.arErr < 0.25;
         return {
-            corners: bestResult.corners,
+            corners: best.corners,
             isLocked,
             hasCandidate: true,
-            stackIsolated
+            highConfidence,
+            stackIsolated: best.stackIsolated
         };
     }
 
