@@ -6,7 +6,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#0F4C81">
-    <title>BM Scan PDF - Ban QLDA khu vực Bình Minh</title>
+    <title>BM Scan PDF v2.0 - Ban QLDA khu vực Bình Minh</title>
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -123,7 +123,7 @@
                     </svg>
                 </div>
                 <div class="truncate">
-                    <h1 class="text-base font-extrabold tracking-tight leading-tight">BM Scan PDF</h1>
+                    <h1 class="text-base font-extrabold tracking-tight leading-tight">BM Scan PDF <span class="text-[10px] font-bold bg-white/20 px-1.5 py-0.5 rounded-md align-middle ml-0.5">v2.0</span></h1>
                     <p class="text-[11px] text-blue-100 font-medium truncate">Ban QLDA khu vực Bình Minh</p>
                 </div>
             </div>
@@ -161,7 +161,7 @@
                 <div class="flex items-center justify-between">
                     <div>
                         <h2 class="text-lg font-extrabold text-slate-800">Bắt đầu Scan tài liệu</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Tự căn 4 góc • Xóa bóng đổ • Chuẩn OCR • Xuất PDF</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Chuẩn dấu đỏ • Kính lúp căn 4 góc • OCR • Lưu Drive</p>
                     </div>
                 </div>
 
@@ -310,16 +310,19 @@
 
             <!-- Tab 1 Controls: 4-Corner & Paper Size -->
             <div id="editor-crop-controls" class="p-4 space-y-3 bg-white flex-1">
-                <p class="text-[11px] text-slate-500 text-center">Kéo 4 chấm tròn xanh vào đúng 4 góc tài liệu để tự động kéo phẳng</p>
-                <div class="grid grid-cols-3 gap-2">
-                    <button onclick="autoDetectCurrentCorners()" class="py-2.5 px-2 rounded-xl bg-brand-50 text-brand-800 border border-brand-200 text-xs font-bold active:scale-95 transition">
-                        Tự động fit 4 góc
+                <p class="text-[11px] text-slate-500 text-center">Chạm kéo 4 chấm tròn xanh (có kính lúp phóng to) vào đúng 4 góc giấy</p>
+                <div class="grid grid-cols-4 gap-1.5">
+                    <button onclick="autoDetectCurrentCorners()" class="py-2.5 px-1.5 rounded-xl bg-brand-50 text-brand-800 border border-brand-200 text-[11px] font-bold active:scale-95 transition">
+                        Tự bắt góc
                     </button>
-                    <button onclick="resetFullCorners()" class="py-2.5 px-2 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold active:scale-95 transition">
-                        Toàn khung ảnh
+                    <button onclick="resetFullCorners()" class="py-2.5 px-1.5 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-semibold active:scale-95 transition">
+                        Toàn khung
                     </button>
-                    <button onclick="rotateEditorImage()" class="py-2.5 px-2 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold active:scale-95 transition">
-                        Xoay 90°
+                    <button onclick="rotateEditorImage(-90)" class="py-2.5 px-1.5 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-semibold active:scale-95 transition">
+                        ↺ Xoay trái
+                    </button>
+                    <button onclick="rotateEditorImage(90)" class="py-2.5 px-1.5 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-semibold active:scale-95 transition">
+                        ↻ Xoay phải
                     </button>
                 </div>
 
@@ -334,41 +337,47 @@
                 </div>
             </div>
 
-            <!-- Tab 2 Controls: Filters & Shadow Removal -->
-            <div id="editor-filter-controls" class="hidden p-4 space-y-3.5 bg-white flex-1">
+            <!-- Tab 2 Controls: Filters & Stamp Protection -->
+            <div id="editor-filter-controls" class="hidden p-4 space-y-3 bg-white flex-1">
                 <!-- Filter Presets -->
                 <div class="grid grid-cols-4 gap-1.5">
-                    <button onclick="applyFilterPreset('auto')" data-preset="auto" class="preset-btn py-2 px-1 rounded-xl text-[11px] font-bold border bg-brand-800 text-white border-brand-800">Tự động</button>
-                    <button onclick="applyFilterPreset('bw')" data-preset="bw" class="preset-btn py-2 px-1 rounded-xl text-[11px] font-semibold border bg-white text-slate-600 border-slate-200">Siêu nét ĐT</button>
-                    <button onclick="applyFilterPreset('color')" data-preset="color" class="preset-btn py-2 px-1 rounded-xl text-[11px] font-semibold border bg-white text-slate-600 border-slate-200">Màu sắc nét</button>
+                    <button onclick="applyFilterPreset('stamp')" data-preset="stamp" class="preset-btn py-2 px-1 rounded-xl text-[11px] font-bold border bg-brand-800 text-white border-brand-800">Chuẩn dấu đỏ</button>
+                    <button onclick="applyFilterPreset('soft_color')" data-preset="soft_color" class="preset-btn py-2 px-1 rounded-xl text-[11px] font-semibold border bg-white text-slate-600 border-slate-200">Màu gốc nhẹ</button>
+                    <button onclick="applyFilterPreset('bw')" data-preset="bw" class="preset-btn py-2 px-1 rounded-xl text-[11px] font-semibold border bg-white text-slate-600 border-slate-200">Đen trắng nét</button>
                     <button onclick="applyFilterPreset('original')" data-preset="original" class="preset-btn py-2 px-1 rounded-xl text-[11px] font-semibold border bg-white text-slate-600 border-slate-200">Ảnh gốc</button>
                 </div>
 
                 <!-- Sliders -->
                 <div class="space-y-2.5 text-xs">
-                    <div class="flex items-center gap-3">
-                        <span class="w-24 font-semibold text-slate-600">Xóa bóng đổ</span>
-                        <input type="range" id="slider-shadow" min="0" max="100" value="85" class="flex-1" oninput="debouncedUpdatePreview()">
-                        <span id="val-shadow" class="w-8 text-right font-bold text-brand-800">85%</span>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-28 font-semibold text-slate-600 shrink-0">Khử bóng / Nền</span>
+                        <input type="range" id="slider-shadow" min="0" max="100" value="70" class="flex-1" oninput="debouncedUpdatePreview()">
+                        <span id="val-shadow" class="w-9 text-right font-bold text-brand-800">70%</span>
                     </div>
-                    <div class="flex items-center gap-3">
-                        <span class="w-24 font-semibold text-slate-600">Độ sáng</span>
-                        <input type="range" id="slider-brightness" min="-50" max="50" value="12" class="flex-1" oninput="debouncedUpdatePreview()">
-                        <span id="val-brightness" class="w-8 text-right font-bold text-brand-800">+12</span>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-28 font-semibold text-slate-600 shrink-0">Độ đậm chữ</span>
+                        <input type="range" id="slider-textdark" min="0" max="100" value="45" class="flex-1" oninput="debouncedUpdatePreview()">
+                        <span id="val-textdark" class="w-9 text-right font-bold text-brand-800">45%</span>
                     </div>
-                    <div class="flex items-center gap-3">
-                        <span class="w-24 font-semibold text-slate-600">Tương phản</span>
-                        <input type="range" id="slider-contrast" min="-40" max="80" value="25" class="flex-1" oninput="debouncedUpdatePreview()">
-                        <span id="val-contrast" class="w-8 text-right font-bold text-brand-800">+25</span>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-28 font-semibold text-red-700 shrink-0">Rõ dấu đỏ & ký</span>
+                        <input type="range" id="slider-stamp" min="0" max="100" value="65" class="flex-1" oninput="debouncedUpdatePreview()">
+                        <span id="val-stamp" class="w-9 text-right font-bold text-red-700">65%</span>
                     </div>
-                    <div class="flex items-center gap-3">
-                        <span class="w-24 font-semibold text-slate-600">Làm rõ nét</span>
-                        <input type="range" id="slider-sharpen" min="0" max="100" value="55" class="flex-1" oninput="debouncedUpdatePreview()">
-                        <span id="val-sharpen" class="w-8 text-right font-bold text-brand-800">55%</span>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-28 font-semibold text-slate-600 shrink-0">Độ sắc nét</span>
+                        <input type="range" id="slider-sharpen" min="0" max="100" value="45" class="flex-1" oninput="debouncedUpdatePreview()">
+                        <span id="val-sharpen" class="w-9 text-right font-bold text-brand-800">45%</span>
                     </div>
                 </div>
 
-                <button onclick="applyFilterToAllPages()" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                <div class="grid grid-cols-3 gap-2 pt-1">
+                    <button onclick="rotateEditorImage(-90)" class="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">↺ Xoay trái</button>
+                    <button onclick="rotateEditorImage(90)" class="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">↻ Xoay phải</button>
+                    <button onclick="applyFilterPreset('stamp')" class="py-2 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-800 text-xs font-bold transition">Mặc định</button>
+                </div>
+
+                <button onclick="applyFilterToAllPages()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition">
                     Áp dụng bộ lọc này cho tất cả các trang
                 </button>
             </div>
@@ -417,12 +426,29 @@
                     </button>
                     <button onclick="selectDpi(300)" data-dpi="300" class="dpi-btn p-2.5 rounded-xl border text-left transition border-slate-200 bg-white">
                         <div class="text-xs font-bold text-slate-800">300 DPI</div>
-                        <div class="text-[10px] text-slate-500">Sắc nét • In ấn/Lưu trữ</div>
+                        <div class="text-[10px] text-slate-500">Sắc nét • In ấn/Kho bạc</div>
                     </button>
                     <button onclick="selectDpi(600)" data-dpi="600" class="dpi-btn p-2.5 rounded-xl border text-left transition border-slate-200 bg-white">
                         <div class="text-xs font-bold text-slate-800">600 DPI</div>
                         <div class="text-[10px] text-slate-500">Siêu nét • Hồ sơ gốc</div>
                     </button>
+                </div>
+
+                <!-- PDF Paper Size & Auto Orientation -->
+                <div class="pt-2 border-t border-slate-100 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <label class="text-xs font-semibold text-slate-600">Khổ giấy PDF:</label>
+                        <select id="export-paper-format" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-slate-800 bg-white">
+                            <option value="a4" selected>A4 (Chuẩn hành chính)</option>
+                            <option value="a5">A5</option>
+                            <option value="letter">Letter</option>
+                            <option value="auto">Tự động theo ảnh</option>
+                        </select>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-slate-600">Tự động theo chiều trang (Dọc / Ngang)</span>
+                        <input type="checkbox" id="toggle-auto-orientation" class="w-4 h-4 accent-brand-700 rounded" checked>
+                    </div>
                 </div>
             </div>
 
@@ -706,30 +732,148 @@
     };
 
     const DEFAULT_FILTERS = {
-        preset: 'auto',
-        shadow: 85,
-        brightness: 12,
-        contrast: 25,
-        sharpen: 55
+        preset: 'stamp',
+        shadow: 70,
+        textDark: 45,
+        stampBoost: 65,
+        sharpen: 45
     };
 
     // =========================================================================
-    // INITIALIZATION & NAVIGATION
+    // SAMPLE DOCUMENTS GENERATOR (Admin Doc with Red Stamp, Blue Signature & Table)
     // =========================================================================
-    window.onload = function () {
-        document.getElementById('drive-client-id-input').value = state.drive.clientId;
-        document.getElementById('drive-folder-input').value = state.drive.folderName;
-        updateDriveUI();
-        renderHistory();
-        setupCropCanvasEvents();
-    };
+    async function loadSampleDocuments() {
+        showToast('Đang tạo tài liệu mẫu có dấu đỏ, chữ ký xanh & bóng đổ...');
+        const samples = [
+            createSampleDocImage(1),
+            createSampleDocImage(2)
+        ];
 
-    function showToast(msg, duration = 2600) {
-        const el = document.getElementById('toast');
-        el.textContent = msg;
-        el.classList.remove('hidden');
-        clearTimeout(el._timer);
-        el._timer = setTimeout(() => el.classList.add('hidden'), duration);
+        for (const dataUrl of samples) {
+            await addImageToDocument(dataUrl);
+        }
+        showToast('Đã tạo 2 trang mẫu với bộ lọc Chuẩn dấu đỏ v2.0!');
+        navigateTo('workspace');
+    }
+
+    function createSampleDocImage(pageNum) {
+        const w = 960, h = 1280;
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const ctx = c.getContext('2d');
+
+        // Dark desk background
+        ctx.fillStyle = '#1E293B';
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.save();
+        ctx.translate(w / 2, h / 2);
+        ctx.rotate(pageNum === 1 ? -0.03 : 0.025);
+        ctx.translate(-w / 2, -h / 2);
+
+        const px = 85, py = 75, pw = 790, ph = 1110;
+        ctx.fillStyle = '#F3F1EA'; // Slightly warm/dim paper
+        ctx.shadowColor = 'rgba(0,0,0,0.5)';
+        ctx.shadowBlur = 24;
+        ctx.fillRect(px, py, pw, ph);
+        ctx.shadowBlur = 0;
+
+        ctx.fillStyle = '#1E293B';
+        ctx.textAlign = 'center';
+        ctx.font = 'bold 21px Inter, sans-serif';
+        ctx.fillText('CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM', px + pw / 2, py + 75);
+        ctx.font = 'bold 19px Inter, sans-serif';
+        ctx.fillText('Độc lập - Tự do - Hạnh phúc', px + pw / 2, py + 105);
+        ctx.fillRect(px + pw / 2 - 110, py + 115, 220, 2);
+
+        ctx.font = 'bold 24px Inter, sans-serif';
+        ctx.fillText(pageNum === 1 ? 'BIÊN BẢN NGHIỆM THU HOÀN THÀNH' : 'BẢNG XÁC ĐỊNH GIÁ TRỊ KHỐI LƯỢNG (MẪU 03.a/TT)', px + pw / 2, py + 175);
+
+        ctx.textAlign = 'left';
+        ctx.font = '19px Inter, sans-serif';
+        const lines = pageNum === 1 ? [
+            'Công trình: Kè chống sạt lở bờ sông khu vực Bình Minh.',
+            'Chủ đầu tư: Ban Quản lý dự án khu vực Bình Minh.',
+            'Địa điểm: Thị xã Bình Minh, tỉnh Vĩnh Long.',
+            '',
+            '1. Thành phần trực tiếp nghiệm thu:',
+            '   - Đại diện Chủ đầu tư: Ban QLDA khu vực Bình Minh.',
+            '   - Đại diện Đơn vị tư vấn: Công ty TNHH Tư vấn Kỹ thuật.',
+            '2. Kết luận nghiệm thu:',
+            '   Hồ sơ được lập chi tiết, rõ ràng, đúng quy định hiện hành.',
+            '   Thống nhất nghiệm thu và bàn giao để thanh toán.'
+        ] : [
+            'Mã dự án: 7892478 — Gói thầu tư vấn thẩm định hồ sơ.',
+            'Đơn vị thực hiện: Ban QLDA khu vực Bình Minh.'
+        ];
+
+        let y = py + 230;
+        lines.forEach(line => { ctx.fillText(line, px + 55, y); y += 38; });
+
+        // Draw crisp table on page 2 (or summary table on page 1)
+        const ty = y + 15;
+        const cols = [px + 55, px + 115, px + 440, px + 585, px + 735];
+        const rows = [
+            ['STT', 'Nội dung công việc', 'Khối lượng', 'Thành tiền (VNĐ)'],
+            ['01', 'Thẩm định E-HSMT gói thầu số 38', '100%', '1.000.000'],
+            ['02', 'Thẩm định kết quả lựa chọn nhà thầu', '100%', '1.000.000'],
+            ['', 'Tổng cộng giá trị thanh toán:', '100%', '2.000.000']
+        ];
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1.5;
+        rows.forEach((r, rIdx) => {
+            const ry = ty + rIdx * 46;
+            ctx.strokeRect(cols[0], ry, cols[4] - cols[0], 46);
+            for (let cIdx = 1; cIdx < 4; cIdx++) {
+                ctx.beginPath(); ctx.moveTo(cols[cIdx], ry); ctx.lineTo(cols[cIdx], ry + 46); ctx.stroke();
+            }
+            ctx.font = rIdx === 0 || rIdx === 3 ? 'bold 17px Inter, sans-serif' : '17px Inter, sans-serif';
+            ctx.fillText(r[0], cols[0] + 12, ry + 29);
+            ctx.fillText(r[1], cols[1] + 10, ry + 29);
+            ctx.fillText(r[2], cols[2] + 14, ry + 29);
+            ctx.fillText(r[3], cols[3] + 12, ry + 29);
+        });
+
+        // Signature section
+        const sy = py + ph - 240;
+        ctx.font = 'bold 18px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('ĐẠI DIỆN CHỦ ĐẦU TƯ', px + 210, sy);
+        ctx.fillText('ĐẠI DIỆN NHÀ THẦU', px + pw - 200, sy);
+
+        // Crisp RED official round stamp
+        const sx = px + 200, stampY = sy + 95;
+        ctx.strokeStyle = 'rgba(215, 25, 32, 0.88)';
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(sx, stampY, 64, 0, Math.PI * 2); ctx.stroke();
+        ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.arc(sx, stampY, 56, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = 'rgba(215, 25, 32, 0.88)';
+        ctx.font = 'bold 13px Inter, sans-serif';
+        ctx.fillText('BAN QUẢN LÝ DỰ ÁN', sx, stampY - 10);
+        ctx.fillText('KHU VỰC', sx, stampY + 8);
+        ctx.fillText('BÌNH MINH', sx, stampY + 26);
+
+        // BLUE ballpoint pen signature overlapping the red stamp
+        ctx.strokeStyle = 'rgba(20, 65, 195, 0.92)';
+        ctx.lineWidth = 3.2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(sx + 15, stampY + 15);
+        ctx.bezierCurveTo(sx + 55, stampY - 45, sx + 95, stampY - 25, sx + 75, stampY + 20);
+        ctx.bezierCurveTo(sx + 55, stampY + 55, sx + 120, stampY + 10, sx + 145, stampY + 35);
+        ctx.stroke();
+
+        // Diagonal phone shadow across the paper
+        const grad = ctx.createLinearGradient(px, py + 120, px + pw * 0.85, py + ph * 0.8);
+        grad.addColorStop(0, 'rgba(15, 23, 42, 0.30)');
+        grad.addColorStop(0.55, 'rgba(15, 23, 42, 0.18)');
+        grad.addColorStop(1, 'rgba(15, 23, 42, 0.0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(px, py, pw, ph);
+
+        ctx.restore();
+        return c.toDataURL('image/jpeg', 0.93);
     }
 
     function navigateTo(view) {
@@ -758,117 +902,6 @@
         } else {
             banner.classList.add('hidden');
         }
-    }
-
-    // =========================================================================
-    // SAMPLE DOCUMENTS GENERATOR (Skewed + Shadowed Vietnamese Docs)
-    // =========================================================================
-    async function loadSampleDocuments() {
-        showToast('Đang tạo 2 tài liệu mẫu có góc nghiêng & bóng đổ...');
-        const samples = [
-            createSampleDocImage(1, 'CÔNG VĂN SỐ 124/BQLDA-KH', [
-                'UBND THỊ XÃ BÌNH MINH',
-                'BAN QLDA KHU VỰC BÌNH MINH',
-                '----------------------------------------',
-                'V/v: Báo cáo tiến độ thi công các công trình',
-                'trọng điểm quý IV năm 2026.',
-                '',
-                'Kính gửi: Ủy ban nhân dân thị xã Bình Minh.',
-                '',
-                '1. Công trình nâng cấp tuyến đường trung tâm:',
-                '   - Khối lượng hoàn thành đạt 92% kế hoạch.',
-                '   - Đảm bảo chất lượng kỹ thuật và an toàn.',
-                '',
-                '2. Công trình Trường Tiểu học khu vực:',
-                '   - Đang hoàn thiện hạng mục nội thất, sân bãi.',
-                '   - Dự kiến bàn giao đưa vào sử dụng đúng hạn.',
-                '',
-                'Trân trọng báo cáo./.'
-            ]),
-            createSampleDocImage(2, 'BIÊN BẢN NGHIỆM THU HIỆN TRƯỜNG', [
-                'CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM',
-                'Độc lập - Tự do - Hạnh phúc',
-                '----------------------------------------',
-                'BIÊN BẢN KIỂM TRA & NGHIỆM THU',
-                'Dự án: Hạ tầng kỹ thuật khu vực Bình Minh',
-                '',
-                'Thành phần tham dự:',
-                '- Đại diện Chủ đầu tư: Ban QLDA khu vực Bình Minh',
-                '- Đại diện Tư vấn giám sát: Kỹ sư Nguyễn Văn A',
-                '- Đại diện Nhà thầu thi công: Công ty XD Bình Minh',
-                '',
-                'Kết luận:',
-                'Các hạng mục kiểm tra đạt yêu cầu theo hồ sơ',
-                'thiết kế đã được phê duyệt. Thống nhất nghiệm thu',
-                'để chuyển bước thi công tiếp theo.'
-            ])
-        ];
-
-        for (const dataUrl of samples) {
-            await addImageToDocument(dataUrl);
-        }
-        showToast('Đã tạo 2 trang mẫu và tự động căn 4 góc + xóa bóng!');
-        navigateTo('workspace');
-    }
-
-    function createSampleDocImage(pageNum, title, lines) {
-        const w = 900, h = 1200;
-        const c = document.createElement('canvas');
-        c.width = w; c.height = h;
-        const ctx = c.getContext('2d');
-
-        // Desk background
-        ctx.fillStyle = '#334155';
-        ctx.fillRect(0, 0, w, h);
-
-        // Draw skewed paper polygon
-        ctx.save();
-        ctx.translate(w / 2, h / 2);
-        ctx.rotate(pageNum === 1 ? -0.04 : 0.035);
-        ctx.translate(-w / 2, -h / 2);
-
-        const px = 90, py = 80, pw = 720, ph = 1020;
-        ctx.fillStyle = '#F8F7F2';
-        ctx.shadowColor = 'rgba(0,0,0,0.45)';
-        ctx.shadowBlur = 25;
-        ctx.fillRect(px, py, pw, ph);
-        ctx.shadowBlur = 0;
-
-        // Text on paper
-        ctx.fillStyle = '#1E293B';
-        ctx.font = 'bold 26px Inter, sans-serif';
-        ctx.fillText(title, px + 55, py + 90);
-
-        ctx.font = '21px Inter, sans-serif';
-        let y = py + 150;
-        for (const line of lines) {
-            ctx.fillText(line, px + 55, y);
-            y += 42;
-        }
-
-        // Red official stamp simulation
-        ctx.strokeStyle = 'rgba(220, 38, 38, 0.78)';
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.arc(px + pw - 160, py + ph - 170, 58, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.fillStyle = 'rgba(220, 38, 38, 0.78)';
-        ctx.font = 'bold 14px Inter, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('BAN QLDA', px + pw - 160, py + ph - 175);
-        ctx.fillText('BÌNH MINH', px + pw - 160, py + ph - 155);
-        ctx.textAlign = 'left';
-
-        // Simulated diagonal phone shadow across the paper
-        const grad = ctx.createLinearGradient(px, py + 200, px + pw * 0.75, py + ph * 0.85);
-        grad.addColorStop(0, 'rgba(15, 23, 42, 0.34)');
-        grad.addColorStop(0.55, 'rgba(15, 23, 42, 0.22)');
-        grad.addColorStop(1, 'rgba(15, 23, 42, 0.0)');
-        ctx.fillStyle = grad;
-        ctx.fillRect(px, py, pw, ph);
-
-        ctx.restore();
-        return c.toDataURL('image/jpeg', 0.92);
     }
 
     // =========================================================================
@@ -1035,7 +1068,7 @@
         });
     }
 
-    // Auto-detect 4 corners using brightness/contrast edge scanning on a downscaled canvas
+    // Auto-detect 4 corners focusing on the bright central document & ignoring dark desk/keyboard
     function detectDocumentCorners(img) {
         const sw = 240;
         const sh = Math.round((img.height / img.width) * sw);
@@ -1045,26 +1078,38 @@
         ctx.drawImage(img, 0, 0, sw, sh);
         const data = ctx.getImageData(0, 0, sw, sh).data;
 
-        // Compute average luminance
-        let sum = 0;
         const lum = new Float32Array(sw * sh);
-        for (let i = 0; i < sw * sh; i++) {
-            const l = 0.299 * data[i * 4] + 0.587 * data[i * 4 + 1] + 0.114 * data[i * 4 + 2];
-            lum[i] = l;
-            sum += l;
-        }
-        const avg = sum / (sw * sh);
-        const thresh = Math.max(115, avg * 0.95);
+        // Sample center 40% to estimate true paper brightness
+        let centerSum = 0, centerCount = 0;
+        const cx0 = Math.floor(sw * 0.3), cx1 = Math.floor(sw * 0.7);
+        const cy0 = Math.floor(sh * 0.3), cy1 = Math.floor(sh * 0.7);
 
-        // Find extreme bright document pixels (TL: min x+y, TR: max x-y, BR: max x+y, BL: min x-y)
-        let tl = { x: sw * 0.08, y: sh * 0.08, v: Infinity };
-        let tr = { x: sw * 0.92, y: sh * 0.08, v: -Infinity };
-        let br = { x: sw * 0.92, y: sh * 0.92, v: -Infinity };
-        let bl = { x: sw * 0.08, y: sh * 0.92, v: Infinity };
+        for (let y = 0; y < sh; y++) {
+            for (let x = 0; x < sw; x++) {
+                const i = y * sw + x;
+                const l = 0.299 * data[i * 4] + 0.587 * data[i * 4 + 1] + 0.114 * data[i * 4 + 2];
+                lum[i] = l;
+                if (x >= cx0 && x <= cx1 && y >= cy0 && y <= cy1) {
+                    centerSum += l;
+                    centerCount++;
+                }
+            }
+        }
+        const paperLum = centerSum / Math.max(1, centerCount);
+        const thresh = Math.max(110, paperLum * 0.78);
+
+        let tl = { x: sw * 0.05, y: sh * 0.05, v: Infinity };
+        let tr = { x: sw * 0.95, y: sh * 0.05, v: -Infinity };
+        let br = { x: sw * 0.95, y: sh * 0.95, v: -Infinity };
+        let bl = { x: sw * 0.05, y: sh * 0.95, v: Infinity };
         let found = 0;
 
-        for (let y = 4; y < sh - 4; y += 2) {
-            for (let x = 4; x < sw - 4; x += 2) {
+        // Ignore outer 3% border noise
+        const mx = Math.max(4, Math.floor(sw * 0.03));
+        const my = Math.max(4, Math.floor(sh * 0.03));
+
+        for (let y = my; y < sh - my; y += 2) {
+            for (let x = mx; x < sw - mx; x += 2) {
                 if (lum[y * sw + x] > thresh) {
                     found++;
                     const s = x + y;
@@ -1077,11 +1122,10 @@
             }
         }
 
-        // Validate detected quad covers a reasonable area (>25% of image)
-        if (found > sw * sh * 0.08) {
+        if (found > sw * sh * 0.1) {
             const areaW = (tr.x - tl.x + br.x - bl.x) / 2;
             const areaH = (bl.y - tl.y + br.y - tr.y) / 2;
-            if (areaW > sw * 0.4 && areaH > sh * 0.4) {
+            if (areaW > sw * 0.42 && areaH > sh * 0.42) {
                 return [
                     { x: tl.x / sw, y: tl.y / sh },
                     { x: tr.x / sw, y: tr.y / sh },
@@ -1091,12 +1135,11 @@
             }
         }
 
-        // Fallback neat margin
         return [
-            { x: 0.06, y: 0.06 },
-            { x: 0.94, y: 0.06 },
-            { x: 0.94, y: 0.94 },
-            { x: 0.06, y: 0.94 }
+            { x: 0.05, y: 0.05 },
+            { x: 0.95, y: 0.05 },
+            { x: 0.95, y: 0.95 },
+            { x: 0.05, y: 0.95 }
         ];
     }
 
@@ -1135,11 +1178,11 @@
         return [b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7], 1];
     }
 
-    // Full pipeline: Perspective Warp -> Rotation -> Shadow Removal -> Brightness/Contrast -> Sharpen
-    async function processPageImage(img, corners, rotation, paperSize, filters, maxDim = 1200) {
+    // Full pipeline: Perspective Warp -> Soft Shadow Removal & Stamp Protection -> Rotation
+    async function processPageImage(img, corners, rotation, paperSize, filters, maxDim = 1200, jpegQuality = 0.93) {
         // 1. Source canvas
         const srcC = document.createElement('canvas');
-        const scale = Math.min(1, 1600 / Math.max(img.width, img.height));
+        const scale = Math.min(1, 2200 / Math.max(img.width, img.height));
         srcC.width = Math.round(img.width * scale);
         srcC.height = Math.round(img.height * scale);
         const srcCtx = srcC.getContext('2d');
@@ -1232,60 +1275,114 @@
             rCtx.translate(rotC.width / 2, rotC.height / 2);
             rCtx.rotate((rotation * Math.PI) / 180);
             rCtx.drawImage(outC, -outW / 2, -outH / 2);
-            return rotC.toDataURL('image/jpeg', 0.92);
+            return rotC.toDataURL('image/jpeg', jpegQuality);
         }
 
-        return outC.toDataURL('image/jpeg', 0.92);
+        return outC.toDataURL('image/jpeg', jpegQuality);
     }
 
+    // V2.0 Enhancement Engine: Soft Illumination Normalization + Red Stamp & Blue Ink Protection
     function applyPixelEnhancements(imgData, w, h, filters) {
         const d = imgData.data;
+        const shadowStr = (filters.shadow || 0) / 100;
+        const textDarkStr = (filters.textDark || 0) / 100;
+        const stampBoostStr = (filters.stampBoost || 0) / 100;
+        const sharpenStr = (filters.sharpen || 0) / 100;
+        const isBW = filters.preset === 'bw';
+        const isSoftColor = filters.preset === 'soft_color';
 
-        // A. Shadow Removal via downscaled local illumination map
-        if (filters.shadow > 0) {
-            const strength = filters.shadow / 100;
-            const bgW = 48, bgH = Math.max(32, Math.round((h / w) * 48));
+        // A. Soft Local Illumination Normalization (multi-pass downscale blur)
+        if (shadowStr > 0) {
+            const bgW = 36, bgH = Math.max(24, Math.round((h / w) * 36));
             const tmpC = document.createElement('canvas');
             tmpC.width = w; tmpC.height = h;
             tmpC.getContext('2d').putImageData(imgData, 0, 0);
 
+            // Two-step smooth downscale to eliminate text influence from background map
+            const midC = document.createElement('canvas');
+            midC.width = bgW * 2; midC.height = bgH * 2;
+            midC.getContext('2d').drawImage(tmpC, 0, 0, midC.width, midC.height);
+
             const bgC = document.createElement('canvas');
             bgC.width = bgW; bgC.height = bgH;
             const bgCtx = bgC.getContext('2d');
-            bgCtx.filter = 'blur(3px)';
-            bgCtx.drawImage(tmpC, 0, 0, bgW, bgH);
+            bgCtx.filter = 'blur(2.5px)';
+            bgCtx.drawImage(midC, 0, 0, bgW, bgH);
 
-            // Upscale background map back to w x h
             const upC = document.createElement('canvas');
             upC.width = w; upC.height = h;
             const upCtx = upC.getContext('2d');
+            upCtx.imageSmoothingEnabled = true;
+            upCtx.imageSmoothingQuality = 'high';
             upCtx.drawImage(bgC, 0, 0, w, h);
             const bg = upCtx.getImageData(0, 0, w, h).data;
 
+            const effStr = isSoftColor ? shadowStr * 0.55 : shadowStr * 0.85;
+            const targetWhite = 248;
+
             for (let i = 0; i < d.length; i += 4) {
-                for (let c = 0; c < 3; c++) {
-                    const bgVal = Math.max(bg[i + c], 35);
-                    const norm = Math.min(255, (d[i + c] / bgVal) * 245);
-                    d[i + c] = d[i + c] * (1 - strength) + norm * strength;
-                }
+                const r = d[i], g = d[i + 1], b = d[i + 2];
+                // Use luminance of background so colored stamps aren't color-shifted
+                const bgLum = Math.max(45, 0.299 * bg[i] + 0.587 * bg[i + 1] + 0.114 * bg[i + 2]);
+                const gain = Math.min(2.1, targetWhite / bgLum);
+
+                const nr = Math.min(255, r * gain);
+                const ng = Math.min(255, g * gain);
+                const nb = Math.min(255, b * gain);
+
+                d[i]     = r * (1 - effStr) + nr * effStr;
+                d[i + 1] = g * (1 - effStr) + ng * effStr;
+                d[i + 2] = b * (1 - effStr) + nb * effStr;
             }
         }
 
-        // B. Brightness, Contrast & B&W Mode
-        const bright = filters.brightness * 1.6;
-        const contrastFactor = (259 * (filters.contrast * 1.8 + 255)) / (255 * (259 - filters.contrast * 1.8));
-        const isBW = filters.preset === 'bw';
+        // B. Adaptive Text Curve + Chroma/Stamp Protection (Red Stamp & Blue Signature)
+        const whiteClip = 236 - shadowStr * 18; // Pull near-white paper to clean white
+        const darkGamma = 1.0 + textDarkStr * 0.65; // Gently darken black text & Vietnamese accents
 
         for (let i = 0; i < d.length; i += 4) {
-            let r = contrastFactor * (d[i] + bright - 128) + 128;
-            let g = contrastFactor * (d[i + 1] + bright - 128) + 128;
-            let b = contrastFactor * (d[i + 2] + bright - 128) + 128;
+            let r = d[i], g = d[i + 1], b = d[i + 2];
+            const maxC = Math.max(r, g, b);
+            const minC = Math.min(r, g, b);
+            const chroma = maxC - minC;
+            const lum = 0.299 * r + 0.587 * g + 0.114 * b;
 
             if (isBW) {
-                let gray = 0.299 * r + 0.587 * g + 0.114 * b;
-                // Crisp document threshold curve
-                gray = gray > 175 ? 255 : (gray < 70 ? 0 : (gray - 70) * 2.42);
-                r = g = b = gray;
+                // Soft grayscale curve (preserves Vietnamese diacritics & thin table lines)
+                let gray = lum;
+                if (gray >= whiteClip) {
+                    gray = 255;
+                } else {
+                    const norm = Math.max(0, gray / whiteClip);
+                    gray = Math.pow(norm, darkGamma + 0.25) * 255;
+                }
+                d[i] = d[i + 1] = d[i + 2] = Math.max(0, Math.min(255, gray));
+                continue;
+            }
+
+            // Detect Red Stamp (R clearly dominates G & B) or Blue Signature Ink (B dominates R)
+            const isRedStamp = (r - Math.max(g, b) > 16) && (r > 70);
+            const isBlueInk = (b - r > 18) && (b > 55) && (lum < 225);
+
+            if ((isRedStamp || isBlueInk) && stampBoostStr > 0) {
+                // Protect & enhance stamp/signature: boost saturation & slightly deepen ink
+                const boost = 1.0 + stampBoostStr * 0.55;
+                const darken = 1.0 - stampBoostStr * 0.16;
+                r = (lum + (r - lum) * boost) * darken;
+                g = (lum + (g - lum) * boost) * darken;
+                b = (lum + (b - lum) * boost) * darken;
+            } else if (!isSoftColor) {
+                // Neutral paper & black text: clean white background + crisp dark text
+                if (lum >= whiteClip && chroma < 22) {
+                    r = g = b = 255;
+                } else if (lum < whiteClip) {
+                    const norm = Math.max(0, lum / whiteClip);
+                    const targetLum = Math.pow(norm, darkGamma) * 255;
+                    const ratio = lum > 1 ? targetLum / lum : 1;
+                    r *= ratio;
+                    g *= ratio;
+                    b *= ratio;
+                }
             }
 
             d[i] = Math.max(0, Math.min(255, r));
@@ -1293,20 +1390,23 @@
             d[i + 2] = Math.max(0, Math.min(255, b));
         }
 
-        // C. Sharpen (3x3 unsharp kernel)
-        if (filters.sharpen > 0) {
-            const amt = (filters.sharpen / 100) * 0.75;
+        // C. Smart Light Unsharp Mask (crisp table lines & numbers without halo noise)
+        if (sharpenStr > 0) {
+            const amt = sharpenStr * 0.55;
             const copy = new Uint8ClampedArray(d);
             for (let y = 1; y < h - 1; y++) {
                 for (let x = 1; x < w - 1; x++) {
                     const idx = (y * w + x) * 4;
                     for (let c = 0; c < 3; c++) {
                         const center = copy[idx + c];
-                        const neighbors = (
+                        const avgN = (
                             copy[idx - 4 + c] + copy[idx + 4 + c] +
                             copy[idx - w * 4 + c] + copy[idx + w * 4 + c]
                         ) * 0.25;
-                        d[idx + c] = Math.max(0, Math.min(255, center + (center - neighbors) * amt * 2.5));
+                        const diff = center - avgN;
+                        if (Math.abs(diff) > 3) {
+                            d[idx + c] = Math.max(0, Math.min(255, center + diff * amt * 2.0));
+                        }
                     }
                 }
             }
@@ -1334,15 +1434,31 @@
                     <span class="absolute top-2 left-2 px-2 py-0.5 rounded-lg bg-brand-900/85 text-white text-[11px] font-bold">Trang ${i + 1}</span>
                     ${p.ocrText ? `<span class="absolute top-2 right-2 px-1.5 py-0.5 rounded-md bg-emerald-600 text-white text-[10px] font-bold">OCR</span>` : ''}
                 </div>
-                <div class="p-2 flex items-center justify-between gap-1 bg-slate-50 border-t border-slate-100">
-                    <button onclick="openPageEditor(${i})" class="p-1.5 rounded-lg bg-white border border-slate-200 text-brand-800 text-[11px] font-bold flex-1">Sửa</button>
-                    <button onclick="openOcrModal(${i})" class="p-1.5 rounded-lg bg-white border border-slate-200 text-emerald-700 text-[11px] font-bold" title="Quét OCR">OCR</button>
-                    <button onclick="movePage(${i}, -1)" ${i === 0 ? 'disabled' : ''} class="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 disabled:opacity-30" title="Lên">↑</button>
-                    <button onclick="movePage(${i}, 1)" ${i === state.pages.length - 1 ? 'disabled' : ''} class="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 disabled:opacity-30" title="Xuống">↓</button>
-                    <button onclick="deletePage(${i})" class="p-1.5 rounded-lg bg-white border border-red-200 text-red-600" title="Xóa">✕</button>
+                <div class="p-1.5 space-y-1.5 bg-slate-50 border-t border-slate-100">
+                    <div class="flex items-center gap-1">
+                        <button onclick="openPageEditor(${i})" class="py-1.5 px-2 rounded-lg bg-brand-800 text-white text-[11px] font-bold flex-1 active:scale-95 transition">Sửa</button>
+                        <button onclick="quickRotatePage(${i}, -90)" class="py-1.5 px-2 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-bold active:scale-95 transition" title="Xoay trái 90°">↺</button>
+                        <button onclick="quickRotatePage(${i}, 90)" class="py-1.5 px-2 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-bold active:scale-95 transition" title="Xoay phải 90°">↻</button>
+                    </div>
+                    <div class="flex items-center justify-between gap-1">
+                        <button onclick="openOcrModal(${i})" class="py-1 px-2 rounded-lg bg-white border border-emerald-200 text-emerald-700 text-[10px] font-bold flex-1" title="Quét OCR">OCR</button>
+                        <button onclick="movePage(${i}, -1)" ${i === 0 ? 'disabled' : ''} class="py-1 px-2 rounded-lg bg-white border border-slate-200 text-slate-600 text-[11px] disabled:opacity-30" title="Lên">↑</button>
+                        <button onclick="movePage(${i}, 1)" ${i === state.pages.length - 1 ? 'disabled' : ''} class="py-1 px-2 rounded-lg bg-white border border-slate-200 text-slate-600 text-[11px] disabled:opacity-30" title="Xuống">↓</button>
+                        <button onclick="deletePage(${i})" class="py-1 px-2 rounded-lg bg-white border border-red-200 text-red-600 text-[11px]" title="Xóa">✕</button>
+                    </div>
                 </div>
             </div>
         `).join('');
+    }
+
+    async function quickRotatePage(index, delta) {
+        const page = state.pages[index];
+        if (!page) return;
+        page.rotation = (page.rotation + delta + 360) % 360;
+        const img = await loadImage(page.originalDataUrl);
+        page.processedDataUrl = await processPageImage(img, page.corners, page.rotation, page.paperSize, page.filters, 1200);
+        renderWorkspace();
+        showToast(`Đã xoay trang ${index + 1} (${page.rotation}°)`, 1200);
     }
 
     function movePage(index, dir) {
@@ -1445,57 +1561,102 @@
             ctx.strokeStyle = '#FFFFFF';
             ctx.stroke();
         });
+
+        // Magnifier Loupe when dragging a corner handle
+        if (draggingCornerIdx !== -1) {
+            const activePt = editorCorners[draggingCornerIdx];
+            const loupeR = 54;
+            // Place loupe on opposite top corner so finger never covers it
+            const lx = activePt.x < 0.5 ? canvas.width - loupeR - 14 : loupeR + 14;
+            const ly = loupeR + 14;
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(lx, ly, loupeR, 0, Math.PI * 2);
+            ctx.clip();
+
+            const zoom = 2.6;
+            const srcX = activePt.x * editorImg.width;
+            const srcY = activePt.y * editorImg.height;
+            const srcSize = (loupeR * 2) / (scale * zoom);
+            ctx.drawImage(
+                editorImg,
+                srcX - srcSize / 2, srcY - srcSize / 2, srcSize, srcSize,
+                lx - loupeR, ly - loupeR, loupeR * 2, loupeR * 2
+            );
+
+            // Crosshair inside loupe
+            ctx.strokeStyle = '#EF4444';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(lx - 14, ly); ctx.lineTo(lx + 14, ly);
+            ctx.moveTo(lx, ly - 14); ctx.lineTo(lx, ly + 14);
+            ctx.stroke();
+            ctx.restore();
+
+            // Loupe border
+            ctx.beginPath();
+            ctx.arc(lx, ly, loupeR, 0, Math.PI * 2);
+            ctx.lineWidth = 3.5;
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.stroke();
+        }
     }
 
-    function setupCropCanvasEvents() {
+    // Interactive pointer/touch events for dragging the 4 corners on mobile & desktop
+    function initCropCanvasEvents() {
         const canvas = document.getElementById('crop-canvas');
+        if (!canvas) return;
 
-        const getPos = (e) => {
+        function getNormalizedPos(e) {
             const rect = canvas.getBoundingClientRect();
-            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-            return {
-                x: Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)),
-                y: Math.max(0, Math.min(1, (clientY - rect.top) / rect.height))
-            };
-        };
+            const x = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+            const y = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+            return { x, y };
+        }
 
-        const onStart = (e) => {
-            const pos = getPos(e);
-            let minDist = 0.12;
-            draggingCornerIdx = -1;
-            editorCorners.forEach((c, i) => {
-                const d = Math.hypot(c.x - pos.x, c.y - pos.y);
-                if (d < minDist) { minDist = d; draggingCornerIdx = i; }
+        canvas.addEventListener('pointerdown', (e) => {
+            if (!editorImg || state.editorTab !== 'crop') return;
+            const pos = getNormalizedPos(e);
+            let bestIdx = -1;
+            let bestDist = 0.14;
+            editorCorners.forEach((pt, idx) => {
+                const dist = Math.hypot(pt.x - pos.x, pt.y - pos.y);
+                if (dist < bestDist) {
+                    bestDist = dist;
+                    bestIdx = idx;
+                }
             });
+            if (bestIdx !== -1) {
+                draggingCornerIdx = bestIdx;
+                try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+                drawCropCanvas();
+            }
+        });
+
+        canvas.addEventListener('pointermove', (e) => {
+            if (draggingCornerIdx === -1) return;
+            e.preventDefault();
+            editorCorners[draggingCornerIdx] = getNormalizedPos(e);
+            drawCropCanvas();
+        });
+
+        const endDrag = (e) => {
             if (draggingCornerIdx !== -1) {
-                e.preventDefault();
+                draggingCornerIdx = -1;
+                try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
                 drawCropCanvas();
             }
         };
-
-        const onMove = (e) => {
-            if (draggingCornerIdx === -1) return;
-            e.preventDefault();
-            const pos = getPos(e);
-            editorCorners[draggingCornerIdx] = pos;
-            drawCropCanvas();
-        };
-
-        const onEnd = () => { draggingCornerIdx = -1; drawCropCanvas(); };
-
-        canvas.addEventListener('mousedown', onStart);
-        window.addEventListener('mousemove', onMove);
-        window.addEventListener('mouseup', onEnd);
-        canvas.addEventListener('touchstart', onStart, { passive: false });
-        canvas.addEventListener('touchmove', onMove, { passive: false });
-        canvas.addEventListener('touchend', onEnd);
+        canvas.addEventListener('pointerup', endDrag);
+        canvas.addEventListener('pointercancel', endDrag);
     }
 
     function autoDetectCurrentCorners() {
+        if (!editorImg) return;
         editorCorners = detectDocumentCorners(editorImg);
         drawCropCanvas();
-        showToast('Đã tự động căn 4 góc tài liệu');
+        showToast('Đã tự động bắt 4 góc giấy');
     }
 
     function resetFullCorners() {
@@ -1503,9 +1664,12 @@
         drawCropCanvas();
     }
 
-    function rotateEditorImage() {
-        editorRotation = (editorRotation + 90) % 360;
-        showToast(`Đã xoay ${editorRotation}° (xem kết quả ở tab Làm nét hoặc Lưu)`);
+    function rotateEditorImage(delta = 90) {
+        editorRotation = (editorRotation + delta + 360) % 360;
+        if (state.editorTab === 'filter') {
+            updateFilterPreview();
+        }
+        showToast(`Đã xoay ${editorRotation}°`);
     }
 
     function setEditorPaper(size) {
@@ -1522,14 +1686,14 @@
 
     function applyFilterPreset(preset) {
         editorFilters.preset = preset;
-        if (preset === 'auto') {
-            editorFilters = { preset: 'auto', shadow: 85, brightness: 12, contrast: 25, sharpen: 55 };
+        if (preset === 'stamp') {
+            editorFilters = { preset: 'stamp', shadow: 70, textDark: 45, stampBoost: 65, sharpen: 45 };
+        } else if (preset === 'soft_color') {
+            editorFilters = { preset: 'soft_color', shadow: 45, textDark: 15, stampBoost: 40, sharpen: 30 };
         } else if (preset === 'bw') {
-            editorFilters = { preset: 'bw', shadow: 95, brightness: 18, contrast: 45, sharpen: 70 };
-        } else if (preset === 'color') {
-            editorFilters = { preset: 'color', shadow: 60, brightness: 10, contrast: 30, sharpen: 50 };
+            editorFilters = { preset: 'bw', shadow: 80, textDark: 60, stampBoost: 0, sharpen: 55 };
         } else {
-            editorFilters = { preset: 'original', shadow: 0, brightness: 0, contrast: 0, sharpen: 0 };
+            editorFilters = { preset: 'original', shadow: 0, textDark: 0, stampBoost: 0, sharpen: 0 };
         }
         syncEditorFilterControls();
         updateFilterPreview();
@@ -1537,8 +1701,8 @@
 
     function syncEditorFilterControls() {
         document.getElementById('slider-shadow').value = editorFilters.shadow;
-        document.getElementById('slider-brightness').value = editorFilters.brightness;
-        document.getElementById('slider-contrast').value = editorFilters.contrast;
+        document.getElementById('slider-textdark').value = editorFilters.textDark;
+        document.getElementById('slider-stamp').value = editorFilters.stampBoost;
         document.getElementById('slider-sharpen').value = editorFilters.sharpen;
         updateSliderLabels();
 
@@ -1550,115 +1714,135 @@
 
     function updateSliderLabels() {
         document.getElementById('val-shadow').textContent = `${editorFilters.shadow}%`;
-        document.getElementById('val-brightness').textContent = (editorFilters.brightness >= 0 ? '+' : '') + editorFilters.brightness;
-        document.getElementById('val-contrast').textContent = (editorFilters.contrast >= 0 ? '+' : '') + editorFilters.contrast;
+        document.getElementById('val-textdark').textContent = `${editorFilters.textDark}%`;
+        document.getElementById('val-stamp').textContent = `${editorFilters.stampBoost}%`;
         document.getElementById('val-sharpen').textContent = `${editorFilters.sharpen}%`;
     }
 
     let previewTimer = null;
     function debouncedUpdatePreview() {
         editorFilters.shadow = parseInt(document.getElementById('slider-shadow').value, 10);
-        editorFilters.brightness = parseInt(document.getElementById('slider-brightness').value, 10);
-        editorFilters.contrast = parseInt(document.getElementById('slider-contrast').value, 10);
+        editorFilters.textDark = parseInt(document.getElementById('slider-textdark').value, 10);
+        editorFilters.stampBoost = parseInt(document.getElementById('slider-stamp').value, 10);
         editorFilters.sharpen = parseInt(document.getElementById('slider-sharpen').value, 10);
-        if (editorFilters.preset === 'original') editorFilters.preset = 'color';
+        if (editorFilters.preset === 'original') editorFilters.preset = 'stamp';
         updateSliderLabels();
         clearTimeout(previewTimer);
         previewTimer = setTimeout(updateFilterPreview, 120);
     }
 
     async function updateFilterPreview() {
-        const loader = document.getElementById('editor-processing');
-        loader.classList.remove('hidden');
-        await new Promise(r => setTimeout(r, 20));
-        const previewUrl = await processPageImage(editorImg, editorCorners, editorRotation, editorPaperSize, editorFilters, 720);
-        const img = await loadImage(previewUrl);
-        const canvas = document.getElementById('preview-canvas');
-        canvas.width = img.width;
-        canvas.height = img.height;
-        canvas.getContext('2d').drawImage(img, 0, 0);
-        loader.classList.add('hidden');
+        if (!editorImg) return;
+        const spinner = document.getElementById('editor-processing');
+        spinner.classList.remove('hidden');
+        try {
+            const previewUrl = await processPageImage(editorImg, editorCorners, editorRotation, editorPaperSize, editorFilters, 900);
+            const previewImg = await loadImage(previewUrl);
+            const canvas = document.getElementById('preview-canvas');
+            canvas.width = previewImg.width;
+            canvas.height = previewImg.height;
+            canvas.getContext('2d').drawImage(previewImg, 0, 0);
+        } catch (err) {
+            showToast('Lỗi xử lý xem trước: ' + err.message);
+        } finally {
+            spinner.classList.add('hidden');
+        }
     }
 
     async function saveEditorChanges() {
-        const loader = document.getElementById('editor-processing');
-        loader.classList.remove('hidden');
-        await new Promise(r => setTimeout(r, 20));
-
         const page = state.pages[state.editingPageIndex];
-        page.corners = editorCorners.map(c => ({ ...c }));
-        page.rotation = editorRotation;
-        page.paperSize = editorPaperSize;
-        page.filters = { ...editorFilters };
-        page.processedDataUrl = await processPageImage(editorImg, page.corners, page.rotation, page.paperSize, page.filters, 1200);
-
-        loader.classList.add('hidden');
-        showToast('Đã lưu chỉnh sửa trang!');
-        navigateTo('workspace');
+        if (!page || !editorImg) return;
+        const spinner = document.getElementById('editor-processing');
+        spinner.classList.remove('hidden');
+        try {
+            page.corners = editorCorners.map(c => ({ ...c }));
+            page.rotation = editorRotation;
+            page.paperSize = editorPaperSize;
+            page.filters = { ...editorFilters };
+            page.processedDataUrl = await processPageImage(editorImg, page.corners, page.rotation, page.paperSize, page.filters, 1200);
+            showToast(`Đã lưu chỉnh sửa Trang ${state.editingPageIndex + 1}`);
+            navigateTo('workspace');
+        } catch (err) {
+            showToast('Lỗi lưu trang: ' + err.message);
+        } finally {
+            spinner.classList.add('hidden');
+        }
     }
 
     async function applyFilterToAllPages() {
-        showToast('Đang áp dụng bộ lọc cho tất cả các trang...');
-        for (let i = 0; i < state.pages.length; i++) {
-            const p = state.pages[i];
-            p.filters = { ...editorFilters };
-            const img = await loadImage(p.originalDataUrl);
-            p.processedDataUrl = await processPageImage(img, p.corners, p.rotation, p.paperSize, p.filters, 1200);
+        if (!state.pages.length) return;
+        const spinner = document.getElementById('editor-processing');
+        spinner.classList.remove('hidden');
+        try {
+            for (let i = 0; i < state.pages.length; i++) {
+                const p = state.pages[i];
+                p.filters = { ...editorFilters };
+                const img = await loadImage(p.originalDataUrl);
+                p.processedDataUrl = await processPageImage(img, p.corners, p.rotation, p.paperSize, p.filters, 1200);
+            }
+            showToast(`Đã áp dụng bộ lọc cho tất cả ${state.pages.length} trang!`);
+        } catch (err) {
+            showToast('Lỗi áp dụng bộ lọc: ' + err.message);
+        } finally {
+            spinner.classList.add('hidden');
         }
-        showToast('Đã áp dụng bộ lọc cho toàn bộ tài liệu!');
     }
 
     // =========================================================================
-    // GEMINI AI OCR (VIETNAMESE & ENGLISH)
+    // OCR ENGINE (GEMINI AI)
     // =========================================================================
     async function openOcrModal(target) {
+        if (!state.pages.length) return;
         state.ocrTarget = target;
-        document.getElementById('ocr-modal').classList.remove('hidden');
+        const modal = document.getElementById('ocr-modal');
         const loading = document.getElementById('ocr-loading');
-        const content = document.getElementById('ocr-content-area');
+        const loadingText = document.getElementById('ocr-loading-text');
+        const contentArea = document.getElementById('ocr-content-area');
         const textarea = document.getElementById('ocr-textarea');
 
-        if (target !== 'all' && state.pages[target].ocrText) {
+        modal.classList.remove('hidden');
+
+        if (target !== 'all' && state.pages[target] && state.pages[target].ocrText) {
             loading.classList.add('hidden');
-            content.classList.remove('hidden');
+            contentArea.classList.remove('hidden');
             textarea.value = state.pages[target].ocrText;
             return;
         }
 
         loading.classList.remove('hidden');
-        content.classList.add('hidden');
+        contentArea.classList.add('hidden');
 
         try {
             if (target === 'all') {
-                let combined = [];
+                const results = [];
                 for (let i = 0; i < state.pages.length; i++) {
-                    document.getElementById('ocr-loading-text').textContent = `Đang quét OCR trang ${i + 1}/${state.pages.length}...`;
+                    loadingText.textContent = `Đang nhận diện OCR Trang ${i + 1}/${state.pages.length}...`;
                     if (!state.pages[i].ocrText) {
                         state.pages[i].ocrText = await callGeminiOcr(state.pages[i].processedDataUrl);
                     }
-                    combined.push(`--- TRANG ${i + 1} ---\n${state.pages[i].ocrText}`);
+                    results.push(`=== TRANG ${i + 1} ===\n${state.pages[i].ocrText}`);
                 }
-                textarea.value = combined.join('\n\n');
+                textarea.value = results.join('\n\n');
             } else {
-                document.getElementById('ocr-loading-text').textContent = `Đang quét OCR trang ${target + 1}...`;
+                loadingText.textContent = `Đang nhận diện OCR Trang ${target + 1}...`;
                 const text = await callGeminiOcr(state.pages[target].processedDataUrl);
                 state.pages[target].ocrText = text;
                 textarea.value = text;
             }
             renderWorkspace();
         } catch (err) {
-            textarea.value = 'Không thể kết nối dịch vụ OCR lúc này. Vui lòng thử lại sau.';
+            textarea.value = `Không thể nhận diện OCR tự động (${err.message}).\nLưu ý: Tính năng OCR AI cần chạy trong môi trường có API key hợp lệ.`;
             showToast('Lỗi OCR: ' + err.message);
         } finally {
             loading.classList.add('hidden');
-            content.classList.remove('hidden');
+            contentArea.classList.remove('hidden');
         }
     }
 
     async function callGeminiOcr(dataUrl) {
         const base64Data = dataUrl.split(',')[1];
         const apiKey = ""; // Provided automatically by runtime
-        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
 
         const payload = {
             contents: [{
@@ -1670,8 +1854,8 @@
             }]
         };
 
-        // Exponential backoff retry
         let delay = 1000;
+        let lastErr = null;
         for (let attempt = 0; attempt < 4; attempt++) {
             try {
                 const res = await fetch(apiUrl, {
@@ -1680,16 +1864,19 @@
                     body: JSON.stringify(payload)
                 });
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                const json = await res.json();
-                const text = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+                const data = await res.json();
+                const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
                 if (text) return text.trim();
-                throw new Error('Không có dữ liệu OCR');
-            } catch (e) {
-                if (attempt === 3) throw e;
-                await new Promise(r => setTimeout(r, delay));
-                delay *= 2;
+                throw new Error('Không có dữ liệu OCR trả về');
+            } catch (err) {
+                lastErr = err;
+                if (attempt < 3) {
+                    await new Promise(r => setTimeout(r, delay));
+                    delay *= 2;
+                }
             }
         }
+        throw lastErr || new Error('Lỗi kết nối OCR');
     }
 
     function closeOcrModal() {
@@ -1853,8 +2040,11 @@
 
         try {
             const { jsPDF } = window.jspdf;
-            const maxDimByDpi = { 150: 1240, 200: 1654, 300: 2480, 600: 3500 }[state.exportDpi] || 1654;
-            const qualityByDpi = { 150: 0.72, 200: 0.82, 300: 0.90, 600: 0.95 }[state.exportDpi] || 0.82;
+            // Safe high-res caps for iOS Safari & Android memory
+            const maxDimByDpi = { 150: 1240, 200: 1654, 300: 2300, 600: 3000 }[state.exportDpi] || 1654;
+            const qualityByDpi = { 150: 0.90, 200: 0.92, 300: 0.93, 600: 0.94 }[state.exportDpi] || 0.92;
+            const paperFormat = document.getElementById('export-paper-format').value;
+            const autoOrient = document.getElementById('toggle-auto-orientation').checked;
 
             state.lastExportedBlobs = [];
             const resultLogs = [];
@@ -1862,16 +2052,27 @@
             for (let gIdx = 0; gIdx < groups.length; gIdx++) {
                 const g = groups[gIdx];
                 const fileName = groups.length === 1 ? `${baseName}.pdf` : `${baseName}_Phan${gIdx + 1}_${g.label}.pdf`;
-                const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+                let doc = null;
 
                 for (let pPos = 0; pPos < g.indices.length; pPos++) {
                     const page = state.pages[g.indices[pPos]];
-                    if (pPos > 0) doc.addPage();
 
-                    // Re-render at chosen DPI resolution
+                    // Re-render at chosen DPI resolution & high JPEG quality
                     const origImg = await loadImage(page.originalDataUrl);
-                    const highResDataUrl = await processPageImage(origImg, page.corners, page.rotation, page.paperSize, page.filters, maxDimByDpi);
+                    const highResDataUrl = await processPageImage(origImg, page.corners, page.rotation, page.paperSize, page.filters, maxDimByDpi, qualityByDpi);
                     const renderedImg = await loadImage(highResDataUrl);
+
+                    const isLandscape = autoOrient && (renderedImg.width > renderedImg.height * 1.05);
+                    const orient = isLandscape ? 'landscape' : 'portrait';
+                    const fmt = paperFormat === 'auto'
+                        ? [Math.round(renderedImg.width * 0.2645), Math.round(renderedImg.height * 0.2645)]
+                        : paperFormat;
+
+                    if (pPos === 0) {
+                        doc = new jsPDF({ orientation: orient, unit: 'mm', format: fmt });
+                    } else {
+                        doc.addPage(fmt, orient);
+                    }
 
                     const pageW = doc.internal.pageSize.getWidth();
                     const pageH = doc.internal.pageSize.getHeight();
@@ -2106,6 +2307,29 @@
         renderHistory();
         showToast('Đã xóa lịch sử xuất PDF');
     }
+
+    // =========================================================================
+    // TOAST & APP INITIALIZATION
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg, duration = 2600) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), duration);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        initCropCanvasEvents();
+        const clientIdInput = document.getElementById('drive-client-id-input');
+        const folderInput = document.getElementById('drive-folder-input');
+        if (clientIdInput) clientIdInput.value = state.drive.clientId;
+        if (folderInput) folderInput.value = state.drive.folderName;
+        updateDriveUI();
+        renderHistory();
+    });
 </script>
 </body>
 </html>
