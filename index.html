@@ -6,7 +6,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#0F4C81">
-    <title>BM Scan PDF v6.0 - Ban QLDA khu vực Bình Minh</title>
+    <title>BM Scan PDF v6.1 - Ban QLDA khu vực Bình Minh</title>
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -14,8 +14,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- jsPDF for real PDF generation -->
+    <!-- jsPDF for PDF generation -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- Tesseract.js for client-side Vietnamese OCR -->
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
     <!-- Google Identity Services for Google Drive OAuth -->
     <script src="https://accounts.google.com/gsi/client" async defer></script>
 
@@ -31,6 +33,7 @@
                             700: '#165D9A',
                             600: '#1E6BB8',
                             500: '#2B82D9',
+                            200: '#C5DDF5',
                             100: '#E6F0FA',
                             50: '#F2F7FC'
                         }
@@ -50,7 +53,6 @@
             background-color: #E8EEF5;
             overscroll-behavior-y: none;
         }
-        /* Mobile-first app container: full screen on mobile, sleek phone frame on desktop */
         #app-shell {
             max-width: 520px;
             min-height: 100dvh;
@@ -67,7 +69,6 @@
                 box-shadow: none;
             }
         }
-        /* Custom range slider */
         input[type="range"] {
             -webkit-appearance: none;
             appearance: none;
@@ -84,25 +85,22 @@
             border-radius: 50%;
             background: #0F4C81;
             border: 3px solid #FFFFFF;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
             cursor: pointer;
         }
-        /* Smooth animations */
         .fade-in { animation: fadeIn 0.2s ease-out; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
         .pulse-ring {
-            animation: pulseRing 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+            animation: pulseRing 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
         }
         @keyframes pulseRing {
-            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(30, 107, 184, 0.5); }
+            0% { transform: scale(0.99); box-shadow: 0 0 0 0 rgba(30, 107, 184, 0.45); }
             70% { transform: scale(1); box-shadow: 0 0 0 12px rgba(30, 107, 184, 0); }
-            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(30, 107, 184, 0); }
+            100% { transform: scale(0.99); box-shadow: 0 0 0 0 rgba(30, 107, 184, 0); }
         }
-        /* Prevent scrolling while dragging corners or erasing on canvas */
         #crop-canvas, #eraser-canvas {
             touch-action: none;
         }
-        /* Hide scrollbars cleanly */
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
@@ -123,13 +121,15 @@
                     </svg>
                 </div>
                 <div class="truncate">
-                    <h1 class="text-base font-extrabold tracking-tight leading-tight">BM Scan PDF <span class="text-[10px] font-bold bg-white/20 px-1.5 py-0.5 rounded-md align-middle ml-0.5">v6.0</span></h1>
+                    <h1 class="text-base font-extrabold tracking-tight leading-tight">
+                        BM Scan PDF <span class="text-[10px] font-bold bg-white/20 px-1.5 py-0.5 rounded-md align-middle ml-0.5">v6.1</span>
+                    </h1>
                     <p class="text-[11px] text-blue-100 font-medium truncate">Ban QLDA khu vực Bình Minh</p>
                 </div>
             </div>
 
             <!-- Google Drive Status Button -->
-            <button onclick="openDriveModal()" id="header-drive-btn"
+            <button type="button" onclick="openDriveModal()" id="header-drive-btn"
                 class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 transition text-xs font-semibold border border-white/20 shrink-0">
                 <span id="drive-status-dot" class="w-2 h-2 rounded-full bg-amber-300"></span>
                 <span id="drive-status-text">Google Drive</span>
@@ -142,7 +142,7 @@
 
         <!-- 1. HOME VIEW -->
         <section id="view-home" class="p-4 space-y-5 fade-in">
-            <!-- Active Session Banner (Hidden if no pages) -->
+            <!-- Active Session Banner -->
             <div id="active-session-banner" class="hidden bg-brand-50 border border-brand-200 rounded-2xl p-3.5 flex items-center justify-between gap-3 shadow-sm">
                 <div class="flex items-center gap-3 min-w-0">
                     <div class="w-11 h-11 rounded-xl bg-brand-600 text-white flex items-center justify-center font-bold text-lg shrink-0" id="active-page-count">0</div>
@@ -151,23 +151,21 @@
                         <p class="text-xs text-slate-600 truncate">Chạm để tiếp tục chỉnh sửa & xuất PDF</p>
                     </div>
                 </div>
-                <button onclick="navigateTo('workspace')" class="px-3.5 py-2 rounded-xl bg-brand-800 text-white text-xs font-bold hover:bg-brand-700 active:scale-95 transition shrink-0">
+                <button type="button" onclick="navigateTo('workspace')" class="px-3.5 py-2 rounded-xl bg-brand-800 text-white text-xs font-bold hover:bg-brand-700 active:scale-95 transition shrink-0">
                     Mở ngay
                 </button>
             </div>
 
             <!-- Primary Action Hero Card -->
             <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/80 space-y-3.5">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <h2 class="text-lg font-extrabold text-slate-800">Bắt đầu Scan tài liệu</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Bắt 4 góc chính xác v6.0 • Lọc vật thể ngoài giấy • Dấu đỏ sắc nét</p>
-                    </div>
+                <div>
+                    <h2 class="text-lg font-extrabold text-slate-800">Bắt đầu Scan tài liệu</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Bắt 4 góc chuẩn v6.1 • Kéo thẳng chữ • Giữ dấu đỏ sắc nét</p>
                 </div>
 
                 <!-- Big Primary Camera Button -->
-                <button onclick="startCamera()"
-                    class="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-brand-800 to-brand-600 text-white font-bold text-base shadow-lg shadow-brand-800/25 flex items-center justify-center gap-3 active:scale-[0.98] transition pulse-ring">
+                <button type="button" onclick="startCamera()"
+                    class="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-brand-800 to-brand-600 text-white font-bold text-base shadow-lg shadow-brand-800/25 flex items-center justify-center gap-3 active:scale-[0.98] transition pulse-ring cursor-pointer">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -177,7 +175,7 @@
 
                 <!-- Secondary Actions Grid -->
                 <div class="grid grid-cols-2 gap-2.5">
-                    <button onclick="document.getElementById('gallery-input').click()"
+                    <button type="button" onclick="document.getElementById('gallery-input').click()"
                         class="py-3 px-3 rounded-2xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 font-semibold text-xs flex flex-col items-center justify-center gap-1.5 active:scale-95 transition border border-slate-200">
                         <svg class="w-5 h-5 text-brand-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
@@ -185,7 +183,7 @@
                         <span>Chọn ảnh thư viện</span>
                     </button>
 
-                    <button onclick="loadSampleDocuments()"
+                    <button type="button" onclick="loadSampleDocuments()"
                         class="py-3 px-3 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-semibold text-xs flex flex-col items-center justify-center gap-1.5 active:scale-95 transition border border-amber-200">
                         <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
@@ -206,14 +204,14 @@
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
                     </div>
                     <p class="text-[11px] font-bold text-slate-700">Tự fit 4 góc</p>
-                    <p class="text-[10px] text-slate-400">Phẳng khổ A4</p>
+                    <p class="text-[10px] text-slate-400">Thẳng khổ A4</p>
                 </div>
                 <div class="bg-white rounded-2xl p-3 border border-slate-200/70 text-center">
                     <div class="w-8 h-8 mx-auto rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center mb-1.5">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                     </div>
                     <p class="text-[11px] font-bold text-slate-700">Chuẩn OCR</p>
-                    <p class="text-[10px] text-slate-400">Nhận diện chữ AI</p>
+                    <p class="text-[10px] text-slate-400">Nhận diện Việt</p>
                 </div>
                 <div class="bg-white rounded-2xl p-3 border border-slate-200/70 text-center">
                     <div class="w-8 h-8 mx-auto rounded-lg bg-indigo-50 text-indigo-700 flex items-center justify-center mb-1.5">
@@ -228,18 +226,16 @@
             <div class="space-y-2.5">
                 <div class="flex items-center justify-between px-1">
                     <h3 class="text-sm font-bold text-slate-700">Lịch sử xuất PDF gần đây</h3>
-                    <button onclick="clearHistory()" id="clear-history-btn" class="hidden text-xs text-slate-400 hover:text-red-500 font-medium">Xóa lịch sử</button>
+                    <button type="button" onclick="clearHistory()" id="clear-history-btn" class="hidden text-xs text-slate-400 hover:text-red-500 font-medium">Xóa lịch sử</button>
                 </div>
-                <div id="history-list" class="space-y-2">
-                    <!-- Populated by JS -->
-                </div>
+                <div id="history-list" class="space-y-2"></div>
             </div>
         </section>
 
-        <!-- 2. WORKSPACE VIEW (Manage Pages) -->
+        <!-- 2. WORKSPACE VIEW -->
         <section id="view-workspace" class="hidden p-4 space-y-4 fade-in">
             <div class="flex items-center justify-between">
-                <button onclick="navigateTo('home')" class="flex items-center gap-1 text-sm font-semibold text-brand-800 hover:text-brand-600">
+                <button type="button" onclick="navigateTo('home')" class="flex items-center gap-1 text-sm font-semibold text-brand-800 hover:text-brand-600">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
                     <span>Trang chủ</span>
                 </button>
@@ -248,36 +244,34 @@
 
             <!-- Quick Toolbar -->
             <div class="grid grid-cols-2 gap-2">
-                <button onclick="startCamera()" class="py-2.5 px-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition">
+                <button type="button" onclick="startCamera()" class="py-2.5 px-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition">
                     <svg class="w-4 h-4 text-brand-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
                     <span>Chụp thêm</span>
                 </button>
-                <button onclick="document.getElementById('gallery-input').click()" class="py-2.5 px-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition">
+                <button type="button" onclick="document.getElementById('gallery-input').click()" class="py-2.5 px-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition">
                     <svg class="w-4 h-4 text-brand-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14"/></svg>
                     <span>Thêm ảnh</span>
                 </button>
-                <button onclick="refitAllPages()" class="py-2.5 px-2 rounded-xl bg-brand-50 border border-brand-200 text-brand-800 text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition">
+                <button type="button" onclick="refitAllPages()" class="py-2.5 px-2 rounded-xl bg-brand-50 border border-brand-200 text-brand-800 text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition">
                     <svg class="w-4 h-4 text-brand-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
                     <span>Tự kéo dãn thẳng chữ</span>
                 </button>
-                <button onclick="openOcrModal('all')" class="py-2.5 px-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition">
+                <button type="button" onclick="openOcrModal('all')" class="py-2.5 px-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition">
                     <svg class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                     <span>OCR toàn bộ</span>
                 </button>
             </div>
 
             <p class="text-[11px] text-slate-500 text-center bg-white/80 py-1.5 px-3 rounded-xl border border-slate-200/70">
-                Tự động kéo dãn phối cảnh làm thẳng dòng chữ & lề giấy • Bấm <b>Sửa</b> để tinh chỉnh kéo dãn hoặc tẩy vết thừa
+                Tự bắt 4 góc & kéo thẳng dòng chữ • Bấm <b>Sửa</b> để tinh chỉnh góc, kéo dãn hoặc tẩy vết thừa
             </p>
 
             <!-- Pages Grid -->
-            <div id="pages-grid" class="grid grid-cols-2 gap-3">
-                <!-- Populated by JS -->
-            </div>
+            <div id="pages-grid" class="grid grid-cols-2 gap-3"></div>
 
-            <!-- Sticky Export CTA -->
+            <!-- Export CTA -->
             <div class="pt-2">
-                <button onclick="openExportView()" id="btn-go-export"
+                <button type="button" onclick="openExportView()" id="btn-go-export"
                     class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-brand-800 to-brand-600 text-white font-bold text-sm shadow-lg shadow-brand-800/25 flex items-center justify-center gap-2 active:scale-[0.98] transition">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                     <span>Xuất file PDF & Lưu Google Drive</span>
@@ -285,42 +279,42 @@
             </div>
         </section>
 
-        <!-- 3. PAGE EDITOR VIEW (4-Corner Crop & Image Enhancement) -->
+        <!-- 3. PAGE EDITOR VIEW -->
         <section id="view-editor" class="hidden flex-col h-full fade-in">
             <!-- Editor Top Bar -->
             <div class="bg-white border-b border-slate-200 px-4 py-2.5 flex items-center justify-between">
-                <button onclick="navigateTo('workspace')" class="text-xs font-semibold text-slate-600 hover:text-slate-900 px-2 py-1">Hủy</button>
+                <button type="button" onclick="navigateTo('workspace')" class="text-xs font-semibold text-slate-600 hover:text-slate-900 px-2 py-1">Hủy</button>
                 <h3 class="text-sm font-bold text-slate-800" id="editor-title">Chỉnh sửa Trang 1</h3>
-                <button onclick="saveEditorChanges()" class="text-xs font-bold bg-brand-800 text-white px-3.5 py-1.5 rounded-lg active:scale-95 transition">Lưu trang</button>
+                <button type="button" onclick="saveEditorChanges()" class="text-xs font-bold bg-brand-800 text-white px-3.5 py-1.5 rounded-lg active:scale-95 transition">Lưu trang</button>
             </div>
 
             <!-- Editor Mode Tabs -->
             <div class="bg-white border-b border-slate-200 px-3 py-2 grid grid-cols-4 gap-1">
-                <button id="tab-crop-btn" onclick="switchEditorTab('crop')"
+                <button type="button" id="tab-crop-btn" onclick="switchEditorTab('crop')"
                     class="py-2 px-1 rounded-xl text-[11px] font-bold transition bg-brand-800 text-white">
                     1. Cắt góc
                 </button>
-                <button id="tab-rectify-btn" onclick="switchEditorTab('rectify')"
+                <button type="button" id="tab-rectify-btn" onclick="switchEditorTab('rectify')"
                     class="py-2 px-1 rounded-xl text-[11px] font-bold transition bg-slate-100 text-slate-600">
                     2. Kéo thẳng
                 </button>
-                <button id="tab-filter-btn" onclick="switchEditorTab('filter')"
+                <button type="button" id="tab-filter-btn" onclick="switchEditorTab('filter')"
                     class="py-2 px-1 rounded-xl text-[11px] font-bold transition bg-slate-100 text-slate-600">
                     3. Dấu đỏ
                 </button>
-                <button id="tab-eraser-btn" onclick="switchEditorTab('eraser')"
+                <button type="button" id="tab-eraser-btn" onclick="switchEditorTab('eraser')"
                     class="py-2 px-1 rounded-xl text-[11px] font-bold transition bg-slate-100 text-slate-600">
                     4. Tẩy thừa
                 </button>
             </div>
 
             <!-- Canvas Container -->
-            <div class="bg-slate-900 relative flex items-center justify-center p-3 min-h-[320px] max-h-[46vh] overflow-hidden">
+            <div class="bg-slate-900 relative flex items-center justify-center p-3 min-h-[300px] max-h-[46vh] overflow-hidden">
                 <canvas id="crop-canvas" class="max-w-full max-h-[42vh] rounded-lg shadow-lg"></canvas>
                 <canvas id="rectify-canvas" class="hidden max-w-full max-h-[42vh] rounded-lg shadow-lg"></canvas>
                 <canvas id="preview-canvas" class="hidden max-w-full max-h-[42vh] rounded-lg shadow-lg"></canvas>
                 <canvas id="eraser-canvas" class="hidden max-w-full max-h-[42vh] rounded-lg shadow-lg cursor-crosshair"></canvas>
-                <div id="editor-processing" class="hidden absolute inset-0 bg-slate-900/60 backdrop-blur-xs flex flex-col items-center justify-center text-white gap-2">
+                <div id="editor-processing" class="hidden absolute inset-0 bg-slate-900/60 backdrop-blur-sm flex flex-col items-center justify-center text-white gap-2">
                     <div class="w-8 h-8 border-4 border-white/30 border-t-white rounded-full animate-spin"></div>
                     <span class="text-xs font-semibold">Đang xử lý ảnh...</span>
                 </div>
@@ -328,18 +322,18 @@
 
             <!-- Tab 1 Controls: 4-Corner & Paper Size -->
             <div id="editor-crop-controls" class="p-4 space-y-3 bg-white flex-1">
-                <p class="text-[11px] text-slate-500 text-center">Kéo 4 chấm góc (có kính lúp) hoặc kéo thanh giữa cạnh để căn sát mép giấy</p>
+                <p class="text-[11px] text-slate-500 text-center">Kéo 4 chấm góc (có kính lúp) hoặc kéo 4 thanh giữa cạnh để ôm sát mép giấy</p>
                 <div class="grid grid-cols-4 gap-1.5">
-                    <button onclick="autoDetectCurrentCorners()" class="py-2.5 px-1.5 rounded-xl bg-brand-50 text-brand-800 border border-brand-200 text-[11px] font-bold active:scale-95 transition">
+                    <button type="button" onclick="autoDetectCurrentCorners()" class="py-2.5 px-1.5 rounded-xl bg-brand-50 text-brand-800 border border-brand-200 text-[11px] font-bold active:scale-95 transition">
                         Tự bắt góc
                     </button>
-                    <button onclick="resetFullCorners()" class="py-2.5 px-1.5 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-semibold active:scale-95 transition">
+                    <button type="button" onclick="resetFullCorners()" class="py-2.5 px-1.5 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-semibold active:scale-95 transition">
                         Toàn khung
                     </button>
-                    <button onclick="rotateEditorImage(-90)" class="py-2.5 px-1.5 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-semibold active:scale-95 transition">
+                    <button type="button" onclick="rotateEditorImage(-90)" class="py-2.5 px-1.5 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-semibold active:scale-95 transition">
                         ↺ Xoay trái
                     </button>
-                    <button onclick="rotateEditorImage(90)" class="py-2.5 px-1.5 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-semibold active:scale-95 transition">
+                    <button type="button" onclick="rotateEditorImage(90)" class="py-2.5 px-1.5 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-semibold active:scale-95 transition">
                         ↻ Xoay phải
                     </button>
                 </div>
@@ -347,10 +341,10 @@
                 <div>
                     <label class="text-xs font-bold text-slate-700 block mb-1.5">Khổ giấy & Chiều trang</label>
                     <div class="grid grid-cols-4 gap-1.5" id="paper-size-btns">
-                        <button onclick="setEditorPaper('a4_portrait')" data-paper="a4_portrait" class="paper-btn py-2 rounded-xl text-[11px] font-semibold border bg-white text-slate-600 border-slate-200">A4 Dọc</button>
-                        <button onclick="setEditorPaper('a4_landscape')" data-paper="a4_landscape" class="paper-btn py-2 rounded-xl text-[11px] font-semibold border bg-white text-slate-600 border-slate-200">A4 Ngang</button>
-                        <button onclick="setEditorPaper('a4')" data-paper="a4" class="paper-btn py-2 rounded-xl text-[11px] font-bold border bg-brand-800 text-white border-brand-800">A4 Tự động</button>
-                        <button onclick="setEditorPaper('auto')" data-paper="auto" class="paper-btn py-2 rounded-xl text-[11px] font-semibold border bg-white text-slate-600 border-slate-200">Theo khung</button>
+                        <button type="button" onclick="setEditorPaper('a4_portrait')" data-paper="a4_portrait" class="paper-btn py-2 rounded-xl text-[11px] font-semibold border bg-white text-slate-600 border-slate-200">A4 Dọc</button>
+                        <button type="button" onclick="setEditorPaper('a4_landscape')" data-paper="a4_landscape" class="paper-btn py-2 rounded-xl text-[11px] font-semibold border bg-white text-slate-600 border-slate-200">A4 Ngang</button>
+                        <button type="button" onclick="setEditorPaper('a4')" data-paper="a4" class="paper-btn py-2 rounded-xl text-[11px] font-bold border bg-brand-800 text-white border-brand-800">A4 Tự động</button>
+                        <button type="button" onclick="setEditorPaper('auto')" data-paper="auto" class="paper-btn py-2 rounded-xl text-[11px] font-semibold border bg-white text-slate-600 border-slate-200">Theo khung</button>
                     </div>
                 </div>
 
@@ -359,7 +353,7 @@
                         <input type="checkbox" id="toggle-clean-border" class="w-4 h-4 accent-brand-700 rounded" checked onchange="onCleanBorderChange()">
                         <span class="font-semibold text-slate-700">Tự xóa viền tối & chữ thừa sát mép</span>
                     </label>
-                    <button onclick="switchEditorTab('rectify')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold active:scale-95 transition shrink-0">
+                    <button type="button" onclick="switchEditorTab('rectify')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold active:scale-95 transition shrink-0">
                         Kéo thẳng chữ →
                     </button>
                 </div>
@@ -368,10 +362,10 @@
             <!-- Tab 2 Controls: Perspective Text Stretch & Straightening -->
             <div id="editor-rectify-controls" class="hidden p-4 space-y-3 bg-white flex-1">
                 <div class="grid grid-cols-3 gap-1.5">
-                    <button onclick="autoStraightenCurrentPage()" class="col-span-2 py-2.5 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold active:scale-95 transition flex items-center justify-center gap-1.5 shadow-sm">
+                    <button type="button" onclick="autoStraightenCurrentPage()" class="col-span-2 py-2.5 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold active:scale-95 transition flex items-center justify-center gap-1.5 shadow-sm">
                         <span>✨ Tự kéo dãn & làm thẳng chữ</span>
                     </button>
-                    <button onclick="resetRectifyParams()" class="py-2.5 px-2 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold active:scale-95 transition">
+                    <button type="button" onclick="resetRectifyParams()" class="py-2.5 px-2 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold active:scale-95 transition">
                         Đặt lại 0
                     </button>
                 </div>
@@ -405,15 +399,13 @@
 
             <!-- Tab 3 Controls: Filters & Stamp Protection -->
             <div id="editor-filter-controls" class="hidden p-4 space-y-3 bg-white flex-1">
-                <!-- Filter Presets -->
                 <div class="grid grid-cols-4 gap-1.5">
-                    <button onclick="applyFilterPreset('stamp')" data-preset="stamp" class="preset-btn py-2 px-1 rounded-xl text-[11px] font-bold border bg-brand-800 text-white border-brand-800">Chuẩn dấu đỏ</button>
-                    <button onclick="applyFilterPreset('soft_color')" data-preset="soft_color" class="preset-btn py-2 px-1 rounded-xl text-[11px] font-semibold border bg-white text-slate-600 border-slate-200">Màu gốc nhẹ</button>
-                    <button onclick="applyFilterPreset('bw')" data-preset="bw" class="preset-btn py-2 px-1 rounded-xl text-[11px] font-semibold border bg-white text-slate-600 border-slate-200">Đen trắng nét</button>
-                    <button onclick="applyFilterPreset('original')" data-preset="original" class="preset-btn py-2 px-1 rounded-xl text-[11px] font-semibold border bg-white text-slate-600 border-slate-200">Ảnh gốc</button>
+                    <button type="button" onclick="applyFilterPreset('stamp')" data-preset="stamp" class="preset-btn py-2 px-1 rounded-xl text-[11px] font-bold border bg-brand-800 text-white border-brand-800">Chuẩn dấu đỏ</button>
+                    <button type="button" onclick="applyFilterPreset('soft_color')" data-preset="soft_color" class="preset-btn py-2 px-1 rounded-xl text-[11px] font-semibold border bg-white text-slate-600 border-slate-200">Màu gốc nhẹ</button>
+                    <button type="button" onclick="applyFilterPreset('bw')" data-preset="bw" class="preset-btn py-2 px-1 rounded-xl text-[11px] font-semibold border bg-white text-slate-600 border-slate-200">Đen trắng nét</button>
+                    <button type="button" onclick="applyFilterPreset('original')" data-preset="original" class="preset-btn py-2 px-1 rounded-xl text-[11px] font-semibold border bg-white text-slate-600 border-slate-200">Ảnh gốc</button>
                 </div>
 
-                <!-- Sliders -->
                 <div class="space-y-2.5 text-xs">
                     <div class="flex items-center gap-2.5">
                         <span class="w-28 font-semibold text-slate-600 shrink-0">Khử bóng / Nền</span>
@@ -438,17 +430,17 @@
                 </div>
 
                 <div class="grid grid-cols-3 gap-2 pt-1">
-                    <button onclick="rotateEditorImage(-90)" class="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">↺ Xoay trái</button>
-                    <button onclick="rotateEditorImage(90)" class="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">↻ Xoay phải</button>
-                    <button onclick="applyFilterPreset('stamp')" class="py-2 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-800 text-xs font-bold transition">Mặc định</button>
+                    <button type="button" onclick="rotateEditorImage(-90)" class="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">↺ Xoay trái</button>
+                    <button type="button" onclick="rotateEditorImage(90)" class="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">↻ Xoay phải</button>
+                    <button type="button" onclick="applyFilterPreset('stamp')" class="py-2 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-800 text-xs font-bold transition">Mặc định</button>
                 </div>
 
-                <button onclick="applyFilterToAllPages()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition">
+                <button type="button" onclick="applyFilterToAllPages()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition">
                     Áp dụng bộ lọc này cho tất cả các trang
                 </button>
             </div>
 
-            <!-- Tab 4 Controls: Manual Whiteout Eraser for Unwanted Details -->
+            <!-- Tab 4 Controls: Manual Whiteout Eraser -->
             <div id="editor-eraser-controls" class="hidden p-4 space-y-3 bg-white flex-1">
                 <div class="bg-blue-50 border border-blue-200 rounded-xl p-2.5 text-[11px] text-brand-900 text-center font-medium">
                     Dùng ngón tay quẹt trực tiếp lên vết bẩn, bóng ngón tay hoặc chữ thừa lọt từ tờ giấy khác để tẩy trắng sạch
@@ -456,16 +448,16 @@
                 <div>
                     <label class="text-xs font-bold text-slate-700 block mb-1.5">Kích thước đầu tẩy</label>
                     <div class="grid grid-cols-3 gap-2">
-                        <button onclick="setEraserBrush(0.025)" data-brush="0.025" class="brush-btn py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-700">Nhỏ (Chữ lẻ)</button>
-                        <button onclick="setEraserBrush(0.055)" data-brush="0.055" class="brush-btn py-2 rounded-xl text-xs font-bold border border-brand-800 bg-brand-800 text-white">Vừa (Mặc định)</button>
-                        <button onclick="setEraserBrush(0.095)" data-brush="0.095" class="brush-btn py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-700">Lớn (Mảng thừa)</button>
+                        <button type="button" onclick="setEraserBrush(0.025)" data-brush="0.025" class="brush-btn py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-700">Nhỏ (Chữ lẻ)</button>
+                        <button type="button" onclick="setEraserBrush(0.055)" data-brush="0.055" class="brush-btn py-2 rounded-xl text-xs font-bold border border-brand-800 bg-brand-800 text-white">Vừa (Mặc định)</button>
+                        <button type="button" onclick="setEraserBrush(0.095)" data-brush="0.095" class="brush-btn py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-700">Lớn (Mảng thừa)</button>
                     </div>
                 </div>
                 <div class="grid grid-cols-2 gap-2 pt-1">
-                    <button onclick="undoEraserStroke()" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold active:scale-95 transition">
+                    <button type="button" onclick="undoEraserStroke()" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold active:scale-95 transition">
                         ↶ Hoàn tác nét vừa tẩy
                     </button>
-                    <button onclick="clearEraserStrokes()" class="py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold active:scale-95 transition">
+                    <button type="button" onclick="clearEraserStrokes()" class="py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold active:scale-95 transition">
                         Xóa hết nét tẩy
                     </button>
                 </div>
@@ -475,7 +467,7 @@
         <!-- 4. EXPORT PDF & GOOGLE DRIVE VIEW -->
         <section id="view-export" class="hidden p-4 space-y-4 fade-in">
             <div class="flex items-center justify-between">
-                <button onclick="navigateTo('workspace')" class="flex items-center gap-1 text-sm font-semibold text-brand-800">
+                <button type="button" onclick="navigateTo('workspace')" class="flex items-center gap-1 text-sm font-semibold text-brand-800">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
                     <span>Quay lại</span>
                 </button>
@@ -491,10 +483,10 @@
                     <span class="text-xs font-bold text-slate-500 bg-slate-100 px-2.5 py-2.5 rounded-xl">.pdf</span>
                 </div>
                 <div class="flex flex-wrap gap-1.5 pt-0.5">
-                    <button onclick="prependFilename('CongVan_')" class="px-2.5 py-1 rounded-lg bg-brand-50 text-brand-800 text-[11px] font-semibold hover:bg-brand-100">+ CongVan_</button>
-                    <button onclick="prependFilename('HoSo_')" class="px-2.5 py-1 rounded-lg bg-brand-50 text-brand-800 text-[11px] font-semibold hover:bg-brand-100">+ HoSo_</button>
-                    <button onclick="prependFilename('BienBan_')" class="px-2.5 py-1 rounded-lg bg-brand-50 text-brand-800 text-[11px] font-semibold hover:bg-brand-100">+ BienBan_</button>
-                    <button onclick="prependFilename('ToTrinh_')" class="px-2.5 py-1 rounded-lg bg-brand-50 text-brand-800 text-[11px] font-semibold hover:bg-brand-100">+ ToTrinh_</button>
+                    <button type="button" onclick="prependFilename('CongVan_')" class="px-2.5 py-1 rounded-lg bg-brand-50 text-brand-800 text-[11px] font-semibold hover:bg-brand-100">+ CongVan_</button>
+                    <button type="button" onclick="prependFilename('HoSo_')" class="px-2.5 py-1 rounded-lg bg-brand-50 text-brand-800 text-[11px] font-semibold hover:bg-brand-100">+ HoSo_</button>
+                    <button type="button" onclick="prependFilename('BienBan_')" class="px-2.5 py-1 rounded-lg bg-brand-50 text-brand-800 text-[11px] font-semibold hover:bg-brand-100">+ BienBan_</button>
+                    <button type="button" onclick="prependFilename('ToTrinh_')" class="px-2.5 py-1 rounded-lg bg-brand-50 text-brand-800 text-[11px] font-semibold hover:bg-brand-100">+ ToTrinh_</button>
                 </div>
             </div>
 
@@ -505,35 +497,32 @@
                     <span id="est-size-badge" class="text-[11px] font-bold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full">Ước tính: ~0.8 MB</span>
                 </div>
                 <div class="grid grid-cols-2 gap-2" id="dpi-options">
-                    <button onclick="selectDpi(150)" data-dpi="150" class="dpi-btn p-2.5 rounded-xl border text-left transition border-slate-200 bg-white">
+                    <button type="button" onclick="selectDpi(150)" data-dpi="150" class="dpi-btn p-2.5 rounded-xl border text-left transition border-slate-200 bg-white">
                         <div class="text-xs font-bold text-slate-800">150 DPI</div>
                         <div class="text-[10px] text-slate-500">Nhẹ • Gửi Zalo/Email</div>
                     </button>
-                    <button onclick="selectDpi(200)" data-dpi="200" class="dpi-btn p-2.5 rounded-xl border text-left transition border-brand-600 bg-brand-50 ring-1 ring-brand-600">
+                    <button type="button" onclick="selectDpi(200)" data-dpi="200" class="dpi-btn p-2.5 rounded-xl border text-left transition border-brand-600 bg-brand-50 ring-1 ring-brand-600">
                         <div class="text-xs font-bold text-brand-900">200 DPI (Chuẩn)</div>
                         <div class="text-[10px] text-brand-700">Cân bằng • Khuyên dùng</div>
                     </button>
-                    <button onclick="selectDpi(300)" data-dpi="300" class="dpi-btn p-2.5 rounded-xl border text-left transition border-slate-200 bg-white">
+                    <button type="button" onclick="selectDpi(300)" data-dpi="300" class="dpi-btn p-2.5 rounded-xl border text-left transition border-slate-200 bg-white">
                         <div class="text-xs font-bold text-slate-800">300 DPI</div>
                         <div class="text-[10px] text-slate-500">Sắc nét • In ấn/Kho bạc</div>
                     </button>
-                    <button onclick="selectDpi(600)" data-dpi="600" class="dpi-btn p-2.5 rounded-xl border text-left transition border-slate-200 bg-white">
+                    <button type="button" onclick="selectDpi(600)" data-dpi="600" class="dpi-btn p-2.5 rounded-xl border text-left transition border-slate-200 bg-white">
                         <div class="text-xs font-bold text-slate-800">600 DPI</div>
                         <div class="text-[10px] text-slate-500">Siêu nét • Hồ sơ gốc</div>
                     </button>
                 </div>
 
-                <!-- PDF Paper Size & Auto Orientation -->
-                <div class="pt-2 border-t border-slate-100 space-y-2">
-                    <div class="flex items-center justify-between gap-2">
-                        <label class="text-xs font-semibold text-slate-600">Khổ giấy PDF:</label>
-                        <select id="export-paper-format" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-slate-800 bg-white">
-                            <option value="a4" selected>A4 (Chuẩn hành chính)</option>
-                            <option value="a5">A5</option>
-                            <option value="letter">Letter</option>
-                            <option value="auto">Tự động theo ảnh</option>
-                        </select>
-                    </div>
+                <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                    <label class="text-xs font-semibold text-slate-600">Khổ giấy PDF:</label>
+                    <select id="export-paper-format" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-slate-800 bg-white">
+                        <option value="a4" selected>A4 (Chuẩn hành chính)</option>
+                        <option value="a5">A5</option>
+                        <option value="letter">Letter</option>
+                        <option value="auto">Tự động theo ảnh</option>
+                    </select>
                 </div>
             </div>
 
@@ -541,38 +530,33 @@
             <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
                 <div class="flex items-center justify-between gap-2">
                     <label class="text-xs font-bold text-slate-700">Xoay chiều chữ & Hướng trang khi xuất PDF</label>
-                    <button onclick="autoFixSidewaysPages()" class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-bold active:scale-95 transition shrink-0">
+                    <button type="button" onclick="autoFixSidewaysPages()" class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-bold active:scale-95 transition shrink-0">
                         Tự dựng trang ngang
                     </button>
                 </div>
 
-                <!-- Global Text Rotation Selector -->
                 <div>
                     <span class="text-[11px] font-semibold text-slate-500 block mb-1.5">Xoay chiều chữ toàn bộ file:</span>
                     <div class="grid grid-cols-4 gap-1.5">
-                        <button onclick="setExportRotation(0)" data-exprot="0" class="exprot-btn py-2 px-1 rounded-xl text-[11px] font-bold border border-brand-600 bg-brand-50 text-brand-900">Giữ nguyên</button>
-                        <button onclick="setExportRotation(90)" data-exprot="90" class="exprot-btn py-2 px-1 rounded-xl text-[11px] font-semibold border border-slate-200 bg-white text-slate-600">↻ Phải 90°</button>
-                        <button onclick="setExportRotation(270)" data-exprot="270" class="exprot-btn py-2 px-1 rounded-xl text-[11px] font-semibold border border-slate-200 bg-white text-slate-600">↺ Trái 90°</button>
-                        <button onclick="setExportRotation(180)" data-exprot="180" class="exprot-btn py-2 px-1 rounded-xl text-[11px] font-semibold border border-slate-200 bg-white text-slate-600">↕ Đảo 180°</button>
+                        <button type="button" onclick="setExportRotation(0)" data-exprot="0" class="exprot-btn py-2 px-1 rounded-xl text-[11px] font-bold border border-brand-600 bg-brand-50 text-brand-900">Giữ nguyên</button>
+                        <button type="button" onclick="setExportRotation(90)" data-exprot="90" class="exprot-btn py-2 px-1 rounded-xl text-[11px] font-semibold border border-slate-200 bg-white text-slate-600">↻ Phải 90°</button>
+                        <button type="button" onclick="setExportRotation(270)" data-exprot="270" class="exprot-btn py-2 px-1 rounded-xl text-[11px] font-semibold border border-slate-200 bg-white text-slate-600">↺ Trái 90°</button>
+                        <button type="button" onclick="setExportRotation(180)" data-exprot="180" class="exprot-btn py-2 px-1 rounded-xl text-[11px] font-semibold border border-slate-200 bg-white text-slate-600">↕ Đảo 180°</button>
                     </div>
                 </div>
 
-                <!-- PDF Page Orientation Mode -->
                 <div>
                     <span class="text-[11px] font-semibold text-slate-500 block mb-1.5">Hướng khổ giấy PDF:</span>
                     <div class="grid grid-cols-3 gap-1.5">
-                        <button onclick="setExportOrientMode('auto')" data-orient="auto" class="exporient-btn py-2 px-1 rounded-xl text-[11px] font-bold border border-brand-600 bg-brand-50 text-brand-900">Tự động từng trang</button>
-                        <button onclick="setExportOrientMode('portrait')" data-orient="portrait" class="exporient-btn py-2 px-1 rounded-xl text-[11px] font-semibold border border-slate-200 bg-white text-slate-600">Tất cả Dọc</button>
-                        <button onclick="setExportOrientMode('landscape')" data-orient="landscape" class="exporient-btn py-2 px-1 rounded-xl text-[11px] font-semibold border border-slate-200 bg-white text-slate-600">Tất cả Ngang</button>
+                        <button type="button" onclick="setExportOrientMode('auto')" data-orient="auto" class="exporient-btn py-2 px-1 rounded-xl text-[11px] font-bold border border-brand-600 bg-brand-50 text-brand-900">Tự động từng trang</button>
+                        <button type="button" onclick="setExportOrientMode('portrait')" data-orient="portrait" class="exporient-btn py-2 px-1 rounded-xl text-[11px] font-semibold border border-slate-200 bg-white text-slate-600">Tất cả Dọc</button>
+                        <button type="button" onclick="setExportOrientMode('landscape')" data-orient="landscape" class="exporient-btn py-2 px-1 rounded-xl text-[11px] font-semibold border border-slate-200 bg-white text-slate-600">Tất cả Ngang</button>
                     </div>
                 </div>
 
-                <!-- Per-Page Quick Preview & Individual Rotate Strip -->
                 <div class="pt-1 border-t border-slate-100">
                     <span class="text-[11px] font-semibold text-slate-500 block mb-1.5">Kiểm tra & xoay riêng từng trang trước khi xuất:</span>
-                    <div id="export-pages-strip" class="flex gap-2.5 overflow-x-auto pb-1 no-scrollbar">
-                        <!-- Populated by JS -->
-                    </div>
+                    <div id="export-pages-strip" class="flex gap-2.5 overflow-x-auto pb-1 no-scrollbar"></div>
                 </div>
             </div>
 
@@ -580,15 +564,14 @@
             <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
                 <label class="text-xs font-bold text-slate-700 block">Chế độ gộp / chia khoảng trang</label>
                 <div class="grid grid-cols-2 gap-2">
-                    <button onclick="setSplitMode('single')" id="split-mode-single" class="py-2.5 px-2 rounded-xl text-xs font-bold border border-brand-600 bg-brand-50 text-brand-900">
+                    <button type="button" onclick="setSplitMode('single')" id="split-mode-single" class="py-2.5 px-2 rounded-xl text-xs font-bold border border-brand-600 bg-brand-50 text-brand-900">
                         Gộp thành 1 file PDF
                     </button>
-                    <button onclick="setSplitMode('split')" id="split-mode-split" class="py-2.5 px-2 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-600">
+                    <button type="button" onclick="setSplitMode('split')" id="split-mode-split" class="py-2.5 px-2 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-600">
                         Chia theo khoảng trang
                     </button>
                 </div>
 
-                <!-- Split Range Controls -->
                 <div id="split-controls" class="hidden space-y-2.5 pt-1 border-t border-slate-100">
                     <div>
                         <label class="text-[11px] font-semibold text-slate-600 block mb-1">Nhập khoảng trang (VD: 1-2, 3-4 hoặc 1, 2-3)</label>
@@ -596,15 +579,13 @@
                             class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-600"
                             placeholder="Ví dụ: 1-1, 2-2">
                     </div>
-                    <!-- Quick Range Builder -->
                     <div class="flex items-center gap-1.5 text-xs">
                         <span class="text-slate-500">Từ:</span>
                         <input type="number" id="range-from" min="1" value="1" class="w-14 px-2 py-1.5 rounded-lg border border-slate-300 text-center font-bold">
                         <span class="text-slate-500">Đến:</span>
                         <input type="number" id="range-to" min="1" value="1" class="w-14 px-2 py-1.5 rounded-lg border border-slate-300 text-center font-bold">
-                        <button onclick="addRangeToInput()" class="flex-1 py-1.5 px-2.5 rounded-lg bg-slate-800 text-white font-semibold active:scale-95 transition">+ Thêm khoảng</button>
+                        <button type="button" onclick="addRangeToInput()" class="flex-1 py-1.5 px-2.5 rounded-lg bg-slate-800 text-white font-semibold active:scale-95 transition">+ Thêm khoảng</button>
                     </div>
-                    <!-- Preview list -->
                     <div id="split-preview-list" class="bg-slate-50 rounded-xl p-2.5 space-y-1 text-[11px]"></div>
                 </div>
             </div>
@@ -629,7 +610,6 @@
                     </label>
                 </div>
 
-                <!-- OCR Attachment Option -->
                 <div class="flex items-center justify-between pt-2 border-t border-slate-100">
                     <span class="text-xs text-slate-600 font-medium">Đính kèm trang văn bản OCR (nếu đã quét)</span>
                     <input type="checkbox" id="toggle-include-ocr" class="w-4 h-4 accent-brand-700 rounded">
@@ -644,17 +624,17 @@
                 </div>
                 <div id="export-result-details" class="text-xs text-emerald-700 space-y-1"></div>
                 <div class="flex gap-2 pt-1">
-                    <button id="btn-share-native" onclick="shareLastExportedFiles()" class="hidden flex-1 py-2.5 px-3 rounded-xl bg-brand-800 text-white text-xs font-bold active:scale-95 transition">
+                    <button type="button" id="btn-share-native" onclick="shareLastExportedFiles()" class="hidden flex-1 py-2.5 px-3 rounded-xl bg-brand-800 text-white text-xs font-bold active:scale-95 transition">
                         Chia sẻ / Lưu vào Google Drive
                     </button>
-                    <button onclick="openDriveModal()" id="btn-setup-drive-hint" class="hidden py-2.5 px-3 rounded-xl bg-white border border-emerald-300 text-emerald-800 text-xs font-bold">
+                    <button type="button" onclick="openDriveModal()" id="btn-setup-drive-hint" class="hidden py-2.5 px-3 rounded-xl bg-white border border-emerald-300 text-emerald-800 text-xs font-bold">
                         Cài đặt Drive tự động
                     </button>
                 </div>
             </div>
 
             <!-- Execute Export Button -->
-            <button onclick="executePdfExport()" id="btn-execute-export"
+            <button type="button" onclick="executePdfExport()" id="btn-execute-export"
                 class="w-full py-4 rounded-2xl bg-gradient-to-r from-brand-800 to-brand-600 text-white font-bold text-sm shadow-lg shadow-brand-800/25 flex items-center justify-center gap-2 active:scale-[0.98] transition">
                 <span>Xuất file PDF ngay</span>
             </button>
@@ -675,21 +655,20 @@
 <div id="camera-overlay" class="hidden fixed inset-0 z-50 bg-black flex flex-col">
     <!-- Top Camera Bar -->
     <div class="flex items-center justify-between px-4 py-3 bg-black/60 backdrop-blur text-white z-10">
-        <button onclick="stopCamera()" class="p-2 rounded-full bg-white/15 active:scale-95">
+        <button type="button" onclick="stopCamera()" class="p-2 rounded-full bg-white/15 active:scale-95">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
 
-        <!-- Single vs Continuous Batch Toggle -->
         <div class="flex bg-white/15 rounded-full p-0.5 text-xs font-semibold">
-            <button id="cam-mode-single" onclick="setCameraMode('single')" class="px-3 py-1.5 rounded-full transition text-white/75">Chụp đơn</button>
-            <button id="cam-mode-batch" onclick="setCameraMode('batch')" class="px-3 py-1.5 rounded-full transition bg-brand-600 text-white">Scan liên tục</button>
+            <button type="button" id="cam-mode-single" onclick="setCameraMode('single')" class="px-3 py-1.5 rounded-full transition text-white/75">Chụp đơn</button>
+            <button type="button" id="cam-mode-batch" onclick="setCameraMode('batch')" class="px-3 py-1.5 rounded-full transition bg-brand-600 text-white">Scan liên tục</button>
         </div>
 
         <div class="flex items-center gap-1.5">
-            <button onclick="cycleCameraOrientation()" id="btn-cam-orient" class="px-2.5 py-1.5 rounded-full bg-white/15 text-white text-[11px] font-bold active:scale-95 transition" title="Chọn chiều giấy Dọc / Ngang">
+            <button type="button" onclick="cycleCameraOrientation()" id="btn-cam-orient" class="px-2.5 py-1.5 rounded-full bg-white/15 text-white text-[11px] font-bold active:scale-95 transition">
                 Khổ: Tự động
             </button>
-            <button onclick="toggleCameraGrid()" id="btn-cam-grid" class="p-2 rounded-full bg-brand-600/80 text-white active:scale-95" title="Bật/tắt lưới">
+            <button type="button" onclick="toggleCameraGrid()" id="btn-cam-grid" class="p-2 rounded-full bg-brand-600/80 text-white active:scale-95" title="Bật/tắt lưới">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16M9 4v16M15 4v16"/></svg>
             </button>
         </div>
@@ -698,24 +677,19 @@
     <!-- Video Preview Container -->
     <div class="relative flex-1 overflow-hidden flex items-center justify-center bg-slate-950">
         <video id="camera-video" autoplay playsinline muted class="w-full h-full object-cover"></video>
-
-        <!-- Live Real-time 4-Corner Detection Canvas -->
         <canvas id="camera-detect-canvas" class="pointer-events-none absolute inset-0 w-full h-full"></canvas>
 
-        <!-- Live Detection Status Pill -->
         <div id="camera-detect-badge" class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full bg-black/70 backdrop-blur text-amber-300 text-[11px] font-bold border border-white/15 whitespace-nowrap">
             Đưa trọn 4 mép tờ giấy vào khung...
         </div>
 
-        <!-- Subtle Document Guide Frame -->
         <div id="camera-guide-frame" class="pointer-events-none absolute inset-6 border border-white/25 rounded-2xl transition-all duration-200">
-            <div class="absolute -top-0.5 -left-0.5 w-6 h-6 border-t-3 border-l-3 border-white/60 rounded-tl-xl"></div>
-            <div class="absolute -top-0.5 -right-0.5 w-6 h-6 border-t-3 border-r-3 border-white/60 rounded-tr-xl"></div>
-            <div class="absolute -bottom-0.5 -left-0.5 w-6 h-6 border-b-3 border-l-3 border-white/60 rounded-bl-xl"></div>
-            <div class="absolute -bottom-0.5 -right-0.5 w-6 h-6 border-b-3 border-r-3 border-white/60 rounded-br-xl"></div>
+            <div class="absolute -top-0.5 -left-0.5 w-6 h-6 border-t-[3px] border-l-[3px] border-white/60 rounded-tl-xl"></div>
+            <div class="absolute -top-0.5 -right-0.5 w-6 h-6 border-t-[3px] border-r-[3px] border-white/60 rounded-tr-xl"></div>
+            <div class="absolute -bottom-0.5 -left-0.5 w-6 h-6 border-b-[3px] border-l-[3px] border-white/60 rounded-bl-xl"></div>
+            <div class="absolute -bottom-0.5 -right-0.5 w-6 h-6 border-b-[3px] border-r-[3px] border-white/60 rounded-br-xl"></div>
         </div>
 
-        <!-- 3x3 Alignment Grid -->
         <div id="camera-grid" class="pointer-events-none absolute inset-0 grid grid-cols-3 grid-rows-3">
             <div class="border-r border-b border-white/20"></div><div class="border-r border-b border-white/20"></div><div class="border-b border-white/20"></div>
             <div class="border-r border-b border-white/20"></div><div class="border-r border-b border-white/20"></div><div class="border-b border-white/20"></div>
@@ -728,35 +702,37 @@
                 <svg class="w-8 h-8 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/></svg>
             </div>
             <p class="text-sm font-bold">Không thể mở Camera trực tiếp</p>
-            <p class="text-xs text-slate-300 max-w-xs">Trình duyệt chưa cấp quyền camera hoặc thiết bị không có camera sau. Bạn có thể dùng Camera gốc của điện thoại.</p>
-            <button onclick="openNativeCameraFallback()" class="px-5 py-3 rounded-2xl bg-brand-600 text-white font-bold text-sm active:scale-95 transition">
-                Mở Camera gốc điện thoại
-            </button>
+            <p class="text-xs text-slate-300 max-w-xs">Trình duyệt chưa cấp quyền camera hoặc thiết bị không có camera sau. Bạn có thể dùng Camera gốc điện thoại hoặc chọn ảnh sẵn có.</p>
+            <div class="flex flex-col gap-2 w-full max-w-xs">
+                <button type="button" onclick="openNativeCameraFallback()" class="w-full px-5 py-3 rounded-2xl bg-brand-600 text-white font-bold text-sm active:scale-95 transition">
+                    Mở Camera gốc điện thoại
+                </button>
+                <button type="button" onclick="stopCamera(); document.getElementById('gallery-input').click();" class="w-full px-5 py-2.5 rounded-2xl bg-white/15 text-white font-semibold text-xs active:scale-95 transition">
+                    Chọn ảnh từ thư viện
+                </button>
+            </div>
         </div>
 
-        <!-- Flash effect -->
         <div id="camera-flash" class="pointer-events-none hidden absolute inset-0 bg-white"></div>
     </div>
 
     <!-- Bottom Camera Controls -->
     <div class="bg-black/80 backdrop-blur px-5 py-5 flex items-center justify-between">
-        <!-- Batch Thumbnail Tray -->
         <div class="w-20 flex items-center">
             <div id="batch-tray" onclick="finishCameraBatch()" class="hidden relative cursor-pointer">
                 <img id="batch-last-thumb" src="" alt="Trang vừa chụp" class="w-12 h-14 object-cover rounded-lg border-2 border-white">
                 <span id="batch-count-badge" class="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-brand-600 text-white text-xs font-extrabold flex items-center justify-center border-2 border-black">0</span>
             </div>
-            <button id="btn-native-cam-small" onclick="openNativeCameraFallback()" class="text-[11px] text-white/80 underline">Camera gốc</button>
+            <button type="button" id="btn-native-cam-small" onclick="openNativeCameraFallback()" class="text-[11px] text-white/80 underline">Camera gốc</button>
         </div>
 
         <!-- Shutter Button -->
-        <button onclick="captureCameraFrame()" class="w-18 h-18 p-1 rounded-full border-4 border-white active:scale-90 transition">
+        <button type="button" onclick="captureCameraFrame()" class="w-[72px] h-[72px] p-1 rounded-full border-4 border-white flex items-center justify-center active:scale-90 transition">
             <div class="w-14 h-14 rounded-full bg-white"></div>
         </button>
 
-        <!-- Done Button -->
         <div class="w-20 flex justify-end">
-            <button id="btn-batch-done" onclick="finishCameraBatch()" class="hidden px-3.5 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold active:scale-95 transition">
+            <button type="button" id="btn-batch-done" onclick="finishCameraBatch()" class="hidden px-3.5 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold active:scale-95 transition">
                 Xong (<span id="batch-done-count">0</span>)
             </button>
         </div>
@@ -764,14 +740,14 @@
 </div>
 
 <!-- ================= OCR MODAL ================= -->
-<div id="ocr-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+<div id="ocr-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full max-w-[500px] rounded-t-3xl sm:rounded-3xl max-h-[88dvh] flex flex-col overflow-hidden shadow-2xl fade-in">
         <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
             <div>
                 <h3 class="text-base font-extrabold text-slate-800">Nhận diện văn bản OCR</h3>
-                <p class="text-[11px] text-slate-500">Hỗ trợ Tiếng Việt hành chính chuẩn xác</p>
+                <p class="text-[11px] text-slate-500">Hỗ trợ Tiếng Việt trực tiếp trên trình duyệt</p>
             </div>
-            <button onclick="closeOcrModal()" class="p-2 rounded-full bg-slate-100 text-slate-600">
+            <button type="button" onclick="closeOcrModal()" class="p-2 rounded-full bg-slate-100 text-slate-600">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
         </div>
@@ -779,8 +755,8 @@
         <div class="p-4 flex-1 overflow-y-auto space-y-3">
             <div id="ocr-loading" class="hidden py-10 flex flex-col items-center justify-center gap-3 text-center">
                 <div class="w-10 h-10 border-4 border-brand-100 border-t-brand-700 rounded-full animate-spin"></div>
-                <p class="text-sm font-bold text-brand-900" id="ocr-loading-text">Đang nhận diện văn bản bằng AI...</p>
-                <p class="text-xs text-slate-500">Vui lòng đợi trong giây lát</p>
+                <p class="text-sm font-bold text-brand-900" id="ocr-loading-text">Đang nhận diện văn bản...</p>
+                <p class="text-xs text-slate-500">Lần đầu có thể mất vài giây để tải gói ngôn ngữ Tiếng Việt</p>
             </div>
 
             <div id="ocr-content-area" class="space-y-2">
@@ -791,19 +767,19 @@
         </div>
 
         <div class="p-4 border-t border-slate-200 bg-slate-50 grid grid-cols-3 gap-2">
-            <button onclick="copyOcrText()" class="py-2.5 rounded-xl bg-brand-800 text-white text-xs font-bold active:scale-95 transition">Sao chép</button>
-            <button onclick="downloadOcrTxt()" class="py-2.5 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs font-bold active:scale-95 transition">Tải file .txt</button>
-            <button onclick="saveOcrEdits()" class="py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold active:scale-95 transition">Lưu lại</button>
+            <button type="button" onclick="copyOcrText()" class="py-2.5 rounded-xl bg-brand-800 text-white text-xs font-bold active:scale-95 transition">Sao chép</button>
+            <button type="button" onclick="downloadOcrTxt()" class="py-2.5 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs font-bold active:scale-95 transition">Tải file .txt</button>
+            <button type="button" onclick="saveOcrEdits()" class="py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold active:scale-95 transition">Lưu lại</button>
         </div>
     </div>
 </div>
 
 <!-- ================= GOOGLE DRIVE SETTINGS MODAL ================= -->
-<div id="drive-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+<div id="drive-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full max-w-[500px] rounded-t-3xl sm:rounded-3xl max-h-[88dvh] flex flex-col overflow-hidden shadow-2xl fade-in">
         <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
             <h3 class="text-base font-extrabold text-slate-800">Kết nối Google Drive cá nhân</h3>
-            <button onclick="closeDriveModal()" class="p-2 rounded-full bg-slate-100 text-slate-600">
+            <button type="button" onclick="closeDriveModal()" class="p-2 rounded-full bg-slate-100 text-slate-600">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
         </div>
@@ -814,7 +790,7 @@
                     <p class="font-bold text-emerald-800">Đã kết nối Google Drive</p>
                     <p class="text-[11px] text-emerald-700">File PDF xuất ra sẽ tự động lưu lên Drive</p>
                 </div>
-                <button onclick="disconnectGoogleDrive()" class="px-3 py-1.5 rounded-lg bg-white border border-emerald-300 text-red-600 font-bold">Ngắt kết nối</button>
+                <button type="button" onclick="disconnectGoogleDrive()" class="px-3 py-1.5 rounded-lg bg-white border border-emerald-300 text-red-600 font-bold">Ngắt kết nối</button>
             </div>
 
             <div class="space-y-1.5">
@@ -833,8 +809,8 @@
             </div>
 
             <div class="flex gap-2 pt-1">
-                <button onclick="saveDriveSettings()" class="flex-1 py-3 rounded-xl bg-slate-100 text-slate-800 font-bold active:scale-95 transition">Lưu cấu hình</button>
-                <button onclick="connectGoogleDrive()" class="flex-1 py-3 rounded-xl bg-brand-800 text-white font-bold active:scale-95 transition">Đăng nhập Google Drive</button>
+                <button type="button" onclick="saveDriveSettings()" class="flex-1 py-3 rounded-xl bg-slate-100 text-slate-800 font-bold active:scale-95 transition">Lưu cấu hình</button>
+                <button type="button" onclick="connectGoogleDrive()" class="flex-1 py-3 rounded-xl bg-brand-800 text-white font-bold active:scale-95 transition">Đăng nhập Google Drive</button>
             </div>
         </div>
     </div>
@@ -845,11 +821,11 @@
 
 <script>
     // =========================================================================
-    // APP STATE, CONSTANTS & CORE UTILITIES
+    // 1. APP STATE, CONSTANTS & CORE UTILITIES
     // =========================================================================
     const STORAGE_KEYS = {
-        DRIVE_CFG: 'bm_scan_drive_cfg_v5',
-        HISTORY: 'bm_scan_history_v5'
+        DRIVE_CFG: 'bm_scan_drive_cfg_v6',
+        HISTORY: 'bm_scan_history_v6'
     };
 
     const DEFAULT_FILTERS = {
@@ -880,7 +856,7 @@
         currentView: 'home',
         pages: [],
         editingPageIndex: -1,
-        editorTab: 'rectify',
+        editorTab: 'crop',
         ocrTarget: null,
         cameraMode: 'batch',
         cameraOrientation: 'auto', // 'auto' | 'portrait' | 'landscape'
@@ -904,8 +880,27 @@
         }
     };
 
+    // Temporary editing buffer while inside Editor View
+    const editorState = {
+        img: null,
+        corners: null,
+        rotation: 0,
+        paperSize: 'a4',
+        cleanBorder: true,
+        rectify: { skewAngle: 0, keystoneV: 0, keystoneH: 0 },
+        filters: { ...DEFAULT_FILTERS },
+        eraserStrokes: [],
+        eraserBrush: 0.055,
+        activeHandle: null, // { type: 'corner' | 'edge', index: 0..3 }
+        pointerPos: null,
+        eraserBaseCanvas: null,
+        isErasing: false,
+        currentStroke: null,
+        previewTimer: null
+    };
+
     let toastTimer = null;
-    function showToast(message, duration = 2200) {
+    function showToast(message, duration = 2400) {
         const el = document.getElementById('toast');
         if (!el) return;
         el.textContent = message;
@@ -938,13 +933,16 @@
         });
     }
 
+    function clamp(v, lo, hi) {
+        return v < lo ? lo : (v > hi ? hi : v);
+    }
+
     // =========================================================================
-    // NAVIGATION & HOME BANNER
+    // 2. NAVIGATION & HOME VIEW
     // =========================================================================
     function navigateTo(view) {
         state.currentView = view;
-        const views = ['home', 'workspace', 'editor', 'export'];
-        views.forEach(v => {
+        ['home', 'workspace', 'editor', 'export'].forEach(v => {
             const el = document.getElementById(`view-${v}`);
             if (!el) return;
             if (v === view) {
@@ -978,22 +976,27 @@
     }
 
     // =========================================================================
-    // FILE IMPORT & LIVE CAMERA WITH REAL-TIME 4-CORNER DETECTION
+    // 3. LIVE CAMERA & IMAGE IMPORT
     // =========================================================================
     async function handleFilesSelected(event) {
         const files = Array.from(event.target.files || []);
         event.target.value = '';
         if (!files.length) return;
 
-        showToast(`Đang xử lý & kéo thẳng ${files.length} ảnh...`, 4000);
+        showToast(`Đang xử lý & căn thẳng ${files.length} ảnh...`, 4000);
         try {
             for (const file of files) {
                 const dataUrl = await readFileAsDataUrl(file);
                 await addImageToDocument(dataUrl);
             }
             updateHomeBanner();
-            navigateTo('workspace');
-            showToast(`Đã thêm ${files.length} trang thành công!`);
+            if (files.length === 1 && state.pages.length === 1) {
+                openEditor(0, 'crop');
+                showToast('Đã tự bắt 4 góc — Kiểm tra hoặc bấm Lưu trang!');
+            } else {
+                navigateTo('workspace');
+                showToast(`Đã thêm ${files.length} trang thành công!`);
+            }
         } catch (err) {
             showToast('Lỗi xử lý ảnh: ' + err.message, 3000);
         }
@@ -1015,7 +1018,7 @@
 
         try {
             if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                throw new Error('Thiết bị không hỗ trợ Camera trực tiếp');
+                throw new Error('Trình duyệt không hỗ trợ Camera trực tiếp');
             }
             const stream = await navigator.mediaDevices.getUserMedia({
                 video: {
@@ -1042,7 +1045,8 @@
         }
         const video = document.getElementById('camera-video');
         if (video) video.srcObject = null;
-        document.getElementById('camera-overlay').classList.add('hidden');
+        const overlay = document.getElementById('camera-overlay');
+        if (overlay) overlay.classList.add('hidden');
     }
 
     function setCameraMode(mode) {
@@ -1116,7 +1120,7 @@
 
             const res = detectDocumentCornersFromCanvas(probe, state.cameraOrientation);
 
-            // Require temporal stability across consecutive frames before locking green
+            // Require temporal stability across 2 consecutive frames before locking green
             let isStable = false;
             if (res.isLocked && state.liveLastCorners) {
                 const maxDelta = Math.max(...res.corners.map((p, idx) =>
@@ -1188,11 +1192,9 @@
                 ctx.restore();
             }
 
-            if (state.liveLocked) {
-                if (badge) {
-                    badge.textContent = '✓ Đã khóa 4 góc tài liệu — Sẵn sàng chụp';
-                    badge.className = 'pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full bg-emerald-600/90 backdrop-blur text-white text-[11px] font-bold border border-emerald-300/40 whitespace-nowrap';
-                }
+            if (state.liveLocked && badge) {
+                badge.textContent = '✓ Đã khóa 4 góc tài liệu — Sẵn sàng chụp';
+                badge.className = 'pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full bg-emerald-600/90 backdrop-blur text-white text-[11px] font-bold border border-emerald-300/40 whitespace-nowrap';
             } else if (badge) {
                 badge.textContent = res.hasCandidate ? 'Giữ chắc tay để khóa 4 mép giấy...' : 'Đưa trọn 4 mép tờ giấy vào khung...';
                 badge.className = 'pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full bg-black/70 backdrop-blur text-amber-300 text-[11px] font-bold border border-white/15 whitespace-nowrap';
@@ -1201,7 +1203,74 @@
     }
 
     function stopLiveCornerDetection() {
-// ... existing code ... -->
+        if (state.liveDetectTimer) {
+            clearInterval(state.liveDetectTimer);
+            state.liveDetectTimer = null;
+        }
+    }
+
+    async function captureCameraFrame() {
+        const video = document.getElementById('camera-video');
+        if (!video || !video.videoWidth || !video.videoHeight) {
+            openNativeCameraFallback();
+            return;
+        }
+
+        // Flash visual feedback
+        const flash = document.getElementById('camera-flash');
+        if (flash) {
+            flash.classList.remove('hidden');
+            setTimeout(() => flash.classList.add('hidden'), 130);
+        }
+
+        const cap = document.createElement('canvas');
+        cap.width = video.videoWidth;
+        cap.height = video.videoHeight;
+        cap.getContext('2d').drawImage(video, 0, 0, cap.width, cap.height);
+        const dataUrl = cap.toDataURL('image/jpeg', 0.95);
+
+        showToast('Đang bắt 4 góc & kéo thẳng tài liệu...', 3000);
+        try {
+            // Always run fresh high-resolution corner detection on the captured still frame
+            await addImageToDocument(dataUrl, null);
+            state.cameraBatchCount++;
+            updateBatchTrayUI();
+            updateHomeBanner();
+
+            if (state.cameraMode === 'single') {
+                stopCamera();
+                openEditor(state.pages.length - 1, 'crop');
+                showToast('Đã chụp xong — Kiểm tra 4 góc rồi bấm Lưu trang!');
+            } else {
+                showToast(`Đã chụp Trang ${state.pages.length} — Tiếp tục chụp hoặc bấm Xong`);
+            }
+        } catch (err) {
+            showToast('Lỗi xử lý ảnh chụp: ' + err.message, 3000);
+        }
+    }
+
+    function updateBatchTrayUI() {
+        const tray = document.getElementById('batch-tray');
+        const doneBtn = document.getElementById('btn-batch-done');
+        const nativeSmall = document.getElementById('btn-native-cam-small');
+        const badge = document.getElementById('batch-count-badge');
+        const doneCount = document.getElementById('batch-done-count');
+        const lastThumb = document.getElementById('batch-last-thumb');
+
+        if (state.cameraBatchCount > 0 && state.pages.length > 0) {
+            tray.classList.remove('hidden');
+            doneBtn.classList.remove('hidden');
+            nativeSmall.classList.add('hidden');
+            badge.textContent = state.cameraBatchCount;
+            doneCount.textContent = state.cameraBatchCount;
+            lastThumb.src = state.pages[state.pages.length - 1].processedDataUrl;
+        } else {
+            tray.classList.add('hidden');
+            doneBtn.classList.add('hidden');
+            nativeSmall.classList.remove('hidden');
+        }
+    }
+
     function finishCameraBatch() {
         stopCamera();
         if (state.pages.length > 0) {
@@ -1210,7 +1279,7 @@
     }
 
     // =========================================================================
-    // DOCUMENT PAGE INGESTION & PERSPECTIVE TEXT RECTIFICATION HELPERS
+    // 4. DOCUMENT INGESTION & PERSPECTIVE TEXT RECTIFICATION
     // =========================================================================
     async function addImageToDocument(dataUrl, presetCorners = null) {
         const img = await loadImage(dataUrl);
@@ -1299,7 +1368,7 @@
         }
     }
 
-    // Soft-binned Projection Profile + Margin Convergence Estimator (no 0-degree grid aliasing)
+    // Soft-binned Projection Profile + Margin Convergence Estimator
     function analyzeTextGeometryFromCanvas(canvas) {
         const w = canvas.width;
         const h = canvas.height;
@@ -1361,12 +1430,10 @@
             return energy;
         }
 
-        // Check whether text lines run vertically (sideways page) vs horizontally
         const horizPeak = Math.max(scoreAngle(0, 0, h, 'h'), scoreAngle(2, 0, h, 'h'), scoreAngle(-2, 0, h, 'h'));
         const vertPeak = Math.max(scoreAngle(0, 0, h, 'v'), scoreAngle(2, 0, h, 'v'), scoreAngle(-2, 0, h, 'v'));
         const isSideways = vertPeak > horizPeak * 1.45;
 
-        // Coarse search (-18° to +18°, step 0.75°)
         let bestDeg = 0;
         let bestScore = -1;
         for (let deg = -18; deg <= 18.01; deg += 0.75) {
@@ -1376,7 +1443,6 @@
                 bestDeg = deg;
             }
         }
-        // Fine search around peak (step 0.1°)
         const coarseDeg = bestDeg;
         for (let deg = coarseDeg - 0.9; deg <= coarseDeg + 0.91; deg += 0.1) {
             const sc = scoreAngle(deg, 0, h, 'h');
@@ -1387,7 +1453,7 @@
         }
         let skewAngle = Math.abs(bestDeg) < 0.2 ? 0 : Math.round(bestDeg * 10) / 10;
 
-        // Horizontal keystone: difference in line angle between upper half and lower half
+        // Horizontal keystone: line angle difference between top half and bottom half
         let topBest = skewAngle, topMax = -1;
         let botBest = skewAngle, botMax = -1;
         for (let deg = skewAngle - 6; deg <= skewAngle + 6.01; deg += 0.4) {
@@ -1398,10 +1464,10 @@
         }
         const angleDiffRad = ((botBest - topBest) * Math.PI) / 180;
         let keystoneH = Math.abs(botBest - topBest) > 0.6
-            ? Math.max(-0.14, Math.min(0.14, angleDiffRad * 0.85))
+            ? clamp(angleDiffRad * 0.85, -0.14, 0.14)
             : 0;
 
-        // Vertical keystone: measure left/right paragraph margin convergence across horizontal bands
+        // Vertical keystone: left/right margin convergence across bands
         const bands = 12;
         const leftEdges = [];
         const rightEdges = [];
@@ -1444,10 +1510,9 @@
 
         const slopeL = robustSlope(leftEdges);
         const slopeR = robustSlope(rightEdges);
-        // If top is narrower than bottom: left edge moves left (slopeL < 0), right moves right (slopeR > 0)
         const widthGrowth = slopeR - slopeL;
         let keystoneV = Math.abs(widthGrowth) > 0.018
-            ? Math.max(-0.14, Math.min(0.14, widthGrowth * 0.75))
+            ? clamp(widthGrowth * 0.75, -0.14, 0.14)
             : 0;
 
         keystoneV = Math.round(keystoneV * 1000) / 1000;
@@ -1457,5 +1522,2177 @@
     }
 
     // =========================================================================
-    // V6.0 PRECISION 4-CORNER DETECTOR (NON-DILATING TEXT BRIDGE + INNER-MARGIN VERIFICATION)
-// ... existing code ... -->
+    // 5. V6.1 PRECISION 4-CORNER DETECTOR (NON-DILATING TEXT BRIDGE + RANSAC)
+    // =========================================================================
+    function detectDocumentCorners(img, orientationPref = 'auto') {
+        const c = document.createElement('canvas');
+        const maxSide = 260;
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        c.width = Math.max(80, Math.round(img.width * scale));
+        c.height = Math.max(80, Math.round(img.height * scale));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        const res = detectDocumentCornersFromCanvas(c, orientationPref);
+        return res.corners;
+    }
+
+    function detectDocumentCornersFromCanvas(canvas, orientationPref = 'auto') {
+        const sw = canvas.width;
+        const sh = canvas.height;
+        const fallback = [
+            { x: 0.04, y: 0.04 },
+            { x: 0.96, y: 0.04 },
+            { x: 0.96, y: 0.96 },
+            { x: 0.04, y: 0.96 }
+        ];
+
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        const rgba = ctx.getImageData(0, 0, sw, sh).data;
+        const total = sw * sh;
+        const gray = new Uint8Array(total);
+        const sat = new Uint8Array(total);
+
+        for (let i = 0; i < total; i++) {
+            const p = i * 4;
+            const r = rgba[p], g = rgba[p + 1], b = rgba[p + 2];
+            gray[i] = Math.round(0.299 * r + 0.587 * g + 0.114 * b);
+            const mx = Math.max(r, g, b);
+            const mn = Math.min(r, g, b);
+            sat[i] = mx > 0 ? Math.round(((mx - mn) * 255) / mx) : 0;
+        }
+
+        // Estimate paper brightness from central 40% area
+        const centerSamples = [];
+        const x0 = Math.floor(sw * 0.30), x1 = Math.floor(sw * 0.70);
+        const y0 = Math.floor(sh * 0.30), y1 = Math.floor(sh * 0.70);
+        for (let y = y0; y < y1; y += 2) {
+            for (let x = x0; x < x1; x += 2) {
+                const idx = y * sw + x;
+                if (sat[idx] < 65) centerSamples.push(gray[idx]);
+            }
+        }
+        if (centerSamples.length < 30) {
+            return { corners: fallback, isLocked: false, hasCandidate: false };
+        }
+        centerSamples.sort((a, b) => a - b);
+        const paperLum = centerSamples[Math.floor(centerSamples.length * 0.75)];
+        const paperFloor = Math.max(95, paperLum - Math.max(38, Math.round(paperLum * 0.24)));
+
+        // Compute Sobel gradient to detect sheet-on-sheet creases and desk edges
+        const grad = new Uint8Array(total);
+        for (let y = 1; y < sh - 1; y++) {
+            const row = y * sw;
+            for (let x = 1; x < sw - 1; x++) {
+                const gx = -gray[row - sw + x - 1] + gray[row - sw + x + 1]
+                           - 2 * gray[row + x - 1] + 2 * gray[row + x + 1]
+                           - gray[row + sw + x - 1] + gray[row + sw + x + 1];
+                const gy = -gray[row - sw + x - 1] - 2 * gray[row - sw + x] - gray[row - sw + x + 1]
+                           + gray[row + sw + x - 1] + 2 * gray[row + sw + x] + gray[row + sw + x + 1];
+                grad[row + x] = Math.min(255, Math.round(Math.hypot(gx, gy) * 0.35));
+            }
+        }
+
+        // Raw paper mask: bright & low saturation (paper background)
+        const rawPaper = new Uint8Array(total);
+        for (let i = 0; i < total; i++) {
+            if (gray[i] >= paperFloor && sat[i] < 70) {
+                rawPaper[i] = 1;
+            }
+        }
+
+        // Non-dilating internal text/stamp bridge:
+        // Only fill a non-paper pixel if paper exists on BOTH opposite sides within radius r.
+        // This closes black text and red stamps INSIDE the sheet without expanding outward onto desk/clips!
+        const bridged = new Uint8Array(rawPaper);
+        const rBridge = Math.max(4, Math.min(10, Math.round(Math.min(sw, sh) * 0.032)));
+        for (let y = rBridge; y < sh - rBridge; y++) {
+            const row = y * sw;
+            for (let x = rBridge; x < sw - rBridge; x++) {
+                const idx = row + x;
+                if (rawPaper[idx]) continue;
+
+                let hasL = false, hasR = false;
+                for (let d = 1; d <= rBridge; d++) {
+                    if (rawPaper[idx - d]) { hasL = true; break; }
+                }
+                if (hasL) {
+                    for (let d = 1; d <= rBridge; d++) {
+                        if (rawPaper[idx + d]) { hasR = true; break; }
+                    }
+                }
+                if (hasL && hasR) {
+                    bridged[idx] = 1;
+                    continue;
+                }
+
+                let hasT = false, hasB = false;
+                for (let d = 1; d <= rBridge; d++) {
+                    if (rawPaper[idx - d * sw]) { hasT = true; break; }
+                }
+                if (hasT) {
+                    for (let d = 1; d <= rBridge; d++) {
+                        if (rawPaper[idx + d * sw]) { hasB = true; break; }
+                    }
+                }
+                if (hasT && hasB) {
+                    bridged[idx] = 1;
+                }
+            }
+        }
+
+        // Light 3x3 erosion to break thin 1-2px accidental bridges to nearby white objects/clips
+        const cleanMask = new Uint8Array(total);
+        for (let y = 1; y < sh - 1; y++) {
+            const row = y * sw;
+            for (let x = 1; x < sw - 1; x++) {
+                const idx = row + x;
+                if (!bridged[idx]) continue;
+                const nb = bridged[idx - 1] + bridged[idx + 1] + bridged[idx - sw] + bridged[idx + sw];
+                if (nb >= 3) cleanMask[idx] = 1;
+            }
+        }
+
+        // Flood-fill largest central connected paper component (excludes separate desk objects)
+        let seedIdx = -1;
+        let bestSeedScore = -1;
+        const cx = sw * 0.5, cy = sh * 0.5;
+        for (let y = y0; y < y1; y += 2) {
+            for (let x = x0; x < x1; x += 2) {
+                const idx = y * sw + x;
+                if (cleanMask[idx] && rawPaper[idx]) {
+                    const dist = Math.hypot((x - cx) / sw, (y - cy) / sh);
+                    const sc = gray[idx] - dist * 120;
+                    if (sc > bestSeedScore) {
+                        bestSeedScore = sc;
+                        seedIdx = idx;
+                    }
+                }
+            }
+        }
+        if (seedIdx < 0) {
+            return { corners: fallback, isLocked: false, hasCandidate: false };
+        }
+
+        const comp = new Uint8Array(total);
+        const queue = new Int32Array(total);
+        let qHead = 0, qTail = 0;
+        comp[seedIdx] = 1;
+        queue[qTail++] = seedIdx;
+
+        let minX = sw, maxX = 0, minY = sh, maxY = 0;
+        let compCount = 0;
+
+        while (qHead < qTail) {
+            const curr = queue[qHead++];
+            compCount++;
+            const x = curr % sw;
+            const y = (curr - x) / sw;
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+
+            const neighbors = [curr - 1, curr + 1, curr - sw, curr + sw];
+            for (let k = 0; k < 4; k++) {
+                const nxt = neighbors[k];
+                if (nxt < 0 || nxt >= total || comp[nxt] || !cleanMask[nxt]) continue;
+                const nx = nxt % sw;
+                if (Math.abs(nx - x) > 1) continue;
+                comp[nxt] = 1;
+                queue[qTail++] = nxt;
+            }
+        }
+
+        const areaRatio = compCount / total;
+        if (areaRatio < 0.16 || areaRatio > 0.96) {
+            return { corners: fallback, isLocked: false, hasCandidate: false };
+        }
+
+        // Collect outer boundary points along each of the 4 sides of the component
+        const topPts = [], botPts = [], leftPts = [], rightPts = [];
+        const padX = Math.max(2, Math.round((maxX - minX) * 0.08));
+        const padY = Math.max(2, Math.round((maxY - minY) * 0.08));
+
+        for (let x = minX + padX; x <= maxX - padX; x++) {
+            for (let y = minY; y <= maxY; y++) {
+                if (comp[y * sw + x]) { topPts.push({ x, y }); break; }
+            }
+            for (let y = maxY; y >= minY; y--) {
+                if (comp[y * sw + x]) { botPts.push({ x, y }); break; }
+            }
+        }
+        for (let y = minY + padY; y <= maxY - padY; y++) {
+            for (let x = minX; x <= maxX; x++) {
+                if (comp[y * sw + x]) { leftPts.push({ x, y }); break; }
+            }
+            for (let x = maxX; x >= minX; x--) {
+                if (comp[y * sw + x]) { rightPts.push({ x, y }); break; }
+            }
+        }
+
+        // Robust RANSAC line fitter: y = a*x + b (horizontal) or x = a*y + b (vertical)
+        function fitLineRansac(pts, isHoriz) {
+            if (pts.length < 10) return null;
+            const tol = Math.max(2.0, Math.min(sw, sh) * 0.016);
+            let bestInliers = [];
+            const n = pts.length;
+            const steps = Math.min(80, Math.max(24, Math.floor(n * 0.8)));
+
+            for (let s = 0; s < steps; s++) {
+                const i1 = Math.floor((s * 0.6180339887 * n) % n);
+                const i2 = (i1 + Math.max(3, Math.floor(n * 0.35))) % n;
+                const p1 = pts[i1], p2 = pts[i2];
+                const u1 = isHoriz ? p1.x : p1.y;
+                const v1 = isHoriz ? p1.y : p1.x;
+                const u2 = isHoriz ? p2.x : p2.y;
+                const v2 = isHoriz ? p2.y : p2.x;
+                if (Math.abs(u2 - u1) < 4) continue;
+                const slope = (v2 - v1) / (u2 - u1);
+                if (Math.abs(slope) > 0.45) continue; // Reject wildly steep false lines
+                const intercept = v1 - slope * u1;
+
+                const inliers = [];
+                for (let i = 0; i < n; i++) {
+                    const u = isHoriz ? pts[i].x : pts[i].y;
+                    const v = isHoriz ? pts[i].y : pts[i].x;
+                    if (Math.abs(v - (slope * u + intercept)) <= tol) {
+                        inliers.push(pts[i]);
+                    }
+                }
+                if (inliers.length > bestInliers.length) {
+                    bestInliers = inliers;
+                }
+            }
+
+            if (bestInliers.length < Math.max(8, n * 0.32)) return null;
+
+            // Least-squares refinement on inliers
+            let su = 0, sv = 0, suu = 0, suv = 0;
+            const m = bestInliers.length;
+            for (let i = 0; i < m; i++) {
+                const u = isHoriz ? bestInliers[i].x : bestInliers[i].y;
+                const v = isHoriz ? bestInliers[i].y : bestInliers[i].x;
+                su += u; sv += v; suu += u * u; suv += u * v;
+            }
+            const denom = m * suu - su * su;
+            const a = Math.abs(denom) > 1e-6 ? (m * suv - su * sv) / denom : 0;
+            const b = (sv - a * su) / m;
+            return { a, b, isHoriz, support: m / n };
+        }
+
+        const lineT = fitLineRansac(topPts, true);
+        const lineB = fitLineRansac(botPts, true);
+        const lineL = fitLineRansac(leftPts, false);
+        const lineR = fitLineRansac(rightPts, false);
+
+        if (!lineT || !lineB || !lineL || !lineR) {
+            return { corners: fallback, isLocked: false, hasCandidate: false };
+        }
+
+        function intersectHV(hLine, vLine) {
+            // y = aH * x + bH ; x = aV * y + bV
+            const det = 1 - hLine.a * vLine.a;
+            if (Math.abs(det) < 1e-5) return null;
+            const x = (vLine.a * hLine.b + vLine.b) / det;
+            const y = hLine.a * x + hLine.b;
+            return { x: clamp(x / sw, 0.005, 0.995), y: clamp(y / sh, 0.005, 0.995) };
+        }
+
+        const tl = intersectHV(lineT, lineL);
+        const tr = intersectHV(lineT, lineR);
+        const br = intersectHV(lineB, lineR);
+        const bl = intersectHV(lineB, lineL);
+        if (!tl || !tr || !br || !bl) {
+            return { corners: fallback, isLocked: false, hasCandidate: false };
+        }
+
+        const corners = [tl, tr, br, bl];
+
+        // Convexity & geometry sanity checks
+        const cross = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+        const c0 = cross(tl, tr, br);
+        const c1 = cross(tr, br, bl);
+        const c2 = cross(br, bl, tl);
+        const c3 = cross(bl, tl, tr);
+        if (!(c0 > 0 && c1 > 0 && c2 > 0 && c3 > 0)) {
+            return { corners: fallback, isLocked: false, hasCandidate: false };
+        }
+
+        const quadArea = 0.5 * Math.abs(
+            tl.x * tr.y + tr.x * br.y + br.x * bl.y + bl.x * tl.y -
+            (tl.y * tr.x + tr.y * br.x + br.y * bl.x + bl.y * tl.x)
+        );
+        if (quadArea < 0.18 || quadArea > 0.96) {
+            return { corners: fallback, isLocked: false, hasCandidate: false };
+        }
+
+        // Inner-margin edge contrast & cleanliness check
+        const minSupport = Math.min(lineT.support, lineB.support, lineL.support, lineR.support);
+        const touchingBorderCount = [
+            minY <= 2, maxY >= sh - 3, minX <= 2, maxX >= sw - 3
+        ].filter(Boolean).length;
+
+        const isLocked = minSupport >= 0.58 && touchingBorderCount <= 2 && quadArea >= 0.22;
+        return { corners, isLocked, hasCandidate: true };
+    }
+
+    // =========================================================================
+    // 6. HOMOGRAPHY, SINGLE-PASS WARPING, STAMP-SAFE ENHANCEMENT & BORDER CLEANUP
+    // =========================================================================
+    function computeHomography(srcPts, dstPts) {
+        // Maps srcPts[i] -> dstPts[i] via 8-DOF projective matrix H (h8 = 1)
+        const A = [];
+        const b = [];
+        for (let i = 0; i < 4; i++) {
+            const x = srcPts[i].x, y = srcPts[i].y;
+            const u = dstPts[i].x, v = dstPts[i].y;
+            A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]);
+            b.push(u);
+            A.push([0, 0, 0, x, y, 1, -v * x, -v * y]);
+            b.push(v);
+        }
+        const h = solveLinearSystem(A, b);
+        if (!h) return [1, 0, 0, 0, 1, 0, 0, 0, 1];
+        return [h[0], h[1], h[2], h[3], h[4], h[5], h[6], h[7], 1];
+    }
+
+    function solveLinearSystem(A, b) {
+        const n = b.length;
+        const M = A.map((row, i) => [...row, b[i]]);
+        for (let col = 0; col < n; col++) {
+            let maxRow = col;
+            for (let r = col + 1; r < n; r++) {
+                if (Math.abs(M[r][col]) > Math.abs(M[maxRow][col])) maxRow = r;
+            }
+            if (Math.abs(M[maxRow][col]) < 1e-10) return null;
+            [M[col], M[maxRow]] = [M[maxRow], M[col]];
+            const piv = M[col][col];
+            for (let c = col; c <= n; c++) M[col][c] /= piv;
+            for (let r = 0; r < n; r++) {
+                if (r === col) continue;
+                const f = M[r][col];
+                for (let c = col; c <= n; c++) M[r][c] -= f * M[col][c];
+            }
+        }
+        return M.map(row => row[n]);
+    }
+
+    function multiplyMat3(A, B) {
+        const C = new Array(9).fill(0);
+        for (let r = 0; r < 3; r++) {
+            for (let c = 0; c < 3; c++) {
+                C[r * 3 + c] =
+                    A[r * 3 + 0] * B[0 * 3 + c] +
+                    A[r * 3 + 1] * B[1 * 3 + c] +
+                    A[r * 3 + 2] * B[2 * 3 + c];
+            }
+        }
+        return C;
+    }
+
+    function getRotatedCornerOrder(corners, rotation) {
+        const norm = (((rotation || 0) % 360) + 360) % 360;
+        const [tl, tr, br, bl] = corners;
+        if (norm === 90) return [bl, tl, tr, br];
+        if (norm === 180) return [br, bl, tl, tr];
+        if (norm === 270) return [tr, br, bl, tl];
+        return [tl, tr, br, bl];
+    }
+
+    async function processPageImage(
+        img,
+        corners,
+        rotation = 0,
+        paperSize = 'a4',
+        filters = DEFAULT_FILTERS,
+        maxDim = 1200,
+        jpegQuality = 0.93,
+        cleanBorder = true,
+        rectify = null,
+        eraserStrokes = []
+    ) {
+        const iw = img.width;
+        const ih = img.height;
+        const ordered = getRotatedCornerOrder(corners, rotation);
+
+        // Source quad corners in pixel space
+        const srcQuad = ordered.map(p => ({ x: p.x * iw, y: p.y * ih }));
+
+        // Measure quad aspect ratio in pixel space
+        const wTop = Math.hypot(srcQuad[1].x - srcQuad[0].x, srcQuad[1].y - srcQuad[0].y);
+        const wBot = Math.hypot(srcQuad[2].x - srcQuad[3].x, srcQuad[2].y - srcQuad[3].y);
+        const hLeft = Math.hypot(srcQuad[3].x - srcQuad[0].x, srcQuad[3].y - srcQuad[0].y);
+        const hRight = Math.hypot(srcQuad[2].x - srcQuad[1].x, srcQuad[2].y - srcQuad[1].y);
+        const measuredRatio = Math.max(1, (wTop + wBot) * 0.5) / Math.max(1, (hLeft + hRight) * 0.5);
+
+        let targetRatio;
+        if (paperSize === 'a4_portrait') targetRatio = 1 / 1.4142;
+        else if (paperSize === 'a4_landscape') targetRatio = 1.4142;
+        else if (paperSize === 'a4') targetRatio = measuredRatio > 1.05 ? 1.4142 : (1 / 1.4142);
+        else targetRatio = clamp(measuredRatio, 0.45, 2.2);
+
+        let outW, outH;
+        if (targetRatio >= 1) {
+            outW = Math.round(maxDim);
+            outH = Math.max(100, Math.round(maxDim / targetRatio));
+        } else {
+            outH = Math.round(maxDim);
+            outW = Math.max(100, Math.round(maxDim * targetRatio));
+        }
+
+        // Draw original image onto offscreen canvas for bilinear sampling
+        const srcCanvas = document.createElement('canvas');
+        srcCanvas.width = iw;
+        srcCanvas.height = ih;
+        const sCtx = srcCanvas.getContext('2d', { willReadFrequently: true });
+        sCtx.drawImage(img, 0, 0, iw, ih);
+        const srcPixels = sCtx.getImageData(0, 0, iw, ih).data;
+
+        // Build single-pass combined homography: Output Pixel -> Normalized Rectified -> Source Pixel
+        const inset = cleanBorder ? 0.008 : 0;
+        const unitDst = [
+            { x: 0, y: 0 },
+            { x: outW, y: 0 },
+            { x: outW, y: outH },
+            { x: 0, y: outH }
+        ];
+
+        const skewRad = -((rectify?.skewAngle || 0) * Math.PI) / 180;
+        const kv = clamp(rectify?.keystoneV || 0, -0.25, 0.25);
+        const kh = clamp(rectify?.keystoneH || 0, -0.25, 0.25);
+
+        // Start with normalized corners [0..1], apply slight border trim, keystone stretch & fine deskew
+        const baseNorm = [
+            { x: inset + Math.max(0, -kv * 0.5), y: inset + Math.max(0, -kh * 0.5) },
+            { x: 1 - inset - Math.max(0, -kv * 0.5), y: inset + Math.max(0, kh * 0.5) },
+            { x: 1 - inset - Math.max(0, kv * 0.5), y: 1 - inset - Math.max(0, kh * 0.5) },
+            { x: inset + Math.max(0, kv * 0.5), y: 1 - inset - Math.max(0, -kh * 0.5) }
+        ];
+
+        const cosS = Math.cos(skewRad);
+        const sinS = Math.sin(skewRad);
+        const rectNorm = baseNorm.map(pt => {
+            const dx = pt.x - 0.5;
+            const dy = pt.y - 0.5;
+            return {
+                x: 0.5 + dx * cosS - dy * sinS,
+                y: 0.5 + dx * sinS + dy * cosS
+            };
+        });
+
+        const unitSquare = [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }];
+        const H_outToNorm = computeHomography(unitDst, rectNorm);
+        const H_normToSrc = computeHomography(unitSquare, srcQuad);
+        const H = multiplyMat3(H_normToSrc, H_outToNorm);
+
+        const outCanvas = document.createElement('canvas');
+        outCanvas.width = outW;
+        outCanvas.height = outH;
+        const oCtx = outCanvas.getContext('2d', { willReadFrequently: true });
+        const outImgData = oCtx.createImageData(outW, outH);
+        const dst = outImgData.data;
+
+        const h0 = H[0], h1 = H[1], h2 = H[2];
+        const h3 = H[3], h4 = H[4], h5 = H[5];
+        const h6 = H[6], h7 = H[7], h8 = H[8];
+        const maxX = iw - 2, maxY = ih - 2;
+
+        // Bilinear projective sampling
+        for (let y = 0; y < outH; y++) {
+            const hy0 = h1 * y + h2;
+            const hy3 = h4 * y + h5;
+            const hy6 = h7 * y + h8;
+            let dstIdx = y * outW * 4;
+
+            for (let x = 0; x < outW; x++) {
+                const denom = h6 * x + hy6;
+                const sx = (h0 * x + hy0) / denom;
+                const sy = (h3 * x + hy3) / denom;
+
+                if (sx >= 0 && sx <= maxX && sy >= 0 && sy <= maxY) {
+                    const x0 = sx | 0;
+                    const y0 = sy | 0;
+                    const fx = sx - x0;
+                    const fy = sy - y0;
+                    const w00 = (1 - fx) * (1 - fy);
+                    const w10 = fx * (1 - fy);
+                    const w01 = (1 - fx) * fy;
+                    const w11 = fx * fy;
+
+                    const p00 = (y0 * iw + x0) * 4;
+                    const p10 = p00 + 4;
+                    const p01 = p00 + iw * 4;
+                    const p11 = p01 + 4;
+
+                    dst[dstIdx]     = (srcPixels[p00] * w00 + srcPixels[p10] * w10 + srcPixels[p01] * w01 + srcPixels[p11] * w11) | 0;
+                    dst[dstIdx + 1] = (srcPixels[p00 + 1] * w00 + srcPixels[p10 + 1] * w10 + srcPixels[p01 + 1] * w01 + srcPixels[p11 + 1] * w11) | 0;
+                    dst[dstIdx + 2] = (srcPixels[p00 + 2] * w00 + srcPixels[p10 + 2] * w10 + srcPixels[p01 + 2] * w01 + srcPixels[p11 + 2] * w11) | 0;
+                    dst[dstIdx + 3] = 255;
+                } else {
+                    // Clean pure white outside bounds (never black corners after rotation)
+                    dst[dstIdx] = 255;
+                    dst[dstIdx + 1] = 255;
+                    dst[dstIdx + 2] = 255;
+                    dst[dstIdx + 3] = 255;
+                }
+                dstIdx += 4;
+            }
+        }
+
+        // Apply document enhancement filter
+        if (filters && filters.preset !== 'original') {
+            applyDocumentFilter(dst, outW, outH, filters);
+        }
+
+        // Clean stray shadows & border debris near paper outer edges
+        if (cleanBorder) {
+            cleanOuterBorderDebris(dst, outW, outH);
+        }
+
+        oCtx.putImageData(outImgData, 0, 0);
+
+        // Apply manual whiteout eraser strokes (resolution-independent)
+        if (eraserStrokes && eraserStrokes.length > 0) {
+            oCtx.save();
+            oCtx.strokeStyle = '#FFFFFF';
+            oCtx.fillStyle = '#FFFFFF';
+            oCtx.lineCap = 'round';
+            oCtx.lineJoin = 'round';
+            const minSide = Math.min(outW, outH);
+            eraserStrokes.forEach(stroke => {
+                if (!stroke.points || !stroke.points.length) return;
+                const radius = Math.max(4, stroke.sizeNorm * minSide);
+                oCtx.lineWidth = radius * 2;
+                if (stroke.points.length === 1) {
+                    oCtx.beginPath();
+                    oCtx.arc(stroke.points[0].x * outW, stroke.points[0].y * outH, radius, 0, Math.PI * 2);
+                    oCtx.fill();
+                } else {
+                    oCtx.beginPath();
+                    oCtx.moveTo(stroke.points[0].x * outW, stroke.points[0].y * outH);
+                    for (let i = 1; i < stroke.points.length; i++) {
+                        oCtx.lineTo(stroke.points[i].x * outW, stroke.points[i].y * outH);
+                    }
+                    oCtx.stroke();
+                }
+            });
+            oCtx.restore();
+        }
+
+        return outCanvas.toDataURL('image/jpeg', jpegQuality);
+    }
+
+    function applyDocumentFilter(data, w, h, filters) {
+        const preset = filters.preset || 'stamp';
+        const shadowAmt = (filters.shadow ?? 70) / 100;
+        const textDark = (filters.textDark ?? 45) / 100;
+        const stampBoost = (filters.stampBoost ?? 65) / 100;
+        const sharpenAmt = (filters.sharpen ?? 45) / 100;
+
+        // Estimate local smooth paper illumination on a coarse 24x32 grid (removes shadows evenly)
+        const gw = 24, gh = 32;
+        const bgR = new Float32Array(gw * gh);
+        const bgG = new Float32Array(gw * gh);
+        const bgB = new Float32Array(gw * gh);
+
+        for (let gy = 0; gy < gh; gy++) {
+            const yStart = Math.floor((gy * h) / gh);
+            const yEnd = Math.floor(((gy + 1) * h) / gh);
+            for (let gx = 0; gx < gw; gx++) {
+                const xStart = Math.floor((gx * w) / gw);
+                const xEnd = Math.floor(((gx + 1) * w) / gw);
+
+                // Sample 85th percentile brightness in each cell (ignores text/stamps)
+                const rs = [], gs = [], bs = [];
+                const stepY = Math.max(1, Math.floor((yEnd - yStart) / 8));
+                const stepX = Math.max(1, Math.floor((xEnd - xStart) / 8));
+                for (let y = yStart; y < yEnd; y += stepY) {
+                    const row = y * w;
+                    for (let x = xStart; x < xEnd; x += stepX) {
+                        const p = (row + x) * 4;
+                        rs.push(data[p]);
+                        gs.push(data[p + 1]);
+                        bs.push(data[p + 2]);
+                    }
+                }
+                rs.sort((a, b) => a - b);
+                gs.sort((a, b) => a - b);
+                bs.sort((a, b) => a - b);
+                const idx = Math.floor(rs.length * 0.85);
+                const cell = gy * gw + gx;
+                bgR[cell] = Math.max(90, rs[idx] || 220);
+                bgG[cell] = Math.max(90, gs[idx] || 220);
+                bgB[cell] = Math.max(90, bs[idx] || 220);
+            }
+        }
+
+        // Smooth grid 1 pass
+        function blurGrid(arr) {
+            const tmp = new Float32Array(arr.length);
+            for (let y = 0; y < gh; y++) {
+                for (let x = 0; x < gw; x++) {
+                    let sum = 0, cnt = 0;
+                    for (let dy = -1; dy <= 1; dy++) {
+                        for (let dx = -1; dx <= 1; dx++) {
+                            const nx = clamp(x + dx, 0, gw - 1);
+                            const ny = clamp(y + dy, 0, gh - 1);
+                            sum += arr[ny * gw + nx];
+                            cnt++;
+                        }
+                    }
+                    tmp[y * gw + x] = sum / cnt;
+                }
+            }
+            arr.set(tmp);
+        }
+        blurGrid(bgR); blurGrid(bgG); blurGrid(bgB);
+
+        // White-level threshold tuned to avoid washing out red stamps or Vietnamese diacritics
+        const whiteCut = preset === 'soft_color' ? 236 : (240 - shadowAmt * 26);
+
+        for (let y = 0; y < h; y++) {
+            const fy = (y / h) * (gh - 1);
+            const gy0 = Math.floor(fy);
+            const gy1 = Math.min(gh - 1, gy0 + 1);
+            const ty = fy - gy0;
+
+            for (let x = 0; x < w; x++) {
+                const fx = (x / w) * (gw - 1);
+                const gx0 = Math.floor(fx);
+                const gx1 = Math.min(gw - 1, gx0 + 1);
+                const tx = fx - gx0;
+
+                const c00 = gy0 * gw + gx0, c10 = gy0 * gw + gx1;
+                const c01 = gy1 * gw + gx0, c11 = gy1 * gw + gx1;
+                const w00 = (1 - tx) * (1 - ty), w10 = tx * (1 - ty), w01 = (1 - tx) * ty, w11 = tx * ty;
+
+                const lr = bgR[c00] * w00 + bgR[c10] * w10 + bgR[c01] * w01 + bgR[c11] * w11;
+                const lg = bgG[c00] * w00 + bgG[c10] * w10 + bgG[c01] * w01 + bgG[c11] * w11;
+                const lb = bgB[c00] * w00 + bgB[c10] * w10 + bgB[c01] * w01 + bgB[c11] * w11;
+
+                const p = (y * w + x) * 4;
+                const r0 = data[p], g0 = data[p + 1], b0 = data[p + 2];
+
+                // Illumination-normalized RGB
+                const nr = Math.min(255, (r0 * 255) / lr);
+                const ng = Math.min(255, (g0 * 255) / lg);
+                const nb = Math.min(255, (b0 * 255) / lb);
+
+                let r = r0 + (nr - r0) * shadowAmt;
+                let g = g0 + (ng - g0) * shadowAmt;
+                let b = b0 + (nb - b0) * shadowAmt;
+
+                if (preset === 'bw') {
+                    let lum = 0.299 * r + 0.587 * g + 0.114 * b;
+                    if (lum >= whiteCut) lum = 255;
+                    else lum = clamp((lum / whiteCut) * 255 * (1 - textDark * 0.45), 0, 255);
+                    data[p] = data[p + 1] = data[p + 2] = lum | 0;
+                    continue;
+                }
+
+                // Detect red stamp ink or blue signature ink
+                const redExcess = r - Math.max(g, b);
+                const blueExcess = b - Math.max(r, g * 0.92);
+                const isRedStamp = redExcess > 14 && r > 65;
+                const isBlueInk = blueExcess > 14 && b > 55;
+                const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+
+                if (isRedStamp || isBlueInk) {
+                    // Preserve & enrich official red stamp and blue pen signature
+                    const boost = 1 + stampBoost * (preset === 'stamp' ? 0.55 : 0.25);
+                    const avg = (r + g + b) / 3;
+                    r = clamp(avg + (r - avg) * boost, 0, 255);
+                    g = clamp(avg + (g - avg) * boost, 0, 255);
+                    b = clamp(avg + (b - avg) * boost, 0, 255);
+                    if (isRedStamp && preset === 'stamp') {
+                        // Slightly deepen red ink so seal text stays crisp
+                        g *= (1 - stampBoost * 0.16);
+                        b *= (1 - stampBoost * 0.16);
+                    }
+                } else if (lum >= whiteCut) {
+                    // Pure clean white background
+                    r = g = b = 255;
+                } else if (preset === 'stamp') {
+                    // Deepen dark neutral text smoothly without breaking thin strokes
+                    const t = lum / whiteCut;
+                    const gamma = 1 + textDark * 0.85;
+                    const mapped = Math.pow(t, gamma) * 255;
+                    const factor = lum > 1 ? mapped / lum : 1;
+                    r = clamp(r * factor, 0, 255);
+                    g = clamp(g * factor, 0, 255);
+                    b = clamp(b * factor, 0, 255);
+                }
+
+                data[p] = r | 0;
+                data[p + 1] = g | 0;
+                data[p + 2] = b | 0;
+            }
+        }
+
+        // Gentle unsharp mask for crisp text & stamp clarity
+        if (sharpenAmt > 0.05) {
+            const copy = new Uint8ClampedArray(data);
+            const k = sharpenAmt * 0.65;
+            for (let y = 1; y < h - 1; y++) {
+                const row = y * w;
+                for (let x = 1; x < w - 1; x++) {
+                    const p = (row + x) * 4;
+                    for (let c = 0; c < 3; c++) {
+                        const center = copy[p + c];
+                        const avg = (
+                            copy[p - 4 + c] + copy[p + 4 + c] +
+                            copy[p - w * 4 + c] + copy[p + w * 4 + c]
+                        ) * 0.25;
+                        const diff = center - avg;
+                        if (Math.abs(diff) > 3) {
+                            data[p + c] = clamp(center + diff * k, 0, 255) | 0;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    function cleanOuterBorderDebris(data, w, h) {
+        // Whiten tiny dark shadow strips or edge artifacts strictly touching the outer 2.2% frame
+        const bx = Math.max(4, Math.round(w * 0.022));
+        const by = Math.max(4, Math.round(h * 0.022));
+
+        // 1. Clean narrow dark border fringes touching edges via border flood-fill
+        const visited = new Uint8Array(w * h);
+        const queue = [];
+
+        function tryPush(x, y) {
+            const idx = y * w + x;
+            if (visited[idx]) return;
+            const p = idx * 4;
+            const lum = 0.299 * data[p] + 0.587 * data[p + 1] + 0.114 * data[p + 2];
+            if (lum < 238) {
+                visited[idx] = 1;
+                queue.push(idx);
+            }
+        }
+
+        for (let x = 0; x < w; x++) {
+            tryPush(x, 0);
+            tryPush(x, h - 1);
+        }
+        for (let y = 0; y < h; y++) {
+            tryPush(0, y);
+            tryPush(w - 1, y);
+        }
+
+        let head = 0;
+        const maxBorderDepthX = Math.round(w * 0.055);
+        const maxBorderDepthY = Math.round(h * 0.055);
+        while (head < queue.length) {
+            const idx = queue[head++];
+            const x = idx % w;
+            const y = (idx - x) / w;
+            const p = idx * 4;
+            data[p] = data[p + 1] = data[p + 2] = 255;
+
+            const nbs = [
+                [x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]
+            ];
+            for (let k = 0; k < 4; k++) {
+                const nx = nbs[k][0], ny = nbs[k][1];
+                if (nx < 0 || nx >= w || ny < 0 || ny >= h) continue;
+                const nearEdge = nx < maxBorderDepthX || nx >= w - maxBorderDepthX ||
+                                 ny < maxBorderDepthY || ny >= h - maxBorderDepthY;
+                if (!nearEdge) continue;
+                tryPush(nx, ny);
+            }
+        }
+
+        // 2. Hard-whiten the outermost 1.2% rim (protecting centered bottom page numbers)
+        const rimX = Math.max(2, Math.round(w * 0.012));
+        const rimY = Math.max(2, Math.round(h * 0.012));
+        for (let y = 0; y < h; y++) {
+            const isTopBot = y < rimY || y >= h - rimY;
+            for (let x = 0; x < w; x++) {
+                const isSide = x < rimX || x >= w - rimX;
+                if (!isTopBot && !isSide) continue;
+                // Protect centered bottom page number
+                if (y >= h - by && x > w * 0.42 && x < w * 0.58) continue;
+                const p = (y * w + x) * 4;
+                data[p] = data[p + 1] = data[p + 2] = 255;
+            }
+        }
+    }
+
+    // =========================================================================
+    // 7. WORKSPACE VIEW MANAGEMENT
+    // =========================================================================
+    function renderWorkspace() {
+        const grid = document.getElementById('pages-grid');
+        const badge = document.getElementById('workspace-count-badge');
+        badge.textContent = `${state.pages.length} trang`;
+
+        if (state.pages.length === 0) {
+            grid.innerHTML = `
+                <div class="col-span-2 bg-white rounded-2xl p-8 text-center border border-dashed border-slate-300 space-y-2">
+                    <p class="text-sm font-bold text-slate-600">Chưa có trang tài liệu nào</p>
+                    <p class="text-xs text-slate-400">Bấm "Chụp thêm" hoặc "Thêm ảnh" để bắt đầu</p>
+                </div>`;
+            return;
+        }
+
+        grid.innerHTML = state.pages.map((page, idx) => `
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                <div class="relative bg-slate-100 aspect-[3/4] flex items-center justify-center overflow-hidden cursor-pointer" onclick="openEditor(${idx}, 'crop')">
+                    <img src="${page.processedDataUrl}" alt="Trang ${idx + 1}" class="w-full h-full object-contain p-1">
+                    <span class="absolute top-2 left-2 px-2 py-0.5 rounded-lg bg-brand-800/90 text-white text-[11px] font-extrabold shadow">
+                        Trang ${idx + 1}
+                    </span>
+                    ${page.ocrText ? `<span class="absolute top-2 right-2 px-1.5 py-0.5 rounded-md bg-emerald-600 text-white text-[10px] font-bold">OCR</span>` : ''}
+                    <div class="absolute bottom-1.5 right-1.5 flex gap-1" onclick="event.stopPropagation()">
+                        <button type="button" onclick="rotatePageQuick(${idx}, -90)" class="w-7 h-7 rounded-lg bg-slate-900/75 text-white text-xs font-bold flex items-center justify-center active:scale-90" title="Xoay trái 90°">↺</button>
+                        <button type="button" onclick="rotatePageQuick(${idx}, 90)" class="w-7 h-7 rounded-lg bg-slate-900/75 text-white text-xs font-bold flex items-center justify-center active:scale-90" title="Xoay phải 90°">↻</button>
+                    </div>
+                </div>
+
+                <div class="p-2 grid grid-cols-3 gap-1 border-t border-slate-100 bg-slate-50/70">
+                    <button type="button" onclick="openEditor(${idx}, 'crop')" class="py-1.5 rounded-lg bg-brand-50 text-brand-800 text-[11px] font-bold active:scale-95 transition">Sửa</button>
+                    <button type="button" onclick="openOcrModal(${idx})" class="py-1.5 rounded-lg bg-emerald-50 text-emerald-800 text-[11px] font-bold active:scale-95 transition">OCR</button>
+                    <button type="button" onclick="deletePage(${idx})" class="py-1.5 rounded-lg bg-red-50 text-red-600 text-[11px] font-bold active:scale-95 transition">Xóa</button>
+                </div>
+
+                <div class="px-2 pb-2 flex items-center justify-between gap-1 bg-slate-50/70">
+                    <button type="button" onclick="movePage(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="flex-1 py-1 rounded-lg bg-white border border-slate-200 text-[10px] font-bold text-slate-600 disabled:opacity-35">◀ Lùi</button>
+                    <button type="button" onclick="movePage(${idx}, 1)" ${idx === state.pages.length - 1 ? 'disabled' : ''} class="flex-1 py-1 rounded-lg bg-white border border-slate-200 text-[10px] font-bold text-slate-600 disabled:opacity-35">Tiến ▶</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    async function rotatePageQuick(idx, deltaDeg) {
+        const page = state.pages[idx];
+        if (!page) return;
+        page.rotation = (((page.rotation || 0) + deltaDeg) % 360 + 360) % 360;
+        page.rectify = rotateRectifyParams(page.rectify, deltaDeg);
+        page.eraserStrokes = rotateNormalizedStrokes(page.eraserStrokes, deltaDeg);
+        const img = await loadImage(page.originalDataUrl);
+        page.processedDataUrl = await processPageImage(
+            img, page.corners, page.rotation, page.paperSize, page.filters, 1200, 0.93, page.cleanBorder, page.rectify, page.eraserStrokes
+        );
+        renderWorkspace();
+        showToast(`Đã xoay Trang ${idx + 1}`);
+    }
+
+    function movePage(idx, dir) {
+        const target = idx + dir;
+        if (target < 0 || target >= state.pages.length) return;
+        [state.pages[idx], state.pages[target]] = [state.pages[target], state.pages[idx]];
+        renderWorkspace();
+    }
+
+    function deletePage(idx) {
+        state.pages.splice(idx, 1);
+        updateHomeBanner();
+        renderWorkspace();
+        showToast('Đã xóa trang khỏi tài liệu');
+    }
+
+    async function refitAllPages() {
+        if (!state.pages.length) return;
+        showToast(`Đang tự bắt 4 góc & kéo thẳng ${state.pages.length} trang...`, 6000);
+        for (let i = 0; i < state.pages.length; i++) {
+            const p = state.pages[i];
+            const img = await loadImage(p.originalDataUrl);
+            p.corners = detectDocumentCorners(img, state.cameraOrientation);
+            const info = await computeTextRectification(img, p.corners, p.rotation, p.paperSize, p.filters, p.cleanBorder);
+            p.rectify = { skewAngle: info.skewAngle, keystoneV: info.keystoneV, keystoneH: info.keystoneH };
+            p.processedDataUrl = await processPageImage(
+                img, p.corners, p.rotation, p.paperSize, p.filters, 1200, 0.93, p.cleanBorder, p.rectify, p.eraserStrokes
+            );
+        }
+        renderWorkspace();
+        showToast('Đã tự fit 4 góc & kéo thẳng toàn bộ trang!');
+    }
+
+    // =========================================================================
+    // 8. PAGE EDITOR (4-CORNER LOUPE + RECTIFY + STAMP FILTER + ERASER)
+    // =========================================================================
+    async function openEditor(idx, initialTab = 'crop') {
+        const page = state.pages[idx];
+        if (!page) return;
+        state.editingPageIndex = idx;
+        document.getElementById('editor-title').textContent = `Chỉnh sửa Trang ${idx + 1}`;
+
+        editorState.img = await loadImage(page.originalDataUrl);
+        editorState.corners = page.corners.map(p => ({ x: p.x, y: p.y }));
+        editorState.rotation = page.rotation || 0;
+        editorState.paperSize = page.paperSize || 'a4';
+        editorState.cleanBorder = page.cleanBorder !== false;
+        editorState.rectify = {
+            skewAngle: page.rectify?.skewAngle || 0,
+            keystoneV: page.rectify?.keystoneV || 0,
+            keystoneH: page.rectify?.keystoneH || 0
+        };
+        editorState.filters = { ...DEFAULT_FILTERS, ...(page.filters || {}) };
+        editorState.eraserStrokes = (page.eraserStrokes || []).map(s => ({
+            sizeNorm: s.sizeNorm,
+            points: s.points.map(pt => ({ x: pt.x, y: pt.y }))
+        }));
+        editorState.activeHandle = null;
+
+        document.getElementById('toggle-clean-border').checked = editorState.cleanBorder;
+        syncPaperButtonsUI();
+        syncRectifySlidersUI();
+        syncFilterSlidersUI();
+        setEraserBrush(editorState.eraserBrush);
+
+        navigateTo('editor');
+        switchEditorTab(initialTab);
+    }
+
+    function switchEditorTab(tab) {
+        state.editorTab = tab;
+        const tabs = ['crop', 'rectify', 'filter', 'eraser'];
+        tabs.forEach(t => {
+            const btn = document.getElementById(`tab-${t}-btn`);
+            const ctrl = document.getElementById(`editor-${t}-controls`);
+            if (btn) {
+                btn.className = t === tab
+                    ? 'py-2 px-1 rounded-xl text-[11px] font-bold transition bg-brand-800 text-white'
+                    : 'py-2 px-1 rounded-xl text-[11px] font-bold transition bg-slate-100 text-slate-600';
+            }
+            if (ctrl) ctrl.classList.toggle('hidden', t !== tab);
+        });
+
+        document.getElementById('crop-canvas').classList.toggle('hidden', tab !== 'crop');
+        document.getElementById('rectify-canvas').classList.toggle('hidden', tab !== 'rectify');
+        document.getElementById('preview-canvas').classList.toggle('hidden', tab !== 'filter');
+        document.getElementById('eraser-canvas').classList.toggle('hidden', tab !== 'eraser');
+
+        if (tab === 'crop') drawCropCanvas();
+        else if (tab === 'rectify') updateRectifyPreview();
+        else if (tab === 'filter') updateFilterPreview();
+        else if (tab === 'eraser') prepareEraserCanvas();
+    }
+
+    function drawCropCanvas() {
+        const canvas = document.getElementById('crop-canvas');
+        const img = editorState.img;
+        if (!canvas || !img) return;
+
+        const maxSide = 680;
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const cw = Math.round(img.width * scale);
+        const ch = Math.round(img.height * scale);
+        canvas.width = cw;
+        canvas.height = ch;
+
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, cw, ch);
+        ctx.drawImage(img, 0, 0, cw, ch);
+
+        const pts = editorState.corners.map(p => ({ x: p.x * cw, y: p.y * ch }));
+
+        // Darken outside crop quad
+        ctx.save();
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+        ctx.beginPath();
+        ctx.rect(0, 0, cw, ch);
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 3; i >= 0; i--) ctx.lineTo(pts[i].x, pts[i].y);
+        ctx.closePath();
+        ctx.fill('evenodd');
+
+        // Quad outline
+        ctx.strokeStyle = '#38BDF8';
+        ctx.lineWidth = Math.max(2.5, cw * 0.005);
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < 4; i++) ctx.lineTo(pts[i].x, pts[i].y);
+        ctx.closePath();
+        ctx.stroke();
+
+        // 4 Edge midpoint drag bars
+        for (let i = 0; i < 4; i++) {
+            const a = pts[i], b = pts[(i + 1) % 4];
+            const mx = (a.x + b.x) * 0.5;
+            const my = (a.y + b.y) * 0.5;
+            const ang = Math.atan2(b.y - a.y, b.x - a.x);
+            const barLen = Math.max(18, cw * 0.045);
+            ctx.save();
+            ctx.translate(mx, my);
+            ctx.rotate(ang);
+            ctx.fillStyle = '#0F4C81';
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(-barLen * 0.5, -5, barLen, 10, 5);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        // 4 Corner circles
+        const r = Math.max(11, cw * 0.024);
+        pts.forEach((pt, idx) => {
+            const isActive = editorState.activeHandle?.type === 'corner' && editorState.activeHandle.index === idx;
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, isActive ? r * 1.25 : r, 0, Math.PI * 2);
+            ctx.fillStyle = isActive ? '#10B981' : '#0EA5E9';
+            ctx.fill();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.stroke();
+        });
+
+        // Precision zoom magnifier loupe while dragging a corner
+        if (editorState.activeHandle?.type === 'corner') {
+            const idx = editorState.activeHandle.index;
+            const cNorm = editorState.corners[idx];
+            const loupeR = Math.max(46, Math.min(72, cw * 0.14));
+            const lx = cNorm.x < 0.5 ? cw - loupeR - 14 : loupeR + 14;
+            const ly = loupeR + 14;
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(lx, ly, loupeR, 0, Math.PI * 2);
+            ctx.clip();
+
+            const zoom = 2.6;
+            const srcW = (loupeR * 2) / (scale * zoom);
+            const srcH = (loupeR * 2) / (scale * zoom);
+            const sx = cNorm.x * img.width - srcW * 0.5;
+            const sy = cNorm.y * img.height - srcH * 0.5;
+            ctx.fillStyle = '#0F172A';
+            ctx.fillRect(lx - loupeR, ly - loupeR, loupeR * 2, loupeR * 2);
+            ctx.drawImage(img, sx, sy, srcW, srcH, lx - loupeR, ly - loupeR, loupeR * 2, loupeR * 2);
+
+            // Red precision crosshair inside loupe
+            ctx.strokeStyle = '#EF4444';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(lx - 14, ly); ctx.lineTo(lx + 14, ly);
+            ctx.moveTo(lx, ly - 14); ctx.lineTo(lx, ly + 14);
+            ctx.stroke();
+            ctx.restore();
+
+            ctx.beginPath();
+            ctx.arc(lx, ly, loupeR, 0, Math.PI * 2);
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.stroke();
+        }
+        ctx.restore();
+    }
+
+    function initCropCanvasEvents() {
+        const canvas = document.getElementById('crop-canvas');
+        if (!canvas) return;
+
+        function getNormPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: clamp((e.clientX - rect.left) / rect.width, 0.005, 0.995),
+                y: clamp((e.clientY - rect.top) / rect.height, 0.005, 0.995)
+            };
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+            if (!editorState.corners) return;
+            e.preventDefault();
+            canvas.setPointerCapture(e.pointerId);
+            const pos = getNormPos(e);
+            editorState.pointerPos = pos;
+
+            // Check 4 corners first
+            let bestCorner = -1, bestDist = 0.095;
+            editorState.corners.forEach((p, idx) => {
+                const d = Math.hypot(p.x - pos.x, p.y - pos.y);
+                if (d < bestDist) {
+                    bestDist = d;
+                    bestCorner = idx;
+                }
+            });
+            if (bestCorner >= 0) {
+                editorState.activeHandle = { type: 'corner', index: bestCorner };
+                drawCropCanvas();
+                return;
+            }
+
+            // Check 4 edge midpoints
+            let bestEdge = -1, bestEdgeDist = 0.095;
+            for (let i = 0; i < 4; i++) {
+                const a = editorState.corners[i], b = editorState.corners[(i + 1) % 4];
+                const mx = (a.x + b.x) * 0.5, my = (a.y + b.y) * 0.5;
+                const d = Math.hypot(mx - pos.x, my - pos.y);
+                if (d < bestEdgeDist) {
+                    bestEdgeDist = d;
+                    bestEdge = i;
+                }
+            }
+            if (bestEdge >= 0) {
+                editorState.activeHandle = { type: 'edge', index: bestEdge };
+                drawCropCanvas();
+            }
+        });
+
+        canvas.addEventListener('pointermove', (e) => {
+            if (!editorState.activeHandle) return;
+            e.preventDefault();
+            const pos = getNormPos(e);
+            if (editorState.activeHandle.type === 'corner') {
+                editorState.corners[editorState.activeHandle.index] = pos;
+            } else if (editorState.activeHandle.type === 'edge') {
+                const dx = pos.x - editorState.pointerPos.x;
+                const dy = pos.y - editorState.pointerPos.y;
+                const i1 = editorState.activeHandle.index;
+                const i2 = (i1 + 1) % 4;
+                editorState.corners[i1] = {
+                    x: clamp(editorState.corners[i1].x + dx, 0.005, 0.995),
+                    y: clamp(editorState.corners[i1].y + dy, 0.005, 0.995)
+                };
+                editorState.corners[i2] = {
+                    x: clamp(editorState.corners[i2].x + dx, 0.005, 0.995),
+                    y: clamp(editorState.corners[i2].y + dy, 0.005, 0.995)
+                };
+            }
+            editorState.pointerPos = pos;
+            drawCropCanvas();
+        });
+
+        const endDrag = () => {
+            if (!editorState.activeHandle) return;
+            editorState.activeHandle = null;
+            drawCropCanvas();
+        };
+        canvas.addEventListener('pointerup', endDrag);
+        canvas.addEventListener('pointercancel', endDrag);
+    }
+
+    function autoDetectCurrentCorners() {
+        if (!editorState.img) return;
+        editorState.corners = detectDocumentCorners(editorState.img, state.cameraOrientation);
+        drawCropCanvas();
+        showToast('Đã tự nhận diện lại 4 góc giấy');
+    }
+
+    function resetFullCorners() {
+        editorState.corners = [
+            { x: 0.015, y: 0.015 },
+            { x: 0.985, y: 0.015 },
+            { x: 0.985, y: 0.985 },
+            { x: 0.015, y: 0.985 }
+        ];
+        drawCropCanvas();
+        showToast('Đã mở rộng toàn khung ảnh');
+    }
+
+    function rotateEditorImage(deltaDeg) {
+        editorState.rotation = (((editorState.rotation || 0) + deltaDeg) % 360 + 360) % 360;
+        editorState.rectify = rotateRectifyParams(editorState.rectify, deltaDeg);
+        editorState.eraserStrokes = rotateNormalizedStrokes(editorState.eraserStrokes, deltaDeg);
+        syncRectifySlidersUI();
+        if (state.editorTab === 'rectify') updateRectifyPreview();
+        else if (state.editorTab === 'filter') updateFilterPreview();
+        else if (state.editorTab === 'eraser') prepareEraserCanvas();
+        else showToast(`Đã xoay trang ${deltaDeg > 0 ? 'phải' : 'trái'} 90°`);
+    }
+
+    function setEditorPaper(paper) {
+        editorState.paperSize = paper;
+        syncPaperButtonsUI();
+        if (state.editorTab === 'rectify') updateRectifyPreview();
+        else if (state.editorTab === 'filter') updateFilterPreview();
+    }
+
+    function syncPaperButtonsUI() {
+        document.querySelectorAll('.paper-btn').forEach(btn => {
+            const active = btn.dataset.paper === editorState.paperSize;
+            btn.className = active
+                ? 'paper-btn py-2 rounded-xl text-[11px] font-bold border bg-brand-800 text-white border-brand-800'
+                : 'paper-btn py-2 rounded-xl text-[11px] font-semibold border bg-white text-slate-600 border-slate-200';
+        });
+    }
+
+    function onCleanBorderChange() {
+        editorState.cleanBorder = document.getElementById('toggle-clean-border').checked;
+        if (state.editorTab === 'rectify') updateRectifyPreview();
+        else if (state.editorTab === 'filter') updateFilterPreview();
+    }
+
+    // --- Tab 2: Rectify ---
+    function syncRectifySlidersUI() {
+        const sAng = document.getElementById('slider-fine-angle');
+        const sKv = document.getElementById('slider-keystone-v');
+        const sKh = document.getElementById('slider-keystone-h');
+        sAng.value = editorState.rectify.skewAngle || 0;
+        sKv.value = Math.round((editorState.rectify.keystoneV || 0) * 100 * 2) / 2;
+        sKh.value = Math.round((editorState.rectify.keystoneH || 0) * 100 * 2) / 2;
+        document.getElementById('val-fine-angle').textContent = `${sAng.value}°`;
+        document.getElementById('val-keystone-v').textContent = `${sKv.value}%`;
+        document.getElementById('val-keystone-h').textContent = `${sKh.value}%`;
+    }
+
+    function onRectifySliderChange() {
+        editorState.rectify.skewAngle = parseFloat(document.getElementById('slider-fine-angle').value) || 0;
+        editorState.rectify.keystoneV = (parseFloat(document.getElementById('slider-keystone-v').value) || 0) / 100;
+        editorState.rectify.keystoneH = (parseFloat(document.getElementById('slider-keystone-h').value) || 0) / 100;
+        document.getElementById('val-fine-angle').textContent = `${editorState.rectify.skewAngle}°`;
+        document.getElementById('val-keystone-v').textContent = `${Math.round(editorState.rectify.keystoneV * 1000) / 10}%`;
+        document.getElementById('val-keystone-h').textContent = `${Math.round(editorState.rectify.keystoneH * 1000) / 10}%`;
+
+        if (editorState.previewTimer) clearTimeout(editorState.previewTimer);
+        editorState.previewTimer = setTimeout(updateRectifyPreview, 90);
+    }
+
+    async function autoStraightenCurrentPage() {
+        if (!editorState.img) return;
+        const proc = document.getElementById('editor-processing');
+        proc.classList.remove('hidden');
+        try {
+            const info = await computeTextRectification(
+                editorState.img, editorState.corners, editorState.rotation, editorState.paperSize, editorState.filters, editorState.cleanBorder
+            );
+            editorState.rectify = {
+                skewAngle: info.skewAngle,
+                keystoneV: info.keystoneV,
+                keystoneH: info.keystoneH
+            };
+            syncRectifySlidersUI();
+            await updateRectifyPreview();
+            showToast(`Đã căn thẳng: xoay ${info.skewAngle}°, kéo dãn dọc ${Math.round(info.keystoneV * 100)}%`);
+        } finally {
+            proc.classList.add('hidden');
+        }
+    }
+
+    function resetRectifyParams() {
+        editorState.rectify = { skewAngle: 0, keystoneV: 0, keystoneH: 0 };
+        syncRectifySlidersUI();
+        updateRectifyPreview();
+    }
+
+    async function updateRectifyPreview() {
+        if (!editorState.img) return;
+        const canvas = document.getElementById('rectify-canvas');
+        const url = await processPageImage(
+            editorState.img, editorState.corners, editorState.rotation, editorState.paperSize,
+            editorState.filters, 640, 0.9, editorState.cleanBorder, editorState.rectify, editorState.eraserStrokes
+        );
+        const pImg = await loadImage(url);
+        canvas.width = pImg.width;
+        canvas.height = pImg.height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(pImg, 0, 0);
+
+        if (document.getElementById('toggle-rectify-grid').checked) {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(16, 185, 129, 0.55)';
+            ctx.lineWidth = 1.2;
+            ctx.setLineDash([6, 4]);
+            for (let i = 1; i <= 7; i++) {
+                const y = (canvas.height * i) / 8;
+                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+            }
+            for (let i = 1; i <= 3; i++) {
+                const x = (canvas.width * i) / 4;
+                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+            }
+            ctx.restore();
+        }
+    }
+
+    // --- Tab 3: Stamp-Preserving Filter ---
+    function syncFilterSlidersUI() {
+        document.getElementById('slider-shadow').value = editorState.filters.shadow;
+        document.getElementById('slider-textdark').value = editorState.filters.textDark;
+        document.getElementById('slider-stamp').value = editorState.filters.stampBoost;
+        document.getElementById('slider-sharpen').value = editorState.filters.sharpen;
+        document.getElementById('val-shadow').textContent = `${editorState.filters.shadow}%`;
+        document.getElementById('val-textdark').textContent = `${editorState.filters.textDark}%`;
+        document.getElementById('val-stamp').textContent = `${editorState.filters.stampBoost}%`;
+        document.getElementById('val-sharpen').textContent = `${editorState.filters.sharpen}%`;
+
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+            const active = btn.dataset.preset === editorState.filters.preset;
+            btn.className = active
+                ? 'preset-btn py-2 px-1 rounded-xl text-[11px] font-bold border bg-brand-800 text-white border-brand-800'
+                : 'preset-btn py-2 px-1 rounded-xl text-[11px] font-semibold border bg-white text-slate-600 border-slate-200';
+        });
+    }
+
+    function applyFilterPreset(preset) {
+        if (preset === 'stamp') {
+            editorState.filters = { preset: 'stamp', shadow: 70, textDark: 45, stampBoost: 65, sharpen: 45 };
+        } else if (preset === 'soft_color') {
+            editorState.filters = { preset: 'soft_color', shadow: 45, textDark: 20, stampBoost: 35, sharpen: 25 };
+        } else if (preset === 'bw') {
+            editorState.filters = { preset: 'bw', shadow: 80, textDark: 65, stampBoost: 0, sharpen: 55 };
+        } else {
+            editorState.filters = { preset: 'original', shadow: 0, textDark: 0, stampBoost: 0, sharpen: 0 };
+        }
+        syncFilterSlidersUI();
+        updateFilterPreview();
+    }
+
+    function debouncedUpdatePreview() {
+        editorState.filters.shadow = parseInt(document.getElementById('slider-shadow').value, 10);
+        editorState.filters.textDark = parseInt(document.getElementById('slider-textdark').value, 10);
+        editorState.filters.stampBoost = parseInt(document.getElementById('slider-stamp').value, 10);
+        editorState.filters.sharpen = parseInt(document.getElementById('slider-sharpen').value, 10);
+        syncFilterSlidersUI();
+
+        if (editorState.previewTimer) clearTimeout(editorState.previewTimer);
+        editorState.previewTimer = setTimeout(updateFilterPreview, 100);
+    }
+
+    async function updateFilterPreview() {
+        if (!editorState.img) return;
+        const canvas = document.getElementById('preview-canvas');
+        const url = await processPageImage(
+            editorState.img, editorState.corners, editorState.rotation, editorState.paperSize,
+            editorState.filters, 640, 0.9, editorState.cleanBorder, editorState.rectify, editorState.eraserStrokes
+        );
+        const pImg = await loadImage(url);
+        canvas.width = pImg.width;
+        canvas.height = pImg.height;
+        canvas.getContext('2d').drawImage(pImg, 0, 0);
+    }
+
+    async function applyFilterToAllPages() {
+        const proc = document.getElementById('editor-processing');
+        proc.classList.remove('hidden');
+        try {
+            const f = { ...editorState.filters };
+            for (let i = 0; i < state.pages.length; i++) {
+                const p = state.pages[i];
+                p.filters = { ...f };
+                const img = await loadImage(p.originalDataUrl);
+                p.processedDataUrl = await processPageImage(
+                    img, p.corners, p.rotation, p.paperSize, p.filters, 1200, 0.93, p.cleanBorder, p.rectify, p.eraserStrokes
+                );
+            }
+            showToast(`Đã áp dụng bộ lọc cho toàn bộ ${state.pages.length} trang!`);
+        } finally {
+            proc.classList.add('hidden');
+        }
+    }
+
+    // --- Tab 4: Manual Whiteout Eraser ---
+    async function prepareEraserCanvas() {
+        if (!editorState.img) return;
+        const baseUrl = await processPageImage(
+            editorState.img, editorState.corners, editorState.rotation, editorState.paperSize,
+            editorState.filters, 720, 0.92, editorState.cleanBorder, editorState.rectify, []
+        );
+        const baseImg = await loadImage(baseUrl);
+        const baseC = document.createElement('canvas');
+        baseC.width = baseImg.width;
+        baseC.height = baseImg.height;
+        baseC.getContext('2d').drawImage(baseImg, 0, 0);
+        editorState.eraserBaseCanvas = baseC;
+        redrawEraserCanvas();
+    }
+
+    function redrawEraserCanvas() {
+        const canvas = document.getElementById('eraser-canvas');
+        const base = editorState.eraserBaseCanvas;
+        if (!canvas || !base) return;
+
+        canvas.width = base.width;
+        canvas.height = base.height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(base, 0, 0);
+
+        ctx.save();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.fillStyle = '#FFFFFF';
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        const minSide = Math.min(canvas.width, canvas.height);
+
+        editorState.eraserStrokes.forEach(stroke => {
+            if (!stroke.points.length) return;
+            const r = Math.max(4, stroke.sizeNorm * minSide);
+            ctx.lineWidth = r * 2;
+            if (stroke.points.length === 1) {
+                ctx.beginPath();
+                ctx.arc(stroke.points[0].x * canvas.width, stroke.points[0].y * canvas.height, r, 0, Math.PI * 2);
+                ctx.fill();
+            } else {
+                ctx.beginPath();
+                ctx.moveTo(stroke.points[0].x * canvas.width, stroke.points[0].y * canvas.height);
+                for (let i = 1; i < stroke.points.length; i++) {
+                    ctx.lineTo(stroke.points[i].x * canvas.width, stroke.points[i].y * canvas.height);
+                }
+                ctx.stroke();
+            }
+        });
+        ctx.restore();
+    }
+
+    function initEraserCanvasEvents() {
+        const canvas = document.getElementById('eraser-canvas');
+        if (!canvas) return;
+
+        function getPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: clamp((e.clientX - rect.left) / rect.width, 0, 1),
+                y: clamp((e.clientY - rect.top) / rect.height, 0, 1)
+            };
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            canvas.setPointerCapture(e.pointerId);
+            editorState.isErasing = true;
+            editorState.currentStroke = { sizeNorm: editorState.eraserBrush, points: [getPos(e)] };
+            editorState.eraserStrokes.push(editorState.currentStroke);
+            redrawEraserCanvas();
+        });
+
+        canvas.addEventListener('pointermove', (e) => {
+            if (!editorState.isErasing || !editorState.currentStroke) return;
+            e.preventDefault();
+            editorState.currentStroke.points.push(getPos(e));
+            redrawEraserCanvas();
+        });
+
+        const endErase = () => {
+            editorState.isErasing = false;
+            editorState.currentStroke = null;
+        };
+        canvas.addEventListener('pointerup', endErase);
+        canvas.addEventListener('pointercancel', endErase);
+    }
+
+    function setEraserBrush(sizeNorm) {
+        editorState.eraserBrush = sizeNorm;
+        document.querySelectorAll('.brush-btn').forEach(btn => {
+            const active = Math.abs(parseFloat(btn.dataset.brush) - sizeNorm) < 0.001;
+            btn.className = active
+                ? 'brush-btn py-2 rounded-xl text-xs font-bold border border-brand-800 bg-brand-800 text-white'
+                : 'brush-btn py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-700';
+        });
+    }
+
+    function undoEraserStroke() {
+        if (!editorState.eraserStrokes.length) return;
+        editorState.eraserStrokes.pop();
+        redrawEraserCanvas();
+    }
+
+    function clearEraserStrokes() {
+        editorState.eraserStrokes = [];
+        redrawEraserCanvas();
+    }
+
+    async function saveEditorChanges() {
+        const page = state.pages[state.editingPageIndex];
+        if (!page || !editorState.img) return;
+
+        const proc = document.getElementById('editor-processing');
+        proc.classList.remove('hidden');
+        try {
+            page.corners = editorState.corners.map(p => ({ x: p.x, y: p.y }));
+            page.rotation = editorState.rotation;
+            page.paperSize = editorState.paperSize;
+            page.cleanBorder = editorState.cleanBorder;
+            page.rectify = { ...editorState.rectify };
+            page.filters = { ...editorState.filters };
+            page.eraserStrokes = editorState.eraserStrokes.map(s => ({
+                sizeNorm: s.sizeNorm,
+                points: s.points.map(pt => ({ x: pt.x, y: pt.y }))
+            }));
+
+            page.processedDataUrl = await processPageImage(
+                editorState.img, page.corners, page.rotation, page.paperSize,
+                page.filters, 1200, 0.93, page.cleanBorder, page.rectify, page.eraserStrokes
+            );
+
+            navigateTo('workspace');
+            showToast(`Đã lưu chỉnh sửa Trang ${state.editingPageIndex + 1}`);
+        } finally {
+            proc.classList.add('hidden');
+        }
+    }
+
+    // =========================================================================
+    // 9. VIETNAMESE OCR (TESSERACT.JS CLIENT-SIDE)
+    // =========================================================================
+    async function openOcrModal(target) {
+        if (!state.pages.length) {
+            showToast('Chưa có trang tài liệu để quét OCR');
+            return;
+        }
+        state.ocrTarget = target;
+        const modal = document.getElementById('ocr-modal');
+        const loading = document.getElementById('ocr-loading');
+        const loadingText = document.getElementById('ocr-loading-text');
+        const content = document.getElementById('ocr-content-area');
+        const textarea = document.getElementById('ocr-textarea');
+
+        modal.classList.remove('hidden');
+        loading.classList.remove('hidden');
+        content.classList.add('hidden');
+
+        try {
+            if (typeof Tesseract === 'undefined') {
+                throw new Error('Thư viện OCR đang tải, vui lòng thử lại sau 2 giây');
+            }
+
+            const indices = target === 'all'
+                ? state.pages.map((_, i) => i)
+                : [target];
+
+            const results = [];
+            for (let k = 0; k < indices.length; k++) {
+                const idx = indices[k];
+                const page = state.pages[idx];
+                loadingText.textContent = `Đang nhận diện Trang ${idx + 1}/${state.pages.length}...`;
+
+                const { data } = await Tesseract.recognize(page.processedDataUrl, 'vie', {
+                    logger: (m) => {
+                        if (m.status === 'recognizing text') {
+                            loadingText.textContent = `Đang đọc chữ Trang ${idx + 1} (${Math.round((m.progress || 0) * 100)}%)...`;
+                        }
+                    }
+                });
+                const cleanText = (data.text || '').trim();
+                page.ocrText = cleanText;
+                results.push(indices.length > 1 ? `--- TRANG ${idx + 1} ---\n${cleanText}` : cleanText);
+            }
+
+            textarea.value = results.join('\n\n');
+            loading.classList.add('hidden');
+            content.classList.remove('hidden');
+            renderWorkspace();
+        } catch (err) {
+            loading.classList.add('hidden');
+            content.classList.remove('hidden');
+            textarea.value = `Không thể chạy OCR tự động: ${err.message}\nBạn có thể nhập hoặc dán nội dung thủ công tại đây.`;
+        }
+    }
+
+    function closeOcrModal() {
+        document.getElementById('ocr-modal').classList.add('hidden');
+    }
+
+    async function copyOcrText() {
+        const text = document.getElementById('ocr-textarea').value;
+        try {
+            await navigator.clipboard.writeText(text);
+            showToast('Đã sao chép văn bản OCR!');
+        } catch (_) {
+            showToast('Không thể truy cập clipboard tự động');
+        }
+    }
+
+    function downloadOcrTxt() {
+        const text = document.getElementById('ocr-textarea').value;
+        const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+        triggerBrowserDownload(blob, `OCR_BanQLDA_${getTimestamp()}.txt`);
+        showToast('Đã tải tệp văn bản .txt');
+    }
+
+    function saveOcrEdits() {
+        const text = document.getElementById('ocr-textarea').value;
+        if (typeof state.ocrTarget === 'number' && state.pages[state.ocrTarget]) {
+            state.pages[state.ocrTarget].ocrText = text;
+        } else if (state.pages.length > 0) {
+            state.pages[0].ocrText = text;
+        }
+        renderWorkspace();
+        closeOcrModal();
+        showToast('Đã lưu nội dung OCR');
+    }
+
+    // =========================================================================
+    // 10. EXPORT PDF (DPI, ROTATION, PAGE SPLIT, AUTO GOOGLE DRIVE)
+    // =========================================================================
+    function openExportView() {
+        if (!state.pages.length) {
+            showToast('Chưa có trang tài liệu nào để xuất PDF');
+            return;
+        }
+        const filenameInput = document.getElementById('export-filename');
+        if (!filenameInput.value.trim()) {
+            filenameInput.value = `Scan_BanQLDA_${getTimestamp()}`;
+        }
+        document.getElementById('range-from').max = state.pages.length;
+        document.getElementById('range-to').max = state.pages.length;
+        document.getElementById('range-to').value = state.pages.length;
+        document.getElementById('split-ranges-input').value = `1-${state.pages.length}`;
+        document.getElementById('export-result-box').classList.add('hidden');
+        document.getElementById('export-drive-subtitle').textContent = `Thư mục: ${state.drive.folderName}`;
+
+        selectDpi(state.exportDpi);
+        setExportRotation(state.exportRotation);
+        setExportOrientMode(state.exportOrientMode);
+        renderExportPagesStrip();
+        updateSplitPreview();
+        navigateTo('export');
+    }
+
+    function prependFilename(prefix) {
+        const input = document.getElementById('export-filename');
+        const cleaned = input.value.replace(/^(CongVan_|HoSo_|BienBan_|ToTrinh_)/, '');
+        input.value = prefix + cleaned;
+    }
+
+    function selectDpi(dpi) {
+        state.exportDpi = dpi;
+        document.querySelectorAll('.dpi-btn').forEach(btn => {
+            const active = parseInt(btn.dataset.dpi, 10) === dpi;
+            btn.className = active
+                ? 'dpi-btn p-2.5 rounded-xl border text-left transition border-brand-600 bg-brand-50 ring-1 ring-brand-600'
+                : 'dpi-btn p-2.5 rounded-xl border text-left transition border-slate-200 bg-white';
+        });
+        const mbPerPage = { 150: 0.25, 200: 0.45, 300: 0.85, 600: 2.1 }[dpi] || 0.45;
+        const est = Math.max(0.1, state.pages.length * mbPerPage).toFixed(1);
+        document.getElementById('est-size-badge').textContent = `Ước tính: ~${est} MB`;
+    }
+
+    function setExportRotation(deg) {
+        state.exportRotation = deg;
+        document.querySelectorAll('.exprot-btn').forEach(btn => {
+            const active = parseInt(btn.dataset.exprot, 10) === deg;
+            btn.className = active
+                ? 'exprot-btn py-2 px-1 rounded-xl text-[11px] font-bold border border-brand-600 bg-brand-50 text-brand-900'
+                : 'exprot-btn py-2 px-1 rounded-xl text-[11px] font-semibold border border-slate-200 bg-white text-slate-600';
+        });
+        renderExportPagesStrip();
+    }
+
+    function setExportOrientMode(mode) {
+        state.exportOrientMode = mode;
+        document.querySelectorAll('.exporient-btn').forEach(btn => {
+            const active = btn.dataset.orient === mode;
+            btn.className = active
+                ? 'exporient-btn py-2 px-1 rounded-xl text-[11px] font-bold border border-brand-600 bg-brand-50 text-brand-900'
+                : 'exporient-btn py-2 px-1 rounded-xl text-[11px] font-semibold border border-slate-200 bg-white text-slate-600';
+        });
+    }
+
+    function renderExportPagesStrip() {
+        const strip = document.getElementById('export-pages-strip');
+        if (!strip) return;
+        strip.innerHTML = state.pages.map((p, idx) => `
+            <div class="w-20 shrink-0 bg-slate-50 border border-slate-200 rounded-xl p-1.5 flex flex-col items-center gap-1">
+                <div class="w-full aspect-[3/4] bg-white rounded-lg overflow-hidden flex items-center justify-center border border-slate-100">
+                    <img src="${p.processedDataUrl}" alt="Trang ${idx + 1}" class="max-w-full max-h-full object-contain transition-transform"
+                         style="transform: rotate(${state.exportRotation}deg)">
+                </div>
+                <span class="text-[10px] font-bold text-slate-600">Tr. ${idx + 1}</span>
+                <div class="grid grid-cols-2 gap-1 w-full">
+                    <button type="button" onclick="rotateExportPage(${idx}, -90)" class="py-0.5 rounded bg-white border border-slate-200 text-[11px] font-bold text-slate-700 active:scale-90">↺</button>
+                    <button type="button" onclick="rotateExportPage(${idx}, 90)" class="py-0.5 rounded bg-white border border-slate-200 text-[11px] font-bold text-slate-700 active:scale-90">↻</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    async function rotateExportPage(idx, deltaDeg) {
+        await rotatePageQuick(idx, deltaDeg);
+        renderExportPagesStrip();
+    }
+
+    async function autoFixSidewaysPages() {
+        showToast('Đang kiểm tra chiều chữ từng trang...', 3000);
+        let fixed = 0;
+        for (let i = 0; i < state.pages.length; i++) {
+            const p = state.pages[i];
+            const img = await loadImage(p.processedDataUrl);
+            const c = document.createElement('canvas');
+            const scale = Math.min(1, 480 / Math.max(img.width, img.height));
+            c.width = Math.round(img.width * scale);
+            c.height = Math.round(img.height * scale);
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            const info = analyzeTextGeometryFromCanvas(c);
+            if (info.isSideways) {
+                await rotatePageQuick(i, 90);
+                fixed++;
+            }
+        }
+        renderExportPagesStrip();
+        showToast(fixed > 0 ? `Đã tự dựng lại ${fixed} trang bị xoay ngang!` : 'Tất cả trang đã đúng chiều chữ!');
+    }
+
+    function setSplitMode(mode) {
+        state.splitMode = mode;
+        const singleBtn = document.getElementById('split-mode-single');
+        const splitBtn = document.getElementById('split-mode-split');
+        const controls = document.getElementById('split-controls');
+
+        if (mode === 'single') {
+            singleBtn.className = 'py-2.5 px-2 rounded-xl text-xs font-bold border border-brand-600 bg-brand-50 text-brand-900';
+            splitBtn.className = 'py-2.5 px-2 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-600';
+            controls.classList.add('hidden');
+        } else {
+            splitBtn.className = 'py-2.5 px-2 rounded-xl text-xs font-bold border border-brand-600 bg-brand-50 text-brand-900';
+            singleBtn.className = 'py-2.5 px-2 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-600';
+            controls.classList.remove('hidden');
+            updateSplitPreview();
+        }
+    }
+
+    function addRangeToInput() {
+        const from = clamp(parseInt(document.getElementById('range-from').value, 10) || 1, 1, state.pages.length);
+        const to = clamp(parseInt(document.getElementById('range-to').value, 10) || from, from, state.pages.length);
+        const input = document.getElementById('split-ranges-input');
+        const token = from === to ? `${from}` : `${from}-${to}`;
+        input.value = input.value.trim() ? `${input.value.trim()}, ${token}` : token;
+        updateSplitPreview();
+    }
+
+    function parseSplitRanges(raw, maxPages) {
+        const chunks = raw.split(',').map(s => s.trim()).filter(Boolean);
+        const parsed = [];
+        chunks.forEach(chunk => {
+            const m = chunk.match(/^(\d+)\s*(?:-\s*(\d+))?$/);
+            if (!m) return;
+            let a = clamp(parseInt(m[1], 10), 1, maxPages);
+            let b = m[2] ? clamp(parseInt(m[2], 10), 1, maxPages) : a;
+            if (a > b) [a, b] = [b, a];
+            const idxs = [];
+            for (let p = a; p <= b; p++) idxs.push(p - 1);
+            parsed.push({ label: a === b ? `p${a}` : `p${a}-${b}`, pageIndices: idxs });
+        });
+        return parsed;
+    }
+
+    function updateSplitPreview() {
+        const list = document.getElementById('split-preview-list');
+        const baseName = (document.getElementById('export-filename').value.trim() || 'Scan_BanQLDA').replace(/\.pdf$/i, '');
+        const ranges = parseSplitRanges(document.getElementById('split-ranges-input').value, state.pages.length);
+        if (!ranges.length) {
+            list.innerHTML = `<p class="text-red-600 font-semibold">Khoảng trang chưa hợp lệ (tổng ${state.pages.length} trang)</p>`;
+            return;
+        }
+        list.innerHTML = ranges.map((r, i) => `
+            <div class="flex items-center justify-between text-slate-700">
+                <span class="font-bold truncate">${i + 1}. ${baseName}_${r.label}.pdf</span>
+                <span class="text-slate-500 shrink-0">${r.pageIndices.length} trang</span>
+            </div>
+        `).join('');
+    }
+
+    async function executePdfExport() {
+        if (!state.pages.length) return;
+        const btn = document.getElementById('btn-execute-export');
+        btn.disabled = true;
+        btn.innerHTML = `<div class="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin"></div><span>Đang tạo PDF (${state.exportDpi} DPI)...</span>`;
+
+        try {
+            const { jsPDF } = window.jspdf;
+            const baseName = (document.getElementById('export-filename').value.trim() || `Scan_BanQLDA_${getTimestamp()}`).replace(/\.pdf$/i, '');
+            const paperFormat = document.getElementById('export-paper-format').value;
+            const includeOcr = document.getElementById('toggle-include-ocr').checked;
+            const autoDrive = document.getElementById('toggle-auto-drive').checked;
+
+            const dpiPixels = { 150: 1240, 200: 1654, 300: 2480, 600: 3508 }[state.exportDpi] || 1654;
+            const jpegQuality = state.exportDpi >= 300 ? 0.94 : 0.90;
+
+            const groups = state.splitMode === 'split'
+                ? parseSplitRanges(document.getElementById('split-ranges-input').value, state.pages.length)
+                : [{ label: '', pageIndices: state.pages.map((_, i) => i) }];
+
+            if (!groups.length) {
+                showToast('Vui lòng nhập khoảng trang hợp lệ!');
+                return;
+            }
+
+            state.lastExportedBlobs = [];
+            const detailsLines = [];
+
+            for (const grp of groups) {
+                const filename = grp.label ? `${baseName}_${grp.label}.pdf` : `${baseName}.pdf`;
+                let doc = null;
+
+                for (let k = 0; k < grp.pageIndices.length; k++) {
+                    const p = state.pages[grp.pageIndices[k]];
+                    const origImg = await loadImage(p.originalDataUrl);
+                    const totalRot = (((p.rotation || 0) + state.exportRotation) % 360 + 360) % 360;
+                    const effRectify = rotateRectifyParams(p.rectify, state.exportRotation);
+                    const effStrokes = rotateNormalizedStrokes(p.eraserStrokes, state.exportRotation);
+
+                    const hiResUrl = await processPageImage(
+                        origImg, p.corners, totalRot, p.paperSize, p.filters,
+                        dpiPixels, jpegQuality, p.cleanBorder, effRectify, effStrokes
+                    );
+                    const hiImg = await loadImage(hiResUrl);
+                    const imgIsLandscape = hiImg.width > hiImg.height * 1.03;
+
+                    const orient = state.exportOrientMode === 'auto'
+                        ? (imgIsLandscape ? 'landscape' : 'portrait')
+                        : state.exportOrientMode;
+
+                    const fmt = paperFormat === 'auto'
+                        ? [hiImg.width * 0.264583, hiImg.height * 0.264583]
+                        : paperFormat;
+
+                    if (!doc) {
+                        doc = new jsPDF({ orientation: orient, unit: 'mm', format: fmt, compress: true });
+                    } else {
+                        doc.addPage(fmt, orient);
+                    }
+
+                    const pageW = doc.internal.pageSize.getWidth();
+                    const pageH = doc.internal.pageSize.getHeight();
+                    const scale = Math.min(pageW / hiImg.width, pageH / hiImg.height);
+                    const drawW = hiImg.width * scale;
+                    const drawH = hiImg.height * scale;
+                    const ox = (pageW - drawW) * 0.5;
+                    const oy = (pageH - drawH) * 0.5;
+
+                    doc.addImage(hiResUrl, 'JPEG', ox, oy, drawW, drawH, undefined, 'FAST');
+                }
+
+                // Optional OCR appendix page
+                if (includeOcr && doc) {
+                    const ocrLines = grp.pageIndices
+                        .map(idx => state.pages[idx].ocrText ? `Trang ${idx + 1}:\n${state.pages[idx].ocrText}` : '')
+                        .filter(Boolean);
+                    if (ocrLines.length) {
+                        doc.addPage('a4', 'portrait');
+                        doc.setFontSize(11);
+                        const wrapped = doc.splitTextToSize(ocrLines.join('\n\n'), 180);
+                        doc.text(wrapped, 15, 18);
+                    }
+                }
+
+                const pdfBlob = doc.output('blob');
+                state.lastExportedBlobs.push({ filename, blob: pdfBlob });
+                triggerBrowserDownload(pdfBlob, filename);
+
+                let driveStatus = 'Đã lưu về máy';
+                if (autoDrive && isDriveConnected()) {
+                    try {
+                        await uploadBlobToGoogleDrive(pdfBlob, filename);
+                        driveStatus = `Đã lưu máy & Google Drive (${state.drive.folderName})`;
+                    } catch (dErr) {
+                        driveStatus = `Đã lưu máy (Lỗi Drive: ${dErr.message})`;
+                    }
+                }
+                detailsLines.push(`• <b>${filename}</b> (${(pdfBlob.size / 1024 / 1024).toFixed(2)} MB) — ${driveStatus}`);
+                addHistoryEntry({
+                    filename,
+                    pages: grp.pageIndices.length,
+                    dpi: state.exportDpi,
+                    sizeMb: (pdfBlob.size / 1024 / 1024).toFixed(2),
+                    time: new Date().toLocaleString('vi-VN'),
+                    driveSaved: autoDrive && isDriveConnected()
+                });
+            }
+
+            // Show result card
+            document.getElementById('export-result-box').classList.remove('hidden');
+            document.getElementById('export-result-title').textContent = `Đã xuất ${state.lastExportedBlobs.length} file PDF thành công!`;
+            document.getElementById('export-result-details').innerHTML = detailsLines.join('<br>');
+
+            const shareBtn = document.getElementById('btn-share-native');
+            const hintBtn = document.getElementById('btn-setup-drive-hint');
+            if (navigator.share) shareBtn.classList.remove('hidden');
+            if (!isDriveConnected()) hintBtn.classList.remove('hidden');
+            else hintBtn.classList.add('hidden');
+
+            showToast('Xuất file PDF hoàn tất!');
+        } catch (err) {
+            showToast('Lỗi xuất PDF: ' + err.message, 3500);
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = `<span>Xuất file PDF ngay</span>`;
+        }
+    }
+
+    function triggerBrowserDownload(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+
+    async function shareLastExportedFiles() {
+        if (!state.lastExportedBlobs.length || !navigator.share) return;
+        try {
+            const files = state.lastExportedBlobs.map(item => new File([item.blob], item.filename, { type: 'application/pdf' }));
+            if (navigator.canShare && navigator.canShare({ files })) {
+                await navigator.share({ files, title: 'Tài liệu scan - Ban QLDA khu vực Bình Minh' });
+            } else {
+                showToast('Trình duyệt không hỗ trợ chia sẻ tệp trực tiếp, file đã được tải về máy.');
+            }
+        } catch (_) {}
+    }
+
+    // =========================================================================
+    // 11. GOOGLE DRIVE PERSONAL INTEGRATION
+    // =========================================================================
+    function isDriveConnected() {
+        return Boolean(state.drive.accessToken && Date.now() < state.drive.tokenExpiry);
+    }
+
+    function updateDriveStatusUI() {
+        const dot = document.getElementById('drive-status-dot');
+        const txt = document.getElementById('drive-status-text');
+        const card = document.getElementById('drive-connected-card');
+        if (isDriveConnected()) {
+            dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+            txt.textContent = 'Drive: Đã bật';
+            if (card) card.classList.remove('hidden');
+        } else {
+            dot.className = 'w-2 h-2 rounded-full bg-amber-300';
+            txt.textContent = 'Google Drive';
+            if (card) card.classList.add('hidden');
+        }
+    }
+
+    function openDriveModal() {
+        document.getElementById('drive-folder-input').value = state.drive.folderName;
+        document.getElementById('drive-client-id-input').value = state.drive.clientId;
+        updateDriveStatusUI();
+        document.getElementById('drive-modal').classList.remove('hidden');
+    }
+
+    function closeDriveModal() {
+        document.getElementById('drive-modal').classList.add('hidden');
+    }
+
+    function saveDriveSettings() {
+        state.drive.folderName = document.getElementById('drive-folder-input').value.trim() || 'Scan_BanQLDA_BinhMinh';
+        state.drive.clientId = document.getElementById('drive-client-id-input').value.trim();
+        localStorage.setItem(STORAGE_KEYS.DRIVE_CFG, JSON.stringify({
+            clientId: state.drive.clientId,
+            folderName: state.drive.folderName
+        }));
+        document.getElementById('export-drive-subtitle').textContent = `Thư mục: ${state.drive.folderName}`;
+        showToast('Đã lưu cấu hình Google Drive');
+    }
+
+    function connectGoogleDrive() {
+        saveDriveSettings();
+        if (!state.drive.clientId) {
+            showToast('Vui lòng nhập Google OAuth Client ID trước khi đăng nhập', 3000);
+            return;
+        }
+        if (typeof google === 'undefined' || !google.accounts || !google.accounts.oauth2) {
+            showToast('Dịch vụ đăng nhập Google chưa sẵn sàng (cần kết nối mạng HTTPS)', 3000);
+            return;
+        }
+        const tokenClient = google.accounts.oauth2.initTokenClient({
+            client_id: state.drive.clientId,
+            scope: 'https://www.googleapis.com/auth/drive.file',
+            callback: (resp) => {
+                if (resp.error) {
+                    showToast('Đăng nhập Google thất bại: ' + resp.error, 3000);
+                    return;
+                }
+                state.drive.accessToken = resp.access_token;
+                state.drive.tokenExpiry = Date.now() + (resp.expires_in || 3500) * 1000;
+                updateDriveStatusUI();
+                closeDriveModal();
+                showToast('Đã kết nối Google Drive cá nhân thành công!');
+            }
+        });
+        tokenClient.requestAccessToken({ prompt: 'consent' });
+    }
+
+    function disconnectGoogleDrive() {
+        state.drive.accessToken = null;
+        state.drive.tokenExpiry = 0;
+        updateDriveStatusUI();
+        showToast('Đã ngắt kết nối Google Drive');
+    }
+
+    async function ensureDriveFolder(folderName) {
+        const q = encodeURIComponent(`mimeType='application/vnd.google-apps.folder' and name='${folderName.replace(/'/g, "\\'")}' and trashed=false`);
+        const listRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)`, {
+            headers: { Authorization: `Bearer ${state.drive.accessToken}` }
+        });
+        const listData = await listRes.json();
+        if (listData.files && listData.files.length > 0) return listData.files[0].id;
+
+        const createRes = await fetch('https://www.googleapis.com/drive/v3/files', {
+            method: 'POST',
+            headers: {
+                Authorization: `Bearer ${state.drive.accessToken}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ name: folderName, mimeType: 'application/vnd.google-apps.folder' })
+        });
+        const created = await createRes.json();
+        return created.id;
+    }
+
+    async function uploadBlobToGoogleDrive(blob, filename) {
+        const folderId = await ensureDriveFolder(state.drive.folderName);
+        const metadata = { name: filename, mimeType: 'application/pdf', parents: [folderId] };
+        const form = new FormData();
+        form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
+        form.append('file', blob);
+
+        const res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${state.drive.accessToken}` },
+            body: form
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+    }
+
+    // =========================================================================
+    // 12. HISTORY & SAMPLE DOCUMENT GENERATOR
+    // =========================================================================
+    function getHistory() {
+        try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY) || '[]'); }
+        catch (_) { return []; }
+    }
+
+    function addHistoryEntry(entry) {
+        const list = getHistory();
+        list.unshift(entry);
+        localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(list.slice(0, 15)));
+    }
+
+    function clearHistory() {
+        localStorage.removeItem(STORAGE_KEYS.HISTORY);
+        renderHistory();
+        showToast('Đã xóa lịch sử xuất PDF');
+    }
+
+    function renderHistory() {
+        const list = getHistory();
+        const container = document.getElementById('history-list');
+        const clearBtn = document.getElementById('clear-history-btn');
+        if (!list.length) {
+            clearBtn.classList.add('hidden');
+            container.innerHTML = `<div class="bg-white rounded-2xl p-4 text-center text-xs text-slate-400 border border-slate-200/70">Chưa có tệp PDF nào được xuất gần đây</div>`;
+            return;
+        }
+        clearBtn.classList.remove('hidden');
+        container.innerHTML = list.map(item => `
+            <div class="bg-white rounded-2xl p-3 border border-slate-200/80 flex items-center justify-between gap-2 shadow-xs">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-red-50 text-red-600 font-extrabold text-[10px] flex items-center justify-center shrink-0">PDF</div>
+                    <div class="min-w-0">
+                        <p class="text-xs font-bold text-slate-800 truncate">${item.filename}</p>
+                        <p class="text-[10px] text-slate-500">${item.pages} trang • ${item.dpi} DPI • ${item.sizeMb} MB • ${item.time}</p>
+                    </div>
+                </div>
+                ${item.driveSaved ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 shrink-0">Drive</span>` : ''}
+            </div>
+        `).join('');
+    }
+
+    async function loadSampleDocuments() {
+        showToast('Đang tạo tài liệu mẫu có dấu đỏ để kiểm thử...', 2500);
+
+        // Generate realistic slightly tilted A4 administrative document on dark wood desk
+        const c = document.createElement('canvas');
+        c.width = 900;
+        c.height = 1200;
+        const ctx = c.getContext('2d');
+
+        // Dark desk background
+        ctx.fillStyle = '#3B2F2F';
+        ctx.fillRect(0, 0, c.width, c.height);
+
+        // Slightly tilted paper sheet
+        ctx.save();
+        ctx.translate(450, 600);
+        ctx.rotate(-0.045);
+
+        // Soft paper shadow
+        ctx.shadowColor = 'rgba(0,0,0,0.45)';
+        ctx.shadowBlur = 22;
+        ctx.fillStyle = '#F7F6F1';
+        ctx.fillRect(-355, -500, 710, 1000);
+        ctx.shadowBlur = 0;
+
+        // Uneven lighting gradient to test shadow removal
+        const grad = ctx.createLinearGradient(-355, -500, 355, 500);
+        grad.addColorStop(0, 'rgba(0,0,0,0.12)');
+        grad.addColorStop(0.5, 'rgba(255,255,255,0)');
+        grad.addColorStop(1, 'rgba(0,0,0,0.16)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(-355, -500, 710, 1000);
+
+        // Vietnamese administrative header
+        ctx.fillStyle = '#111827';
+        ctx.textAlign = 'center';
+        ctx.font = 'bold 17px serif';
+        ctx.fillText('UBND THỊ XÃ BÌNH MINH', -170, -430);
+        ctx.fillText('BAN QLDA KHU VỰC BÌNH MINH', -170, -406);
+        ctx.fillText('CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM', 150, -430);
+        ctx.font = 'bold 16px serif';
+        ctx.fillText('Độc lập - Tự do - Hạnh phúc', 150, -406);
+
+        ctx.font = 'bold 24px serif';
+        ctx.fillText('BIÊN BẢN NGHIỆM THU HỒ SƠ', 0, -320);
+
+        ctx.textAlign = 'left';
+        ctx.font = '17px serif';
+        const lines = [
+            'Công trình: Kè chống sạt lở bờ sông Rạch Vồn, thị xã Bình Minh.',
+            'Hôm nay, tại Ban Quản lý dự án khu vực Bình Minh, các bên gồm:',
+            '1. Đại diện Chủ đầu tư: Ban QLDA khu vực Bình Minh.',
+            '2. Đại diện Đơn vị tư vấn: Công ty TNHH Tư vấn Kỹ thuật.',
+            'Hai bên thống nhất nghiệm thu bàn giao đầy đủ 07 bộ hồ sơ đúng quy định.',
+            'Biên bản được lập thành 07 bản có giá trị pháp lý như nhau.'
+        ];
+        lines.forEach((line, i) => {
+            ctx.fillText(line, -305, -240 + i * 38);
+        });
+
+        // Official Red Stamp
+        ctx.save();
+        ctx.translate(-150, 210);
+        ctx.strokeStyle = '#C81E1E';
+        ctx.fillStyle = '#C81E1E';
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(0, 0, 82, 0, Math.PI * 2); ctx.stroke();
+        ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.arc(0, 0, 74, 0, Math.PI * 2); ctx.stroke();
+        ctx.textAlign = 'center';
+        ctx.font = 'bold 14px sans-serif';
+        ctx.fillText('BAN QLDA', 0, -14);
+        ctx.fillText('KHU VỰC', 0, 6);
+        ctx.fillText('BÌNH MINH', 0, 26);
+        ctx.restore();
+
+        // Blue pen signature over stamp
+        ctx.strokeStyle = '#1D4ED8';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-140, 215);
+        ctx.bezierCurveTo(-90, 150, -40, 260, 15, 190);
+        ctx.bezierCurveTo(30, 170, -60, 250, 30, 235);
+        ctx.stroke();
+
+        ctx.fillStyle = '#111827';
+        ctx.textAlign = 'center';
+        ctx.font = 'bold 18px serif';
+        ctx.fillText('ĐẠI DIỆN CHỦ ĐẦU TƯ', -120, 105);
+        ctx.fillText('ĐẠI DIỆN NHÀ THẦU', 175, 105);
+        ctx.restore();
+
+        await addImageToDocument(c.toDataURL('image/jpeg', 0.94));
+        updateHomeBanner();
+        navigateTo('workspace');
+        showToast('Đã tạo tài liệu mẫu — Đã tự fit 4 góc, kéo thẳng & giữ rõ dấu đỏ!');
+    }
+
+    // =========================================================================
+    // 13. INITIALIZATION
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+        initCropCanvasEvents();
+        initEraserCanvasEvents();
+        updateDriveStatusUI();
+        updateHomeBanner();
+        renderHistory();
+    });
+</script>
+
+</body>
+</html>
